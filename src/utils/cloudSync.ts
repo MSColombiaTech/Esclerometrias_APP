@@ -2,7 +2,7 @@ import { Project, SclerometryTest } from '../types';
 
 export async function fetchProjectsFromCloud(token: string): Promise<Project[] | null> {
   try {
-    const res = await fetch('/api/projects', {
+    const res = await fetch('/api/projects?since=0', {
       headers: {
         'Authorization': `Bearer ${token}`
       }
@@ -26,8 +26,18 @@ export async function fetchProjectsFromCloud(token: string): Promise<Project[] |
         defaultHammerSerial: p.defaultHammerSerial || '',
         defaultCurve: p.defaultCurve || 'PROCEQ_N_STANDARD',
         notes: p.notes || '',
+        photoUrl: p.photoUrl || undefined,
+        gpsLocation: p.gpsLocation && typeof p.gpsLocation.lat === 'number' && typeof p.gpsLocation.lng === 'number'
+          ? {
+              lat: p.gpsLocation.lat,
+              lng: p.gpsLocation.lng,
+              accuracy: typeof p.gpsLocation.accuracy === 'number' ? p.gpsLocation.accuracy : undefined,
+              timestamp: Number(p.gpsLocation.timestamp) || 0,
+            }
+          : undefined,
         createdAt: p.createdAt ? new Date(p.createdAt).getTime() : Date.now(),
         updatedAt: p.updatedAt ? new Date(p.updatedAt).getTime() : Date.now(),
+        deletedAt: p.deletedAt ? new Date(p.deletedAt).getTime() : null,
       }));
     }
     return null;
@@ -71,7 +81,7 @@ export async function deleteProjectFromCloud(projectId: string, token: string): 
 
 export async function fetchTestsFromCloud(token: string): Promise<SclerometryTest[] | null> {
   try {
-    const res = await fetch('/api/tests', {
+    const res = await fetch('/api/tests?since=0', {
       headers: {
         'Authorization': `Bearer ${token}`
       }
@@ -113,6 +123,7 @@ export async function fetchTestsFromCloud(token: string): Promise<SclerometryTes
         operatorName: t.operatorName || '',
         createdAt: t.createdAt ? new Date(t.createdAt).getTime() : Date.now(),
         updatedAt: t.updatedAt ? new Date(t.updatedAt).getTime() : Date.now(),
+        deletedAt: t.deletedAt ? new Date(t.deletedAt).getTime() : null,
       }));
     }
     return null;

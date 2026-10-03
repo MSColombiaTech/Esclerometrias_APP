@@ -8,7 +8,9 @@ import {
   getActiveProjectId, 
   setActiveProjectId,
   exportBackupJSON,
-  importBackupJSON
+  importBackupJSON,
+  isPristineSeed,
+  markUserData
 } from './utils/storage';
 import { useAuth } from './context/AuthContext';
 import { 
@@ -19,6 +21,7 @@ import {
   saveTestToCloud, 
   deleteTestFromCloud 
 } from './utils/cloudSync';
+import { mergeEntities } from './utils/syncMerge';
 import { CurveViewer } from './components/CurveViewer';
 import { TestFormModal } from './components/TestFormModal';
 import { QuickCalculatorModal } from './components/QuickCalculatorModal';
@@ -117,34 +120,44 @@ export function App() {
     const performCloudSync = async () => {
       setIsSyncing(true);
       try {
-        const cloudProjects = await fetchProjectsFromCloud(token);
-        const cloudTests = await fetchTestsFromCloud(token);
+        const remoteProjects = await fetchProjectsFromCloud(token);
+        const remoteTests = await fetchTestsFromCloud(token);
 
         if (!isSubscribed) return;
 
-        if (cloudProjects && cloudProjects.length > 0) {
-          setProjects(cloudProjects);
-          saveProjects(cloudProjects);
-          if (!activeProjectId || !cloudProjects.some(p => p.id === activeProjectId)) {
-            setActiveId(cloudProjects[0].id);
-            setActiveProjectId(cloudProjects[0].id);
-          }
-        } else {
-          // If cloud has no projects yet, seed initial projects to Cloud SQL
-          const currentLocal = getStoredProjects();
-          for (const prj of currentLocal) {
-            await saveProjectToCloud(prj, token);
-          }
-        }
+        // Si alguna lectura falla no se toca nada (antes, un fallo de red subia todo lo local).
+        if (remoteProjects && remoteTests) {
+          // Fusion por dispositivo: gana la edicion mas reciente y los borrados de otros dispositivos
+          // se aplican aqui (antes "la nube gana" reemplazaba todo y perdia lo creado sin conexion).
+          // Navegador nuevo: lo unico que hay son los proyectos DEMO que genera la app. No se suben
+          // a la cuenta ni deben ganarle a un borrado hecho desde otro equipo (tienen un updatedAt
+          // reciente), asi que se tratan como "no hay datos locales".
+          const pristine = isPristineSeed();
+          const projectMerge = mergeEntities(pristine ? [] : getStoredProjects(), remoteProjects);
+          const liveProjectIds = new Set(projectMerge.merged.map(p => p.id));
+          const testMerge = mergeEntities(pristine ? [] : getStoredTests(), remoteTests);
+          // Un ensayo solo vive si su proyecto sigue vivo.
+          const mergedTests = testMerge.merged.filter(t => liveProjectIds.has(t.projectId));
 
-        if (cloudTests && cloudTests.length > 0) {
-          setTests(cloudTests);
-          saveTests(cloudTests);
-        } else {
-          // Seed local tests to Cloud SQL
-          const currentLocalTests = getStoredTests();
-          for (const t of currentLocalTests) {
-            await saveTestToCloud(t, token);
+          // Cuenta vacia en un navegador nuevo: se dejan los demo solo locales y no se toca nada.
+          if (pristine && projectMerge.merged.length === 0) return;
+
+          setProjects(projectMerge.merged);
+          saveProjects(projectMerge.merged);
+          setTests(mergedTests);
+          saveTests(mergedTests);
+          markUserData(); // lo local ya refleja la nube: deja de ser "solo demo"
+
+          if (!activeProjectId || !liveProjectIds.has(activeProjectId)) {
+            const firstId = projectMerge.merged[0]?.id ?? null;
+            setActiveId(firstId);
+            if (firstId) setActiveProjectId(firstId);
+          }
+
+          // Primero proyectos y despues ensayos: el servidor exige que el proyecto exista.
+          for (const prj of projectMerge.toPush) await saveProjectToCloud(prj, token);
+          for (const t of testMerge.toPush) {
+            if (liveProjectIds.has(t.projectId)) await saveTestToCloud(t, token);
           }
         }
       } catch (err) {
@@ -163,11 +176,13 @@ export function App() {
 
   // Sync projects and tests to storage and Cloud SQL
   const handleSaveProjects = (newProjects: Project[]) => {
+    markUserData();
     setProjects(newProjects);
     saveProjects(newProjects);
   };
 
   const handleSaveTests = (newTests: SclerometryTest[]) => {
+    markUserData();
     setTests(newTests);
     saveTests(newTests);
   };
@@ -362,6 +377,7 @@ export function App() {
     reader.onload = (event) => {
       const content = event.target?.result as string;
       if (content && importBackupJSON(content)) {
+        markUserData();
         setProjects(getStoredProjects());
         setTests(getStoredTests());
         setActiveId(getActiveProjectId());

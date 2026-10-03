@@ -75,6 +75,7 @@ export interface SclerometryTest {
   operatorName: string;
   createdAt: number;
   updatedAt: number;
+  deletedAt?: number | null; // marca de borrado (solo la usa la sincronización)
 }
 
 export interface ProjectGpsLocation {
@@ -104,5 +105,6 @@ export interface Project {
   gpsLocation?: ProjectGpsLocation; // Punto GPS de la obra para el informe
   createdAt: number;
   updatedAt: number;
+  deletedAt?: number | null; // marca de borrado (solo la usa la sincronización)
   testsCount?: number;
 }
