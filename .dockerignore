@@ -1,0 +1,27 @@
+node_modules
+dist
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Android y herramientas locales: no hacen falta para construir la web/API
+app
+build
+.gradle
+.kotlin
+gradle
+gradlew
+gradlew.bat
+*.apk
+*.aab
+*.jks
+*.keystore
+serviceAccount*.json
+docs
+tests
+*.docx
+*.md
+Dockerfile
+.dockerignore

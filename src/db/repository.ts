@@ -1,6 +1,26 @@
 import { db } from './index.ts';
 import { users, projects, sclerometryTests, chartSettings } from './schema.ts';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, gt, lte, isNull, sql } from 'drizzle-orm';
+
+type ProjectInsert = typeof projects.$inferInsert;
+type TestInsert = typeof sclerometryTests.$inferInsert;
+
+// Reglas de sincronizacion (ver migrations/):
+//  * Los datos pertenecen a un usuario: la clave es (user_uid, id). Un usuario nunca puede
+//    leer ni pisar filas de otro, aunque invente el mismo id.
+//  * Conflictos: gana la edicion con `updatedAt` (hora del cliente) mas reciente. Una escritura
+//    mas vieja que la guardada se ignora y se devuelve la version del servidor (`applied: false`).
+//  * Borrado logico: la fila queda con `deletedAt` para que los demas dispositivos se enteren.
+//    El contenido (fotos) NO se destruye al borrar, para poder resucitar; el serializador no lo
+//    envia en las filas borradas. Hace falta una purga de tombstones viejos (pendiente).
+//  * Un borrado SIEMPRE supera a la version que habia guardada (updatedAt = max(ahora, guardado+1ms)):
+//    asi un dispositivo con el reloj adelantado no puede deshacer el borrado de otro sin editar.
+//  * Borrar un proyecto borra sus ensayos; resucitarlo revive solo los que cayeron en esa cascada.
+//  * `serverUpdatedAt` lo pone SIEMPRE el servidor en cada escritura: es el cursor de ?since=.
+
+/** updatedAt de una fila borrada: nunca menor que el que ya tenia (ni que `floor`). */
+const tombstoneClock = (col: typeof projects.updatedAt | typeof sclerometryTests.updatedAt, floor: Date) =>
+  sql`GREATEST(${col} + interval '1 millisecond', ${floor.toISOString()}::timestamp)`;
 
 // -------------------------------------------------------------
 // USER HELPERS
@@ -30,56 +50,132 @@ export async function getOrCreateUser(uid: string, email: string) {
 // -------------------------------------------------------------
 // PROJECT HELPERS
 // -------------------------------------------------------------
-export async function getProjectsByUid(userUid: string) {
+
+/**
+ * Sin `since`: solo proyectos vivos (comportamiento historico del endpoint).
+ * Con `since`: todo lo modificado en el servidor DESPUES de ese instante, incluidos los borrados.
+ */
+export async function getProjectsByUid(userUid: string, opts: { since?: Date } = {}) {
   try {
-    return await db.select().from(projects).where(eq(projects.userUid, userUid)).orderBy(desc(projects.updatedAt));
+    const where = opts.since
+      ? and(eq(projects.userUid, userUid), gt(projects.serverUpdatedAt, opts.since))
+      : and(eq(projects.userUid, userUid), isNull(projects.deletedAt));
+    return await db.select().from(projects).where(where).orderBy(desc(projects.updatedAt));
   } catch (error) {
     console.error("Database getProjectsByUid failed:", error);
     throw new Error("Failed to fetch projects.", { cause: error });
   }
 }
 
-export async function upsertProject(projectData: typeof projects.$inferInsert) {
-  try {
-    const result = await db.insert(projects)
-      .values(projectData)
-      .onConflictDoUpdate({
-        target: projects.id,
-        set: {
-          code: projectData.code,
-          name: projectData.name,
-          client: projectData.client,
-          location: projectData.location,
-          municipality: projectData.municipality,
-          department: projectData.department,
-          contractor: projectData.contractor,
-          supervision: projectData.supervision,
-          engineerInCharge: projectData.engineerInCharge,
-          licenseNumber: projectData.licenseNumber,
-          defaultHammerModel: projectData.defaultHammerModel,
-          defaultHammerSerial: projectData.defaultHammerSerial,
-          defaultCurve: projectData.defaultCurve,
-          notes: projectData.notes,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
+export type ProjectUpsertInput = ProjectInsert & { userUid: string; updatedAt: Date };
 
-    return result[0];
+export async function upsertProject(data: ProjectUpsertInput) {
+  try {
+    return await db.transaction(async (tx) => {
+      const serverNow = new Date();
+      const isDeleted = data.deletedAt != null;
+      const key = and(eq(projects.userUid, data.userUid), eq(projects.id, data.id!));
+
+      // Bloquea la fila (si existe) para que dos escrituras simultaneas no se pisen el estado previo.
+      const [previous] = await tx.select({ deletedAt: projects.deletedAt }).from(projects).where(key).for('update');
+
+      const [row] = await tx.insert(projects)
+        .values({ ...data, photoUrl: data.photoUrl ?? null, serverUpdatedAt: serverNow })
+        .onConflictDoUpdate({
+          target: [projects.userUid, projects.id],
+          set: {
+            code: data.code,
+            name: data.name,
+            client: data.client,
+            location: data.location,
+            municipality: data.municipality,
+            department: data.department,
+            contractor: data.contractor,
+            supervision: data.supervision,
+            engineerInCharge: data.engineerInCharge,
+            licenseNumber: data.licenseNumber,
+            defaultHammerModel: data.defaultHammerModel,
+            defaultHammerSerial: data.defaultHammerSerial,
+            defaultCurve: data.defaultCurve,
+            notes: data.notes,
+            photoUrl: data.photoUrl ?? null,
+            gpsLat: data.gpsLat ?? null,
+            gpsLng: data.gpsLng ?? null,
+            gpsAccuracy: data.gpsAccuracy ?? null,
+            gpsTimestamp: data.gpsTimestamp ?? null,
+            updatedAt: data.updatedAt,
+            deletedAt: data.deletedAt ?? null,
+            serverUpdatedAt: serverNow,
+          },
+          // Last-write-wins: solo se aplica si la edicion entrante no es mas vieja que la guardada.
+          setWhere: lte(projects.updatedAt, data.updatedAt),
+        })
+        .returning();
+
+      if (!row) {
+        const [current] = await tx.select().from(projects).where(key);
+        return { project: current, applied: false };
+      }
+
+      const wasDeleted = previous?.deletedAt != null;
+      if (isDeleted && !wasDeleted) {
+        // Borrado por POST: mismo efecto que DELETE (cascada a los ensayos, con el mismo deletedAt).
+        await tx.update(sclerometryTests)
+          .set({
+            deletedAt: row.deletedAt,
+            updatedAt: tombstoneClock(sclerometryTests.updatedAt, row.updatedAt!),
+            serverUpdatedAt: serverNow,
+          })
+          .where(and(
+            eq(sclerometryTests.projectId, data.id!),
+            eq(sclerometryTests.userUid, data.userUid),
+            isNull(sclerometryTests.deletedAt),
+          ));
+      } else if (!isDeleted && wasDeleted) {
+        // Resurreccion: vuelven los ensayos que cayeron en la cascada de ESTE borrado
+        // (mismo deletedAt); los que se borraron aparte siguen borrados.
+        await tx.update(sclerometryTests)
+          .set({
+            deletedAt: null,
+            updatedAt: tombstoneClock(sclerometryTests.updatedAt, row.updatedAt!),
+            serverUpdatedAt: serverNow,
+          })
+          .where(and(
+            eq(sclerometryTests.projectId, data.id!),
+            eq(sclerometryTests.userUid, data.userUid),
+            eq(sclerometryTests.deletedAt, previous!.deletedAt!),
+          ));
+      }
+      return { project: row, applied: true };
+    });
   } catch (error) {
     console.error("Database upsertProject failed:", error);
     throw new Error("Failed to save project.", { cause: error });
   }
 }
 
-export async function deleteProject(projectId: string, userUid: string) {
+/** Borrado logico del proyecto y de todos sus ensayos (en una transaccion). */
+export async function softDeleteProject(projectId: string, userUid: string) {
   try {
-    const result = await db.delete(projects)
-      .where(and(eq(projects.id, projectId), eq(projects.userUid, userUid)))
-      .returning();
-    return result[0];
+    const now = new Date();
+    return await db.transaction(async (tx) => {
+      const [project] = await tx.update(projects)
+        .set({ deletedAt: now, updatedAt: tombstoneClock(projects.updatedAt, now), serverUpdatedAt: now })
+        .where(and(eq(projects.id, projectId), eq(projects.userUid, userUid), isNull(projects.deletedAt)))
+        .returning();
+      if (!project) return undefined;
+
+      await tx.update(sclerometryTests)
+        .set({ deletedAt: now, updatedAt: tombstoneClock(sclerometryTests.updatedAt, now), serverUpdatedAt: now })
+        .where(and(
+          eq(sclerometryTests.projectId, projectId),
+          eq(sclerometryTests.userUid, userUid),
+          isNull(sclerometryTests.deletedAt),
+        ));
+      return project;
+    });
   } catch (error) {
-    console.error("Database deleteProject failed:", error);
+    console.error("Database softDeleteProject failed:", error);
     throw new Error("Failed to delete project.", { cause: error });
   }
 }
@@ -87,9 +183,12 @@ export async function deleteProject(projectId: string, userUid: string) {
 // -------------------------------------------------------------
 // SCLEROMETRY TEST HELPERS
 // -------------------------------------------------------------
-export async function getTestsByUid(userUid: string) {
+export async function getTestsByUid(userUid: string, opts: { since?: Date } = {}) {
   try {
-    return await db.select().from(sclerometryTests).where(eq(sclerometryTests.userUid, userUid)).orderBy(desc(sclerometryTests.updatedAt));
+    const where = opts.since
+      ? and(eq(sclerometryTests.userUid, userUid), gt(sclerometryTests.serverUpdatedAt, opts.since))
+      : and(eq(sclerometryTests.userUid, userUid), isNull(sclerometryTests.deletedAt));
+    return await db.select().from(sclerometryTests).where(where).orderBy(desc(sclerometryTests.updatedAt));
   } catch (error) {
     console.error("Database getTestsByUid failed:", error);
     throw new Error("Failed to fetch tests.", { cause: error });
@@ -100,7 +199,11 @@ export async function getTestsByProjectId(projectId: string, userUid: string) {
   try {
     return await db.select()
       .from(sclerometryTests)
-      .where(and(eq(sclerometryTests.projectId, projectId), eq(sclerometryTests.userUid, userUid)))
+      .where(and(
+        eq(sclerometryTests.projectId, projectId),
+        eq(sclerometryTests.userUid, userUid),
+        isNull(sclerometryTests.deletedAt),
+      ))
       .orderBy(desc(sclerometryTests.createdAt));
   } catch (error) {
     console.error("Database getTestsByProjectId failed:", error);
@@ -108,63 +211,81 @@ export async function getTestsByProjectId(projectId: string, userUid: string) {
   }
 }
 
-export async function upsertTest(testData: typeof sclerometryTests.$inferInsert) {
+export type TestUpsertInput = TestInsert & { userUid: string; updatedAt: Date };
+
+export async function upsertTest(data: TestUpsertInput) {
   try {
-    const result = await db.insert(sclerometryTests)
-      .values(testData)
+    const serverNow = new Date();
+    const photos = data.photos ?? [];
+
+    const [row] = await db.insert(sclerometryTests)
+      .values({ ...data, photos, serverUpdatedAt: serverNow })
       .onConflictDoUpdate({
-        target: sclerometryTests.id,
+        target: [sclerometryTests.userUid, sclerometryTests.id],
         set: {
-          projectId: testData.projectId,
-          elementTag: testData.elementTag,
-          elementType: testData.elementType,
-          levelAxis: testData.levelAxis,
-          fcDesignMpa: testData.fcDesignMpa,
-          fcDesignPsi: testData.fcDesignPsi,
-          concreteAgeDays: testData.concreteAgeDays,
-          hammerModel: testData.hammerModel,
-          hammerSerial: testData.hammerSerial,
-          impactAngle: testData.impactAngle,
-          surfaceCondition: testData.surfaceCondition,
-          carbonationDepthMm: testData.carbonationDepthMm,
-          curveModel: testData.curveModel,
-          customCurveParams: testData.customCurveParams,
-          readings: testData.readings,
-          excludedIndices: testData.excludedIndices,
-          meanRaw: testData.meanRaw,
-          correctionAngle: testData.correctionAngle,
-          meanCorrected: testData.meanCorrected,
-          stdDev: testData.stdDev,
-          cov: testData.cov,
-          estimatedFcMpa: testData.estimatedFcMpa,
-          estimatedFcKgcm2: testData.estimatedFcKgcm2,
-          estimatedFcPsi: testData.estimatedFcPsi,
-          complianceRatio: testData.complianceRatio,
-          status: testData.status,
-          statusNotes: testData.statusNotes,
-          photos: testData.photos,
-          notes: testData.notes,
-          operatorName: testData.operatorName,
-          updatedAt: new Date(),
+          projectId: data.projectId,
+          elementTag: data.elementTag,
+          elementType: data.elementType,
+          levelAxis: data.levelAxis,
+          fcDesignMpa: data.fcDesignMpa,
+          fcDesignPsi: data.fcDesignPsi,
+          concreteAgeDays: data.concreteAgeDays,
+          hammerModel: data.hammerModel,
+          hammerSerial: data.hammerSerial,
+          impactAngle: data.impactAngle,
+          surfaceCondition: data.surfaceCondition,
+          carbonationDepthMm: data.carbonationDepthMm,
+          curveModel: data.curveModel,
+          customCurveParams: data.customCurveParams,
+          readings: data.readings,
+          excludedIndices: data.excludedIndices,
+          meanRaw: data.meanRaw,
+          correctionAngle: data.correctionAngle,
+          meanCorrected: data.meanCorrected,
+          stdDev: data.stdDev,
+          cov: data.cov,
+          estimatedFcMpa: data.estimatedFcMpa,
+          estimatedFcKgcm2: data.estimatedFcKgcm2,
+          estimatedFcPsi: data.estimatedFcPsi,
+          complianceRatio: data.complianceRatio,
+          status: data.status,
+          statusNotes: data.statusNotes,
+          photos,
+          notes: data.notes,
+          operatorName: data.operatorName,
+          updatedAt: data.updatedAt,
+          deletedAt: data.deletedAt ?? null,
+          serverUpdatedAt: serverNow,
         },
+        setWhere: lte(sclerometryTests.updatedAt, data.updatedAt),
       })
       .returning();
 
-    return result[0];
+    if (row) return { test: row, applied: true };
+
+    const [current] = await db.select().from(sclerometryTests)
+      .where(and(eq(sclerometryTests.userUid, data.userUid), eq(sclerometryTests.id, data.id!)));
+    return { test: current, applied: false };
   } catch (error) {
     console.error("Database upsertTest failed:", error);
     throw new Error("Failed to save sclerometry test.", { cause: error });
   }
 }
 
-export async function deleteTest(testId: string, userUid: string) {
+export async function softDeleteTest(testId: string, userUid: string) {
   try {
-    const result = await db.delete(sclerometryTests)
-      .where(and(eq(sclerometryTests.id, testId), eq(sclerometryTests.userUid, userUid)))
+    const now = new Date();
+    const [test] = await db.update(sclerometryTests)
+      .set({ deletedAt: now, updatedAt: tombstoneClock(sclerometryTests.updatedAt, now), serverUpdatedAt: now })
+      .where(and(
+        eq(sclerometryTests.id, testId),
+        eq(sclerometryTests.userUid, userUid),
+        isNull(sclerometryTests.deletedAt),
+      ))
       .returning();
-    return result[0];
+    return test;
   } catch (error) {
-    console.error("Database deleteTest failed:", error);
+    console.error("Database softDeleteTest failed:", error);
     throw new Error("Failed to delete test.", { cause: error });
   }
 }
