@@ -1,83 +1,131 @@
-import { ImpactAngle, CurveModel, TestStatus } from '../types';
+import type { ImpactAngle, CurveModel, TestStatus } from '../types';
 
 /**
- * Matriz exacta de calibración del Martillo Schmidt Original Tipo N (Cylinder Compressive Strength en kgf/cm²).
- * Extraída directamente de la placa/ábaco del equipo (Impact Angle α: -90°, -45°, 0°, +45°, +90°).
+ * ============================================================================
+ *  NÚCLEO CANÓNICO DE CÁLCULO DE ESCLEROMETRÍA (NTC 3692 / ASTM C805 / NSR-10)
+ * ============================================================================
+ *
+ * Este archivo implementa EXACTAMENTE la especificación descrita en
+ *   docs/sclerometry-engine-spec.md
+ * y es verificado contra los vectores de
+ *   docs/sclerometry-test-vectors.json
+ *
+ * La implementación Android equivalente vive en
+ *   app/src/main/java/com/example/esclerometria/utils/SclerometryNorms.kt
+ * Cualquier cambio de fórmula, umbral, redondeo o signo DEBE hacerse primero en
+ * la especificación, luego en los vectores, y después en AMBAS plataformas.
+ *
+ * Convención de ángulo (única para todas las plataformas):
+ *   +90° = vertical hacia ARRIBA  (fondos de losa / cielos)  → ΔR positivo
+ *   +45° = inclinado hacia ARRIBA                            → ΔR positivo
+ *     0° = horizontal (columnas / muros)                     → ΔR = 0
+ *   -45° = inclinado hacia ABAJO                             → ΔR negativo
+ *   -90° = vertical hacia ABAJO (losas de piso / pavimentos) → ΔR negativo
  */
+
+export const ENGINE_SPEC_VERSION = '1.0.0';
+
+// ---------------------------------------------------------------------------
+// Redondeo canónico: "half away from zero" a 2 ó 1 decimales.
+// JS Math.round y java.lang.Math.round coinciden para valores positivos.
+// ---------------------------------------------------------------------------
+export function round2(x: number): number {
+  return Math.round(x * 100) / 100;
+}
+export function round1(x: number): number {
+  return Math.round(x * 10) / 10;
+}
+
+// ---------------------------------------------------------------------------
+// Constantes de conversión de unidades (idénticas en ambas plataformas)
+// ---------------------------------------------------------------------------
+export const MPA_TO_PSI = 145.0377;
+export const MPA_TO_KGCM2 = 10.197162;
+
+export function mpaToPsi(mpa: number): number {
+  return Math.round(mpa * MPA_TO_PSI);
+}
+export function psiToMpa(psi: number): number {
+  return round2(psi / MPA_TO_PSI);
+}
+export function mpaToKgcm2(mpa: number): number {
+  return round2(mpa * MPA_TO_KGCM2);
+}
+export function kgcm2ToMpa(kgcm2: number): number {
+  return round2(kgcm2 / MPA_TO_KGCM2);
+}
+
+// ---------------------------------------------------------------------------
+// 1. Matriz directa del fabricante — Martillo Schmidt Original Tipo N (kgf/cm²)
+//    Columnas nombradas por dirección física para evitar ambigüedad de signo.
+// ---------------------------------------------------------------------------
 export interface SchmidtMatrixRow {
   r: number;
-  minus90: number | null; // α = -90° (Vertical hacia arriba)
-  minus45: number | null; // α = -45° (Inclinado hacia arriba)
-  zero: number | null;    // α = 0° (Horizontal)
-  plus45: number | null;  // α = +45° (Inclinado hacia abajo)
-  plus90: number | null;  // α = +90° (Vertical hacia abajo)
+  up90: number | null;   // +90° vertical hacia arriba
+  up45: number | null;   // +45° inclinado hacia arriba
+  zero: number | null;   //   0° horizontal
+  down45: number | null; // -45° inclinado hacia abajo
+  down90: number | null; // -90° vertical hacia abajo
 }
 
 export const SCHMIDT_N_DIRECT_MATRIX: SchmidtMatrixRow[] = [
-  { r: 20, minus90: 125, minus45: 115, zero: null, plus45: null, plus90: null },
-  { r: 21, minus90: 135, minus45: 125, zero: null, plus45: null, plus90: null },
-  { r: 22, minus90: 145, minus45: 135, zero: 110, plus45: null, plus90: null },
-  { r: 23, minus90: 160, minus45: 145, zero: 120, plus45: null, plus90: null },
-  { r: 24, minus90: 170, minus45: 160, zero: 130, plus45: null, plus90: null },
-  { r: 25, minus90: 180, minus45: 170, zero: 140, plus45: 100, plus90: null },
-  { r: 26, minus90: 198, minus45: 185, zero: 158, plus45: 115, plus90: null },
-  { r: 27, minus90: 210, minus45: 200, zero: 165, plus45: 130, plus90: 105 },
-  { r: 28, minus90: 220, minus45: 210, zero: 180, plus45: 140, plus90: 120 },
-  { r: 29, minus90: 238, minus45: 220, zero: 190, plus45: 150, plus90: 138 },
-  { r: 30, minus90: 250, minus45: 238, zero: 210, plus45: 170, plus90: 145 },
-  { r: 31, minus90: 260, minus45: 250, zero: 220, plus45: 180, plus90: 160 },
-  { r: 32, minus90: 280, minus45: 265, zero: 238, plus45: 190, plus90: 170 },
-  { r: 33, minus90: 290, minus45: 280, zero: 250, plus45: 210, plus90: 190 },
-  { r: 34, minus90: 310, minus45: 290, zero: 260, plus45: 220, plus90: 200 },
-  { r: 35, minus90: 320, minus45: 310, zero: 280, plus45: 238, plus90: 218 },
-  { r: 36, minus90: 340, minus45: 320, zero: 290, plus45: 250, plus90: 230 },
-  { r: 37, minus90: 350, minus45: 340, zero: 310, plus45: 265, plus90: 245 },
-  { r: 38, minus90: 370, minus45: 350, zero: 320, plus45: 280, plus90: 260 },
-  { r: 39, minus90: 380, minus45: 370, zero: 340, plus45: 300, plus90: 280 },
-  { r: 40, minus90: 400, minus45: 380, zero: 350, plus45: 310, plus90: 295 },
-  { r: 41, minus90: 410, minus45: 400, zero: 370, plus45: 330, plus90: 310 },
-  { r: 42, minus90: 425, minus45: 415, zero: 380, plus45: 345, plus90: 325 },
-  { r: 43, minus90: 440, minus45: 430, zero: 400, plus45: 360, plus90: 340 },
-  { r: 44, minus90: 460, minus45: 450, zero: 420, plus45: 380, plus90: 360 },
-  { r: 45, minus90: 470, minus45: 460, zero: 430, plus45: 395, plus90: 375 },
-  { r: 46, minus90: 490, minus45: 480, zero: 450, plus45: 410, plus90: 390 },
-  { r: 47, minus90: 500, minus45: 495, zero: 465, plus45: 430, plus90: 410 },
-  { r: 48, minus90: 520, minus45: 510, zero: 480, plus45: 445, plus90: 430 },
-  { r: 49, minus90: 540, minus45: 525, zero: 500, plus45: 460, plus90: 445 },
-  { r: 50, minus90: 550, minus45: 540, zero: 515, plus45: 480, plus90: 460 },
-  { r: 51, minus90: 570, minus45: 560, zero: 530, plus45: 500, plus90: 480 },
-  { r: 52, minus90: 580, minus45: 570, zero: 550, plus45: 515, plus90: 500 },
-  { r: 53, minus90: 600, minus45: 590, zero: 565, plus45: 530, plus90: 520 },
-  { r: 54, minus90: 600, minus45: 600, zero: 580, plus45: 550, plus90: 530 },
-  { r: 55, minus90: 600, minus45: 600, zero: 600, plus45: 570, plus90: 550 }
+  { r: 20, up90: 125, up45: 115, zero: null, down45: null, down90: null },
+  { r: 21, up90: 135, up45: 125, zero: null, down45: null, down90: null },
+  { r: 22, up90: 145, up45: 135, zero: 110, down45: null, down90: null },
+  { r: 23, up90: 160, up45: 145, zero: 120, down45: null, down90: null },
+  { r: 24, up90: 170, up45: 160, zero: 130, down45: null, down90: null },
+  { r: 25, up90: 180, up45: 170, zero: 140, down45: 100, down90: null },
+  { r: 26, up90: 198, up45: 185, zero: 158, down45: 115, down90: null },
+  { r: 27, up90: 210, up45: 200, zero: 165, down45: 130, down90: 105 },
+  { r: 28, up90: 220, up45: 210, zero: 180, down45: 140, down90: 120 },
+  { r: 29, up90: 238, up45: 220, zero: 190, down45: 150, down90: 138 },
+  { r: 30, up90: 250, up45: 238, zero: 210, down45: 170, down90: 145 },
+  { r: 31, up90: 260, up45: 250, zero: 220, down45: 180, down90: 160 },
+  { r: 32, up90: 280, up45: 265, zero: 238, down45: 190, down90: 170 },
+  { r: 33, up90: 290, up45: 280, zero: 250, down45: 210, down90: 190 },
+  { r: 34, up90: 310, up45: 290, zero: 260, down45: 220, down90: 200 },
+  { r: 35, up90: 320, up45: 310, zero: 280, down45: 238, down90: 218 },
+  { r: 36, up90: 340, up45: 320, zero: 290, down45: 250, down90: 230 },
+  { r: 37, up90: 350, up45: 340, zero: 310, down45: 265, down90: 245 },
+  { r: 38, up90: 370, up45: 350, zero: 320, down45: 280, down90: 260 },
+  { r: 39, up90: 380, up45: 370, zero: 340, down45: 300, down90: 280 },
+  { r: 40, up90: 400, up45: 380, zero: 350, down45: 310, down90: 295 },
+  { r: 41, up90: 410, up45: 400, zero: 370, down45: 330, down90: 310 },
+  { r: 42, up90: 425, up45: 415, zero: 380, down45: 345, down90: 325 },
+  { r: 43, up90: 440, up45: 430, zero: 400, down45: 360, down90: 340 },
+  { r: 44, up90: 460, up45: 450, zero: 420, down45: 380, down90: 360 },
+  { r: 45, up90: 470, up45: 460, zero: 430, down45: 395, down90: 375 },
+  { r: 46, up90: 490, up45: 480, zero: 450, down45: 410, down90: 390 },
+  { r: 47, up90: 500, up45: 495, zero: 465, down45: 430, down90: 410 },
+  { r: 48, up90: 520, up45: 510, zero: 480, down45: 445, down90: 430 },
+  { r: 49, up90: 540, up45: 525, zero: 500, down45: 460, down90: 445 },
+  { r: 50, up90: 550, up45: 540, zero: 515, down45: 480, down90: 460 },
+  { r: 51, up90: 570, up45: 560, zero: 530, down45: 500, down90: 480 },
+  { r: 52, up90: 580, up45: 570, zero: 550, down45: 515, down90: 500 },
+  { r: 53, up90: 600, up45: 590, zero: 565, down45: 530, down90: 520 },
+  { r: 54, up90: 600, up45: 600, zero: 580, down45: 550, down90: 530 },
+  { r: 55, up90: 600, up45: 600, zero: 600, down45: 570, down90: 550 }
 ];
 
+function schmidtColumn(row: SchmidtMatrixRow, angle: ImpactAngle): number | null {
+  switch (angle) {
+    case 90: return row.up90;
+    case 45: return row.up45;
+    case 0: return row.zero;
+    case -45: return row.down45;
+    case -90: return row.down90;
+    default: return row.zero;
+  }
+}
+
 /**
- * Obtiene el valor en kgf/cm² a partir del rebote R y el ángulo α mediante interpolación lineal en la matriz Schmidt
- * Convención unificada: 
- *   +90° = Vertical hacia Arriba ⬆️ (Fondos de losa / cielo rasos)
- *   +45° = Inclinado hacia Arriba ↗️ (Achaflanados / ménsulas)
- *     0° = Horizontal ➡️ (Columnas / muros)
- *   -45° = Inclinado hacia Abajo ↘️ (Taludes)
- *   -90° = Vertical hacia Abajo ⬇️ (Losas de piso / pavimentos)
+ * Valor en kgf/cm² a partir del rebote R y el ángulo α por interpolación lineal
+ * en la matriz del fabricante. R se acota a [20, 55]; R < 15 → 0.
  */
 export function getSchmidtDirectKgcm2(rawR: number, angle: ImpactAngle = 0): number {
   if (rawR < 15) return 0;
-  
-  // Limitar R entre 20 y 55
+
   const clampedR = Math.min(55, Math.max(20, rawR));
-
-  const getColVal = (row: SchmidtMatrixRow): number | null => {
-    switch (angle) {
-      case 90: return row.minus90;   // +90° Arriba ⬆️
-      case 45: return row.minus45;   // +45° Inclinado Arriba ↗️
-      case 0: return row.zero;       // 0° Horizontal ➡️
-      case -45: return row.plus45;   // -45° Inclinado Abajo ↘️
-      case -90: return row.plus90;   // -90° Abajo ⬇️
-      default: return row.zero;
-    }
-  };
-
   const rFloor = Math.floor(clampedR);
   const rCeil = Math.ceil(clampedR);
   const fraction = clampedR - rFloor;
@@ -85,63 +133,468 @@ export function getSchmidtDirectKgcm2(rawR: number, angle: ImpactAngle = 0): num
   const rowFloor = SCHMIDT_N_DIRECT_MATRIX.find(row => row.r === rFloor) || SCHMIDT_N_DIRECT_MATRIX[0];
   const rowCeil = SCHMIDT_N_DIRECT_MATRIX.find(row => row.r === rCeil) || SCHMIDT_N_DIRECT_MATRIX[SCHMIDT_N_DIRECT_MATRIX.length - 1];
 
-  let valFloor = getColVal(rowFloor);
-  let valCeil = getColVal(rowCeil);
+  let valFloor = schmidtColumn(rowFloor, angle);
+  let valCeil = schmidtColumn(rowCeil, angle);
 
-  // En caso de que el valor en ese ángulo empiece en un R más alto (ej: -90° abajo empieza en R=27)
+  // Si la columna empieza en un R más alto (ej: -90° empieza en R=27), usar el primer valor disponible
   if (valFloor === null && valCeil !== null) valFloor = valCeil;
   if (valFloor === null && valCeil === null) {
-    const firstRowWithVal = SCHMIDT_N_DIRECT_MATRIX.find(row => getColVal(row) !== null);
-    if (firstRowWithVal) {
-      valFloor = getColVal(firstRowWithVal)!;
-      valCeil = valFloor;
-    } else {
-      return 0;
-    }
+    const firstRowWithVal = SCHMIDT_N_DIRECT_MATRIX.find(row => schmidtColumn(row, angle) !== null);
+    if (!firstRowWithVal) return 0;
+    valFloor = schmidtColumn(firstRowWithVal, angle)!;
+    valCeil = valFloor;
   }
-
   if (valFloor === null) return 0;
   if (valCeil === null) valCeil = valFloor;
 
-  const interpolated = valFloor + fraction * (valCeil - valFloor);
-  return Number(interpolated.toFixed(2));
+  return round2(valFloor + fraction * (valCeil - valFloor));
 }
 
-/**
- * Tabla y formulación de corrección por ángulo de impacto (ΔR) para Martillo Schmidt Tipo N
- * según NTC 3692 / ASTM C805 y calibración estándar Proceq (energía de impacto 2.207 N·m).
- */
+// ---------------------------------------------------------------------------
+// 2. Corrección por ángulo de impacto ΔR — Tabla del fabricante (Schmidt Tipo N)
+//    publicada en manual Proceq y reproducida en ASTM C805 / Malhotra & Carino.
+//    Interpolación lineal en R; fuera de rango se usa el valor extremo.
+// ---------------------------------------------------------------------------
+export interface AngleCorrectionColumn {
+  r: number[];
+  delta: number[];
+}
+
+export const ANGLE_CORRECTION_TABLE: Record<'90' | '45' | '-45' | '-90', AngleCorrectionColumn> = {
+  '90':  { r: [10, 20, 30, 40, 50, 60], delta: [3.2, 3.4, 3.1, 2.7, 2.2, 1.7] },
+  '45':  { r: [10, 20, 30, 40, 50, 60], delta: [2.4, 2.5, 2.3, 2.0, 1.6, 1.3] },
+  '-45': { r: [20, 30, 40, 50, 60],     delta: [-3.5, -3.1, -2.6, -2.1, -1.6] },
+  '-90': { r: [20, 30, 40, 50, 60],     delta: [-5.4, -4.7, -3.9, -3.1, -2.3] }
+};
+
+export function interpolateTable(col: AngleCorrectionColumn, r: number): number {
+  const n = col.r.length;
+  if (r <= col.r[0]) return col.delta[0];
+  if (r >= col.r[n - 1]) return col.delta[n - 1];
+  let i = 0;
+  while (i < n - 2 && r > col.r[i + 1]) i++;
+  const r0 = col.r[i], r1 = col.r[i + 1];
+  const d0 = col.delta[i], d1 = col.delta[i + 1];
+  return d0 + (r - r0) * (d1 - d0) / (r1 - r0);
+}
+
+/** ΔR (sin redondear) para el rebote medio y el ángulo dados. 0° → 0. */
 export function getAngleCorrection(rawMeanR: number, angle: ImpactAngle): number {
   if (angle === 0) return 0;
+  const key = String(angle) as '90' | '45' | '-45' | '-90';
+  const col = ANGLE_CORRECTION_TABLE[key];
+  if (!col) return 0;
+  return interpolateTable(col, rawMeanR);
+}
 
-  // Truncar en rango de operación estándar de ábaco (15 <= R <= 60)
-  const r = Math.max(15, Math.min(60, rawMeanR));
+// ---------------------------------------------------------------------------
+// 3. Factor de corrección por profundidad de carbonatación (función escalonada)
+// ---------------------------------------------------------------------------
+export function getCarbonationFactor(depthMm: number): number {
+  if (!depthMm || depthMm <= 0) return 1.0;
+  if (depthMm <= 2) return 0.98;
+  if (depthMm <= 5) return 0.94;
+  if (depthMm <= 10) return 0.88;
+  return 0.82;
+}
 
-  if (angle === 90) {
-    // Vertical hacia arriba (+90° ⬆️): La gravedad frenó el rebote; se suma ΔR
-    return +(4.3 - 0.043 * r);
-  } else if (angle === -90) {
-    // Vertical hacia abajo (-90° ⬇️): La gravedad aceleró el rebote; se resta ΔR
-    return -7.1 + 0.08 * r;
-  } else if (angle === 45) {
-    // Inclinado hacia arriba (+45° ↗️): escala con sin(45°) ≈ 0.7071
-    return (4.3 - 0.043 * r) * 0.70710678;
-  } else if (angle === -45) {
-    // Inclinado hacia abajo (-45° ↘️): escala con sin(45°) ≈ 0.7071
-    return (-7.1 + 0.08 * r) * 0.70710678;
+// ---------------------------------------------------------------------------
+// 4. Curvas R → f'c (MPa)
+// ---------------------------------------------------------------------------
+export const CUSTOM_DEFAULT_A = 0.0245;
+export const CUSTOM_DEFAULT_B = 2.052;
+export const SONREB_DEFAULT_A = 0.0286;
+export const SONREB_DEFAULT_B = 1.246;
+export const SONREB_EXPONENT_V = 1.85;
+export const SONREB_DEFAULT_UPV_KMS = 4.0;
+export const MIN_REBOUND_FOR_CURVE = 10;
+
+export interface CurveOptions {
+  /** Término constante c para CUSTOM_CALIBRATED: f'c = a·R^b + c */
+  customC?: number;
+  /** Velocidad de pulso ultrasónico (km/s) para SONREB_COMBINED; ≤ 0.5 → 4.0 */
+  upvKmS?: number;
+}
+
+/** Polinomio base Proceq Tipo N (cilindro). */
+function proceqBase(r: number): number {
+  return 0.01078 * r * r + 0.904 * r - 12.91;
+}
+
+export function calculateFcFromRebound(
+  rCorr: number,
+  model: CurveModel = 'PROCEQ_N_STANDARD',
+  customParams?: { a: number; b: number },
+  angle: ImpactAngle = 0,
+  options: CurveOptions = {}
+): number {
+  if (rCorr < MIN_REBOUND_FOR_CURVE) return 0;
+
+  let fcMpa = 0;
+
+  switch (model) {
+    case 'SCHMIDT_N_DIRECT': {
+      // Resuelto directamente desde la matriz del fabricante (ángulo ya integrado)
+      return kgcm2ToMpa(getSchmidtDirectKgcm2(rCorr, angle));
+    }
+    case 'PROCEQ_N_STANDARD':
+      fcMpa = 0.8925 * proceqBase(rCorr);
+      break;
+    case 'PROCEQ_N_CUBE':
+      fcMpa = 1.05 * proceqBase(rCorr);
+      break;
+    case 'NSR10_COLOMBIA':
+      fcMpa = 0.0098 * rCorr * rCorr + 0.795 * rCorr - 11.40;
+      break;
+    case 'ASTM_POLYNOMIAL':
+      fcMpa = 0.0115 * rCorr * rCorr + 0.680 * rCorr - 8.60;
+      break;
+    case 'CUSTOM_CALIBRATED': {
+      const a = customParams && customParams.a > 0 ? customParams.a : CUSTOM_DEFAULT_A;
+      const b = customParams && customParams.b > 0 ? customParams.b : CUSTOM_DEFAULT_B;
+      const c = typeof options.customC === 'number' ? options.customC : 0;
+      fcMpa = a * Math.pow(rCorr, b) + c;
+      break;
+    }
+    case 'SONREB_COMBINED': {
+      const a = customParams && customParams.a > 0 ? customParams.a : SONREB_DEFAULT_A;
+      const b = customParams && customParams.b > 0 ? customParams.b : SONREB_DEFAULT_B;
+      const v = typeof options.upvKmS === 'number' && options.upvKmS > 0.5 ? options.upvKmS : SONREB_DEFAULT_UPV_KMS;
+      fcMpa = a * Math.pow(rCorr, b) * Math.pow(v, SONREB_EXPONENT_V);
+      break;
+    }
+    default:
+      fcMpa = 0.8925 * proceqBase(rCorr);
+      break;
   }
 
-  return 0;
+  if (fcMpa < 0) return 0;
+  return round2(fcMpa);
 }
 
 /**
- * Genera 10 lecturas de rebote al azar realistas según la norma NTC 3692 / ASTM C805.
- * Garantiza:
- * - Variación y dispersión natural realista entre impactos (s entre 0.8 y 2.2, CV entre 2.0% y 5.5%).
- * - Ninguna lectura individual difiere en más de 4.5 unidades del promedio (100% lecturas válidas según NTC 3692).
- * - Cada ejecución produce un conjunto único y variado de lecturas, con promedio y f'c distintos.
- * - Se adapta dinámicamente al ángulo de impacto, modelo de curva y resistencia de diseño.
+ * Nombres y descripciones técnicas de cada modelo de curva
  */
+export const CURVE_MODEL_DESCRIPTIONS: Record<CurveModel, { name: string; standard: string; specimen: string; formula: string }> = {
+  SCHMIDT_N_DIRECT: {
+    name: 'Schmidt Original Tipo N - Placa Directa Fábrica',
+    standard: 'Ábaco Directo Schmidt (kgf/cm² / PSI / MPa)',
+    specimen: 'Cilindro Ø 15 × 30 cm por Ángulo α (-90° a +90°)',
+    formula: 'Interpolación de Matriz Oficial del Fabricante'
+  },
+  PROCEQ_N_STANDARD: {
+    name: 'Proceq Schmidt Tipo N - Cilindro Estándar',
+    standard: 'NTC 3692 / NSR-10 / ASTM C805',
+    specimen: 'Cilindro Ø 15 × 30 cm (14-56 días)',
+    formula: "f'c = 0.8925 · (0.01078·R² + 0.904·R - 12.91)"
+  },
+  PROCEQ_N_CUBE: {
+    name: 'Proceq Schmidt Tipo N - Probeta Cúbica',
+    standard: 'EN 12504-2 / DIN 1048',
+    specimen: 'Cubo 150 × 150 mm',
+    formula: "f_ck,cube = 1.05 · (0.01078·R² + 0.904·R - 12.91)"
+  },
+  // NOTA DE INTEGRIDAD NORMATIVA: ni la NSR-10 ni ASOCRETO publican una curva de
+  // calibración R→f'c propia. El identificador interno "NSR10_COLOMBIA" se conserva
+  // únicamente por compatibilidad con ensayos ya guardados (no romper datos existentes);
+  // el nombre visible NO debe sugerir respaldo normativo. Ver docs/sclerometry-engine-spec.md.
+  NSR10_COLOMBIA: {
+    name: 'Ajuste Empírico A — Agregados Colombianos (fórmula propia, no normativa)',
+    standard: 'Fórmula de ajuste propia / sin publicación normativa confirmada (NO es una curva oficial NSR-10 ni ASOCRETO)',
+    specimen: 'Cilindro Ø 15 × 30 cm (Agregados Colombianos)',
+    formula: "f'c = 0.0098·R² + 0.795·R - 11.40"
+  },
+  // NOTA DE INTEGRIDAD NORMATIVA: la norma ASTM C805 estandariza el PROCEDIMIENTO del
+  // ensayo de rebote; no publica una curva o polinomio R→f'c propio. El identificador
+  // interno "ASTM_POLYNOMIAL" se conserva por compatibilidad con ensayos ya guardados.
+  ASTM_POLYNOMIAL: {
+    name: 'Ajuste Empírico B — Polinomio Alternativo (fórmula propia, no normativa)',
+    standard: 'Fórmula de ajuste propia / sin publicación normativa confirmada (ASTM C805 NO publica esta curva; solo estandariza el procedimiento de ensayo)',
+    specimen: 'Cilindro Estándar',
+    formula: "f'c = 0.0115·R² + 0.680·R - 8.60"
+  },
+  CUSTOM_CALIBRATED: {
+    name: 'Curva Calibrada in-situ con Núcleos',
+    standard: 'NTC 3658 / ASTM C42 / NSR-10 C.5.6 / ISO 1920-7',
+    specimen: 'Núcleos Diamantados Extraídos de la Estructura',
+    formula: "f'c = a · R^b + c (Calibración empírica)"
+  },
+  SONREB_COMBINED: {
+    name: 'Método Combinado SonReb (Rebote + Ultrasonido)',
+    standard: 'NTC 3692 + NTC 4325 / RILEM TC 43-CND',
+    specimen: 'Cilindro Estándar (V en km/s)',
+    formula: "f'c = a · R^b · V^1.85"
+  }
+};
+
+export function formulaUsedFor(
+  model: CurveModel,
+  customParams?: { a: number; b: number },
+  options: CurveOptions = {}
+): string {
+  switch (model) {
+    case 'CUSTOM_CALIBRATED': {
+      const a = customParams && customParams.a > 0 ? customParams.a : CUSTOM_DEFAULT_A;
+      const b = customParams && customParams.b > 0 ? customParams.b : CUSTOM_DEFAULT_B;
+      const c = typeof options.customC === 'number' ? options.customC : 0;
+      return `f'c = ${a} · R^${b}${c !== 0 ? ` + ${c}` : ''}`;
+    }
+    case 'SONREB_COMBINED': {
+      const a = customParams && customParams.a > 0 ? customParams.a : SONREB_DEFAULT_A;
+      const b = customParams && customParams.b > 0 ? customParams.b : SONREB_DEFAULT_B;
+      const v = typeof options.upvKmS === 'number' && options.upvKmS > 0.5 ? options.upvKmS : SONREB_DEFAULT_UPV_KMS;
+      return `f'c = ${a} · R^${b} · V^${SONREB_EXPONENT_V} (UPV=${v} km/s)`;
+    }
+    default:
+      return CURVE_MODEL_DESCRIPTIONS[model]?.formula ?? '';
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 5. Incertidumbre expandida (k = 2) — heurística ISO/IEC 17025 (no normativa)
+// ---------------------------------------------------------------------------
+export const UNCERTAINTY_INSTRUMENT_MPA = 0.5;
+export const UNCERTAINTY_DISPERSION_FACTOR = 0.8;
+export const UNCERTAINTY_MODEL_CALIBRATED = 0.06;
+export const UNCERTAINTY_MODEL_GENERIC = 0.12;
+
+export function computeExpandedUncertainty(stdDev: number, n: number, fcMpa: number, model: CurveModel): number {
+  const uDispersion = n > 0 ? (stdDev / Math.sqrt(n)) * UNCERTAINTY_DISPERSION_FACTOR : 1.0;
+  const modelFactor = model === 'CUSTOM_CALIBRATED' || model === 'SONREB_COMBINED'
+    ? UNCERTAINTY_MODEL_CALIBRATED
+    : UNCERTAINTY_MODEL_GENERIC;
+  const uModel = fcMpa * modelFactor;
+  const uCombined = Math.sqrt(uDispersion * uDispersion + uModel * uModel + UNCERTAINTY_INSTRUMENT_MPA * UNCERTAINTY_INSTRUMENT_MPA);
+  return round1(2.0 * uCombined);
+}
+
+// ---------------------------------------------------------------------------
+// 6. Evaluación completa del ensayo
+// ---------------------------------------------------------------------------
+export const MIN_READINGS_FOR_STATS = 5;
+export const MIN_READINGS_VALID_TEST = 10;
+export const DISCARD_THRESHOLD_UNITS = 6;
+export const MAX_DISCARDED_READINGS = 2;
+export const MIN_CORRECTED_REBOUND = 10;
+// NOTA DE INTEGRIDAD NORMATIVA: estos son UMBRALES INTERNOS DE LABORATORIO para
+// clasificar ensayos de ESCLEROMETRÍA (rebote), no umbrales publicados por la NSR-10.
+// La NSR-10 Título C, artículo C.5.6.5, define 85%/75% del f'c especificado, pero para
+// un ensayo DISTINTO: resistencia de NÚCLEOS extraídos (core testing), no para rebote.
+// No confundir ambos ensayos. Ver docs/sclerometry-engine-spec.md para el detalle.
+export const COMPLIANCE_PASS_PCT = 95;
+export const COMPLIANCE_DOUBTFUL_PCT = 80;
+
+export interface EvaluationResult {
+  validReadings: number[];
+  excludedIndices: number[];
+  meanRaw: number;
+  correctionAngle: number;
+  meanCorrected: number;
+  stdDev: number;
+  cov: number; // Coeficiente de variación %
+  estimatedFcMpa: number;
+  estimatedFcKgcm2: number;
+  estimatedFcPsi: number;
+  complianceRatio: number; // % del f'c de diseño (0 si no hay diseño)
+  uncertaintyMpa: number;  // Incertidumbre expandida U (k=2)
+  status: TestStatus;
+  statusNotes: string;
+  formulaUsed: string;
+}
+
+export interface EvaluationOptions {
+  /** Profundidad de carbonatación (mm). Si se indica, tiene prioridad sobre carbonationFactor. */
+  carbonationDepthMm?: number;
+  /** Factor multiplicador por humedad superficial (default 1.0; ≤ 0 se trata como 1.0). */
+  moistureFactor?: number;
+  /** Factor multiplicador por tipo de encofrado (default 1.0; ≤ 0 se trata como 1.0). */
+  formworkFactor?: number;
+  /** Término c de la curva CUSTOM_CALIBRATED. */
+  customC?: number;
+  /** Velocidad de pulso ultrasónico (km/s) para SONREB_COMBINED. */
+  upvKmS?: number;
+}
+
+function invalidResult(cleanReadings: number[], model: CurveModel, customParams?: { a: number; b: number }, options: EvaluationOptions = {}): EvaluationResult {
+  return {
+    validReadings: cleanReadings,
+    excludedIndices: [],
+    meanRaw: cleanReadings.length > 0 ? round2(cleanReadings.reduce((a, b) => a + b, 0) / cleanReadings.length) : 0,
+    correctionAngle: 0,
+    meanCorrected: 0,
+    stdDev: 0,
+    cov: 0,
+    estimatedFcMpa: 0,
+    estimatedFcKgcm2: 0,
+    estimatedFcPsi: 0,
+    complianceRatio: 0,
+    uncertaintyMpa: 0,
+    status: 'INVALIDO',
+    statusNotes: 'Se requieren mínimo 10 impactos según NTC 3692 para una evaluación válida.',
+    formulaUsed: formulaUsedFor(model, customParams, options)
+  };
+}
+
+/**
+ * Evaluación estadística y descarte de lecturas según NTC 3692 / ASTM C805 y
+ * conformidad según NSR-10. Ver docs/sclerometry-engine-spec.md §6.
+ *
+ * @param readings           Lecturas de rebote (se ignoran las no numéricas o ≤ 0).
+ * @param angle              Ángulo de impacto (+90 arriba … -90 abajo).
+ * @param fcDesignMpa        f'c de diseño; ≤ 0 → estado DIAGNOSTICO.
+ * @param model              Curva de conversión.
+ * @param carbonationFactor  Factor K_carb ya calculado (se ignora si options.carbonationDepthMm está definido).
+ * @param customParams       {a, b} para CUSTOM_CALIBRATED / SONREB_COMBINED.
+ * @param options            Factores ambientales y parámetros adicionales.
+ */
+export function evaluateSclerometryTest(
+  readings: number[],
+  angle: ImpactAngle = 0,
+  fcDesignMpa: number = 0,
+  model: CurveModel = 'PROCEQ_N_STANDARD',
+  carbonationFactor: number = 1.0,
+  customParams?: { a: number; b: number },
+  options: EvaluationOptions = {}
+): EvaluationResult {
+  const cleanReadings = readings.filter(r => typeof r === 'number' && Number.isFinite(r) && r > 0);
+
+  if (cleanReadings.length < MIN_READINGS_FOR_STATS) {
+    return invalidResult(cleanReadings, model, customParams, options);
+  }
+
+  // Paso 1: Promedio preliminar (sin redondear)
+  const initialMean = cleanReadings.reduce((a, b) => a + b, 0) / cleanReadings.length;
+
+  // Paso 2: Descartes (|r - initialMean| > 6), índices sobre el arreglo original
+  const excludedIndices: number[] = [];
+  const validReadings: number[] = [];
+  readings.forEach((val, idx) => {
+    if (typeof val === 'number' && Number.isFinite(val) && val > 0) {
+      if (Math.abs(val - initialMean) > DISCARD_THRESHOLD_UNITS) {
+        excludedIndices.push(idx);
+      } else {
+        validReadings.push(val);
+      }
+    }
+  });
+
+  const totalExcluded = excludedIndices.length;
+  const isInvalidByDiscard = totalExcluded > MAX_DISCARDED_READINGS;
+  const readingsForStats = validReadings.length > 0 ? validReadings : cleanReadings;
+  const n = readingsForStats.length;
+
+  // Paso 3: Promedio final (redondeado a 2 decimales)
+  const meanRaw = round2(readingsForStats.reduce((a, b) => a + b, 0) / n);
+
+  // Paso 4: Desviación estándar muestral (n-1) alrededor de meanRaw y CV%
+  const variance = n > 1
+    ? readingsForStats.reduce((acc, val) => acc + (val - meanRaw) * (val - meanRaw), 0) / (n - 1)
+    : 0;
+  const stdDev = round2(Math.sqrt(variance));
+  const cov = meanRaw > 0 ? round1((stdDev / meanRaw) * 100) : 0;
+
+  // Paso 5: Corrección por ángulo (ΔR). SCHMIDT_N_DIRECT ya la integra en sus columnas.
+  const correctionAngle = model === 'SCHMIDT_N_DIRECT' ? 0 : round2(getAngleCorrection(meanRaw, angle));
+  const meanCorrected = round2(Math.max(MIN_CORRECTED_REBOUND, meanRaw + correctionAngle));
+
+  // Paso 6: f'c bruta según curva
+  const rawFcMpa = model === 'SCHMIDT_N_DIRECT'
+    ? kgcm2ToMpa(getSchmidtDirectKgcm2(meanRaw, angle))
+    : calculateFcFromRebound(meanCorrected, model, customParams, angle, { customC: options.customC, upvKmS: options.upvKmS });
+
+  // Paso 7: Factores ambientales (carbonatación, humedad, encofrado)
+  const kCarb = typeof options.carbonationDepthMm === 'number'
+    ? getCarbonationFactor(options.carbonationDepthMm)
+    : (carbonationFactor > 0 ? carbonationFactor : 1.0);
+  const kMoist = typeof options.moistureFactor === 'number' && options.moistureFactor > 0 ? options.moistureFactor : 1.0;
+  const kForm = typeof options.formworkFactor === 'number' && options.formworkFactor > 0 ? options.formworkFactor : 1.0;
+
+  const estimatedFcMpa = round2(rawFcMpa * (kCarb * kMoist * kForm));
+  const estimatedFcKgcm2 = mpaToKgcm2(estimatedFcMpa);
+  const estimatedFcPsi = mpaToPsi(estimatedFcMpa);
+
+  // Paso 8: Incertidumbre expandida
+  const uncertaintyMpa = computeExpandedUncertainty(stdDev, n, estimatedFcMpa, model);
+
+  // Paso 9: Conformidad
+  const hasDesignStrength = typeof fcDesignMpa === 'number' && Number.isFinite(fcDesignMpa) && fcDesignMpa > 0;
+  const complianceRatio = hasDesignStrength ? round1((estimatedFcMpa / fcDesignMpa) * 100) : 0;
+
+  let status: TestStatus;
+  let statusNotes: string;
+
+  if (isInvalidByDiscard || cleanReadings.length < MIN_READINGS_VALID_TEST) {
+    status = 'INVALIDO';
+    statusNotes = isInvalidByDiscard
+      ? `NTC 3692 / ASTM C805: Se descartaron ${totalExcluded} lecturas (> ${DISCARD_THRESHOLD_UNITS} unidades del promedio). Ensayo NO VÁLIDO por alta dispersión; repetir en zona adyacente.`
+      : `Muestra incompleta (${cleanReadings.length}/${MIN_READINGS_VALID_TEST} impactos).`;
+  } else if (!hasDesignStrength) {
+    status = 'DIAGNOSTICO';
+    statusNotes = `Evaluación diagnóstica / patológica NTC 3692: Resistencia estimada in-situ de ${estimatedFcMpa} ± ${uncertaintyMpa} MPa (${estimatedFcPsi} PSI / ${estimatedFcKgcm2} kg/cm²). Sin f'c de diseño de referencia especificado.`;
+  } else if (complianceRatio >= COMPLIANCE_PASS_PCT) {
+    status = 'CUMPLE';
+    statusNotes = `Resistencia estimada (${estimatedFcMpa} ± ${uncertaintyMpa} MPa / ${estimatedFcPsi} PSI) cumple el f'c de diseño (${fcDesignMpa} MPa / ${mpaToPsi(fcDesignMpa)} PSI) con ${complianceRatio}%, por encima del umbral interno de laboratorio (${COMPLIANCE_PASS_PCT}%). Este umbral es un criterio propio, no un valor publicado por la NSR-10 para rebote esclerométrico.`;
+  } else if (complianceRatio >= COMPLIANCE_DOUBTFUL_PCT) {
+    status = 'DUDOSO';
+    statusNotes = `Resistencia estimada (${estimatedFcMpa} ± ${uncertaintyMpa} MPa / ${estimatedFcPsi} PSI) en zona de alerta según el umbral interno de laboratorio (${complianceRatio}% del diseño, por debajo de ${COMPLIANCE_PASS_PCT}%). Se recomienda corroborar mediante extracción de núcleos y evaluación conforme a NSR-10 C.5.6.5 (que aplica umbrales de 85%/75% a núcleos extraídos, un ensayo distinto al rebote).`;
+  } else {
+    status = 'NO_CUMPLE';
+    statusNotes = `Resistencia estimada (${estimatedFcMpa} ± ${uncertaintyMpa} MPa / ${estimatedFcPsi} PSI) es deficiente según el umbral interno de laboratorio (< ${COMPLIANCE_DOUBTFUL_PCT}% de ${fcDesignMpa} MPa). Se recomienda evaluación estructural adicional; este umbral no proviene de la NSR-10 para ensayos de rebote.`;
+  }
+
+  return {
+    validReadings,
+    excludedIndices,
+    meanRaw,
+    correctionAngle,
+    meanCorrected,
+    stdDev,
+    cov,
+    estimatedFcMpa,
+    estimatedFcKgcm2,
+    estimatedFcPsi,
+    complianceRatio,
+    uncertaintyMpa,
+    status,
+    statusNotes,
+    formulaUsed: formulaUsedFor(model, customParams, { customC: options.customC, upvKmS: options.upvKmS })
+  };
+}
+
+/**
+ * Puntos de la curva teórica para visualización gráfica
+ */
+export function generateCurveDataPoints(model: CurveModel = 'PROCEQ_N_STANDARD', customParams?: { a: number; b: number }) {
+  const points: { rebound: number; fcMpa: number; fcPsi: number; fcKgcm2: number }[] = [];
+  for (let r = 16; r <= 60; r += 1) {
+    const fc = calculateFcFromRebound(r, model, customParams);
+    points.push({
+      rebound: r,
+      fcMpa: fc,
+      fcPsi: mpaToPsi(fc),
+      fcKgcm2: mpaToKgcm2(fc)
+    });
+  }
+  return points;
+}
+
+/**
+ * Presets de resistencias de concreto más comunes en Colombia (NSR-10)
+ */
+export const COLOMBIAN_CONCRETE_PRESETS = [
+  { mpa: 14.0, psi: 2000, label: '14.0 MPa (2000 PSI) - Solados y elementos no estructurales' },
+  { mpa: 17.5, psi: 2500, label: '17.5 MPa (2500 PSI) - Muros divisorios / Andenes' },
+  { mpa: 21.0, psi: 3000, label: '21.0 MPa (3000 PSI) - Vigas, losas y zapatas estándar' },
+  { mpa: 24.5, psi: 3500, label: '24.5 MPa (3500 PSI) - Estructuras intermedias' },
+  { mpa: 28.0, psi: 4000, label: '28.0 MPa (4000 PSI) - Columnas y vigas de alta resistencia' },
+  { mpa: 35.0, psi: 5000, label: '35.0 MPa (5000 PSI) - Concreto de alto desempeño / Puentes' },
+  { mpa: 42.0, psi: 6000, label: '42.0 MPa (6000 PSI) - Pilotes y estructuras masivas' },
+];
+
+// ---------------------------------------------------------------------------
+// Generación de lecturas aleatorias realistas (NO forma parte del núcleo
+// canónico; se mantiene sin cambios funcionales para los formularios de prueba).
+// ---------------------------------------------------------------------------
 export function generateRealisticReadingsForTargetFc(
   minFc?: number,
   maxFc?: number,
@@ -174,12 +627,10 @@ export function generateRealisticReadingsForTargetFc(
   }
 
   // Generación de 10 enteros distribuidos con fluctuación natural
-  // Intentar generar 10 enteros con suma objetivo para que el promedio varíe exactamente en decimales
   const targetSum = Math.round(bestR * 10);
   const baseVal = Math.floor(targetSum / 10);
   const remainder = targetSum - (baseVal * 10);
 
-  // Inicializar lecturas sumando exactamente targetSum
   const readings: number[] = Array(10).fill(baseVal);
   for (let i = 0; i < remainder; i++) {
     readings[i] += 1;
@@ -196,8 +647,7 @@ export function generateRealisticReadingsForTargetFc(
 
     const delta = (Math.random() > 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 2));
     const meanTarget = targetSum / 10;
-    
-    // Mantener dentro de ±4 unidades de la media y en rango válido de rebote
+
     if (
       Math.abs((readings[idx1] + delta) - meanTarget) <= 3.8 &&
       Math.abs((readings[idx2] - delta) - meanTarget) <= 3.8 &&
@@ -226,335 +676,3 @@ export function generateRealisticReadingsForTargetFc(
   const b = Math.max(22, Math.min(50, Math.round(bestR) + jitter));
   return [b - 1, b + 1, b, b + 2, b - 1, b, b + 1, b - 2, b + 1, b];
 }
-
-/**
- * Factor de corrección por profundidad de carbonatación superficial (RILEM CPC-18 / NTC 3692)
- */
-export function getCarbonationFactor(depthMm: number): number {
-  if (!depthMm || depthMm <= 0) return 1.0;
-  if (depthMm <= 2) return 0.98;
-  if (depthMm <= 5) return 0.94;
-  if (depthMm <= 10) return 0.88;
-  return 0.82;
-}
-
-/**
- * Curvas de conversión de Rebote Corregido (R_corr) a Resistencia a la Compresión f'c (MPa)
- */
-export function calculateFcFromRebound(
-  rCorr: number, 
-  model: CurveModel = 'SCHMIDT_N_DIRECT',
-  customParams?: { a: number; b: number },
-  angle: ImpactAngle = 0
-): number {
-  if (rCorr <= 12) return 0;
-
-  let fcMpa = 0;
-
-  switch (model) {
-    case 'SCHMIDT_N_DIRECT': {
-      // Martillo Schmidt N - Curva Directa Placa Fábrica (kgf/cm²)
-      const kgcm2 = getSchmidtDirectKgcm2(rCorr, angle);
-      fcMpa = kgcm2ToMpa(kgcm2);
-      break;
-    }
-
-    case 'PROCEQ_N_STANDARD': {
-      // Cilindro Estándar 15x30 cm (NTC 3692 / NSR-10 C.5 / ASTM C805)
-      const raw = 0.8925 * (0.01078 * Math.pow(rCorr, 2) + 0.904 * rCorr - 12.91);
-      fcMpa = raw;
-      break;
-    }
-
-    case 'PROCEQ_N_CUBE': {
-      // Probeta Cúbica 150 mm (EN 12504-2 / DIN 1048)
-      const raw = 1.05 * (0.01078 * Math.pow(rCorr, 2) + 0.904 * rCorr - 12.91);
-      fcMpa = raw;
-      break;
-    }
-
-    case 'NSR10_COLOMBIA': {
-      // Curva NSR-10 / ASOCRETO para agregados triturados colombianos
-      const raw = 0.0098 * Math.pow(rCorr, 2) + 0.795 * rCorr - 11.40;
-      fcMpa = raw;
-      break;
-    }
-
-    case 'ASTM_POLYNOMIAL': {
-      // Modelo Polinomial ASTM C805 / ACI 228.1R
-      const raw = 0.0115 * Math.pow(rCorr, 2) + 0.680 * rCorr - 8.60;
-      fcMpa = raw;
-      break;
-    }
-
-    case 'CUSTOM_CALIBRATED': {
-      // Modelo calibrado in-situ con núcleos NTC 3658
-      if (customParams && customParams.a && customParams.b) {
-        if (customParams.b < 5) {
-          fcMpa = customParams.a * Math.pow(rCorr, customParams.b);
-        } else {
-          fcMpa = customParams.a * rCorr + customParams.b;
-        }
-      } else {
-        fcMpa = 0.8925 * (0.01078 * Math.pow(rCorr, 2) + 0.904 * rCorr - 12.91);
-      }
-      break;
-    }
-
-    default: {
-      const kgcm2 = getSchmidtDirectKgcm2(rCorr, angle);
-      fcMpa = kgcm2ToMpa(kgcm2);
-      break;
-    }
-  }
-
-  if (fcMpa < 0) return 0;
-  return Number(fcMpa.toFixed(2));
-}
-
-/**
- * Conversión de Unidades de Resistencia con Máxima Precisión
- */
-export function mpaToPsi(mpa: number): number {
-  return Math.round(mpa * 145.0377377);
-}
-
-export function psiToMpa(psi: number): number {
-  return Number((psi / 145.0377377).toFixed(2));
-}
-
-export function mpaToKgcm2(mpa: number): number {
-  return Number((mpa * 10.197162).toFixed(2));
-}
-
-export function kgcm2ToMpa(kgcm2: number): number {
-  return Number((kgcm2 / 10.197162).toFixed(2));
-}
-
-/**
- * Nombres y descripciones técnicas de cada modelo de curva
- */
-export const CURVE_MODEL_DESCRIPTIONS: Record<CurveModel, { name: string; standard: string; specimen: string; formula: string }> = {
-  SCHMIDT_N_DIRECT: {
-    name: 'Schmidt Original Tipo N - Placa Directa Fábrica',
-    standard: 'Ábaco Directo Schmidt (kgf/cm² / PSI / MPa)',
-    specimen: 'Cilindro Ø 15 × 30 cm por Ángulo α (-90° a +90°)',
-    formula: 'Interpolación de Matriz Oficial del Fabricante'
-  },
-  PROCEQ_N_STANDARD: {
-    name: 'Proceq Schmidt Tipo N - Cilindro Estándar',
-    standard: 'NTC 3692 / NSR-10 / ASTM C805',
-    specimen: 'Cilindro Ø 15 × 30 cm (14-56 días)',
-    formula: "f'c = 0.8925 · (0.01078·R² + 0.904·R - 12.91)"
-  },
-  PROCEQ_N_CUBE: {
-    name: 'Proceq Schmidt Tipo N - Probeta Cúbica',
-    standard: 'EN 12504-2 / DIN 1048',
-    specimen: 'Cubo 150 × 150 mm',
-    formula: "f_ck,cube = 1.05 · (0.01078·R² + 0.904·R - 12.91)"
-  },
-  NSR10_COLOMBIA: {
-    name: 'Curva Regional NSR-10 / ASOCRETO',
-    standard: 'NSR-10 Título C.5 / ASOCRETO',
-    specimen: 'Cilindro Ø 15 × 30 cm (Agregados Colombianos)',
-    formula: "f'c = 0.0098·R² + 0.795·R - 11.40"
-  },
-  ASTM_POLYNOMIAL: {
-    name: 'Modelo Polinomial ASTM C805 / ACI 228.1R',
-    standard: 'ASTM C805 / ACI 228.1R',
-    specimen: 'Cilindro Estándar',
-    formula: "f'c = 0.0115·R² + 0.680·R - 8.60"
-  },
-  CUSTOM_CALIBRATED: {
-    name: 'Curva Calibrada in-situ con Núcleos',
-    standard: 'NTC 3658 / ASTM C42 / NSR-10 C.5.6',
-    specimen: 'Núcleos Diamantados Extraídos de la Estructura',
-    formula: "f'c = a · R^b (Calibración empírica)"
-  }
-};
-
-/**
- * Evaluación estadística y descarte de lecturas según NTC 3692 / ASTM C805:
- * 1. Mínimo 10 lecturas válidas.
- * 2. Promedio aritmético preliminar de las lecturas.
- * 3. Descarte de lecturas individuales con diferencia > 6 unidades respecto al promedio.
- * 4. Recálculo del promedio con las lecturas válidas.
- * 5. Si se descartan más de 2 lecturas de 10 (o > 20%), el ensayo se anula (INVALIDO).
- * 6. Aplicación de corrección por ángulo (ΔR) y carbonatación (K_carb).
- * 7. Evaluación de conformidad respecto al f'c de diseño (NSR-10 C.5):
- *    - >= 95%: CUMPLE
- *    - 80% a 95%: ZONA DUDOSA (Requiere extracción de núcleos diamantados NTC 3658)
- *    - < 80%: NO CUMPLE (Alerta estructural)
- */
-export interface EvaluationResult {
-  validReadings: number[];
-  excludedIndices: number[];
-  meanRaw: number;
-  correctionAngle: number;
-  meanCorrected: number;
-  stdDev: number;
-  cov: number; // Coeficiente de variación %
-  estimatedFcMpa: number;
-  estimatedFcKgcm2: number;
-  estimatedFcPsi: number;
-  complianceRatio: number; // % del f'c de diseño
-  status: TestStatus;
-  statusNotes: string;
-}
-
-export function evaluateSclerometryTest(
-  readings: number[],
-  angle: ImpactAngle = 0,
-  fcDesignMpa: number = 21,
-  model: CurveModel = 'SCHMIDT_N_DIRECT',
-  carbonationFactor: number = 1.0,
-  customParams?: { a: number; b: number }
-): EvaluationResult {
-  const cleanReadings = readings.filter(r => typeof r === 'number' && !isNaN(r) && r > 0);
-
-  if (cleanReadings.length < 5) {
-    return {
-      validReadings: cleanReadings,
-      excludedIndices: [],
-      meanRaw: cleanReadings.length > 0 ? Number((cleanReadings.reduce((a, b) => a + b, 0) / cleanReadings.length).toFixed(2)) : 0,
-      correctionAngle: 0,
-      meanCorrected: 0,
-      stdDev: 0,
-      cov: 0,
-      estimatedFcMpa: 0,
-      estimatedFcKgcm2: 0,
-      estimatedFcPsi: 0,
-      complianceRatio: 0,
-      status: 'INVALIDO',
-      statusNotes: 'Se requieren mínimo 10 impactos según NTC 3692 para una evaluación válida.'
-    };
-  }
-
-  // Paso 1: Promedio preliminar
-  const initialMean = cleanReadings.reduce((a, b) => a + b, 0) / cleanReadings.length;
-
-  // Paso 2: Identificar descartes (|r - initialMean| > 6)
-  const excludedIndices: number[] = [];
-  const validReadings: number[] = [];
-
-  readings.forEach((val, idx) => {
-    if (typeof val === 'number' && !isNaN(val) && val > 0) {
-      if (Math.abs(val - initialMean) > 6) {
-        excludedIndices.push(idx);
-      } else {
-        validReadings.push(val);
-      }
-    }
-  });
-
-  const totalExcluded = excludedIndices.length;
-  const isInvalidByDiscard = totalExcluded > 2;
-
-  // Si todos fueron excluidos (caso extremo), usar todos los válidos
-  const readingsForStats = validReadings.length > 0 ? validReadings : cleanReadings;
-
-  // Paso 3: Promedio final de lecturas válidas
-  const meanRaw = Number((readingsForStats.reduce((a, b) => a + b, 0) / readingsForStats.length).toFixed(2));
-
-  // Paso 4: Desviación estándar (s) y coeficiente de variación (CV %)
-  const variance = readingsForStats.reduce((acc, val) => acc + Math.pow(val - meanRaw, 2), 0) / (readingsForStats.length > 1 ? readingsForStats.length - 1 : 1);
-  const stdDev = Number(Math.sqrt(variance).toFixed(2));
-  const cov = meanRaw > 0 ? Number(((stdDev / meanRaw) * 100).toFixed(1)) : 0;
-
-  // Paso 5: Corrección por ángulo de disparo (ΔR)
-  // Para SCHMIDT_N_DIRECT, la corrección por ángulo ya viene integrada en las 5 columnas del fabricante
-  const correctionAngle = model === 'SCHMIDT_N_DIRECT' ? 0 : Number(getAngleCorrection(meanRaw, angle).toFixed(2));
-  const meanCorrected = Number(Math.max(10, meanRaw + correctionAngle).toFixed(2));
-
-  // Paso 6: Resistencia estimada a la compresión
-  let estimatedFcMpa = 0;
-  let estimatedFcKgcm2 = 0;
-
-  if (model === 'SCHMIDT_N_DIRECT') {
-    estimatedFcKgcm2 = getSchmidtDirectKgcm2(meanRaw, angle);
-    estimatedFcMpa = kgcm2ToMpa(estimatedFcKgcm2);
-  } else {
-    estimatedFcMpa = calculateFcFromRebound(meanCorrected, model, customParams, angle);
-    estimatedFcKgcm2 = mpaToKgcm2(estimatedFcMpa);
-  }
-  
-  // Aplicar factor de corrección por carbonatación si existe
-  if (carbonationFactor && carbonationFactor > 0 && carbonationFactor !== 1.0) {
-    estimatedFcMpa = Number((estimatedFcMpa * carbonationFactor).toFixed(2));
-    estimatedFcKgcm2 = Number((estimatedFcKgcm2 * carbonationFactor).toFixed(2));
-  }
-
-  const estimatedFcPsi = mpaToPsi(estimatedFcMpa);
-
-  // Paso 7: Evaluación de conformidad respecto al f'c de diseño
-  const hasDesignStrength = typeof fcDesignMpa === 'number' && fcDesignMpa > 0;
-  const complianceRatio = hasDesignStrength ? Number(((estimatedFcMpa / fcDesignMpa) * 100).toFixed(1)) : 0;
-
-  let status: TestStatus = 'CUMPLE';
-  let statusNotes = '';
-
-  if (isInvalidByDiscard || cleanReadings.length < 10) {
-    status = 'INVALIDO';
-    statusNotes = isInvalidByDiscard 
-      ? `NTC 3692: Se descartaron ${totalExcluded} lecturas (> 6 unidades del promedio). Ensayo no válido, debe repetirse en una zona adyacente.`
-      : `Muestra incompleta (${cleanReadings.length}/10 impactos).`;
-  } else if (!hasDesignStrength) {
-    status = 'DIAGNOSTICO';
-    statusNotes = `Evaluación diagnóstica / patológica NTC 3692: Resistencia estimada in-situ de ${estimatedFcMpa} MPa (${estimatedFcPsi} PSI / ${estimatedFcKgcm2} kg/cm²). Sin f'c de diseño de referencia especificado.`;
-  } else if (complianceRatio >= 95) {
-    status = 'CUMPLE';
-    statusNotes = `Resistencia estimada (${estimatedFcMpa} MPa / ${estimatedFcPsi} PSI) cumple satisfactoriamente el f'c de diseño (${fcDesignMpa} MPa / ${mpaToPsi(fcDesignMpa)} PSI) con ${complianceRatio}%.`;
-  } else if (complianceRatio >= 80) {
-    status = 'DUDOSO';
-    statusNotes = `Resistencia estimada (${estimatedFcMpa} MPa / ${estimatedFcPsi} PSI) se encuentra en zona dudosa (${complianceRatio}% del diseño). Según NSR-10 C.5.6 se debe corroborar mediante extracción de núcleos diamantados (NTC 3658 / ASTM C42).`;
-  } else {
-    status = 'NO_CUMPLE';
-    statusNotes = `Resistencia estimada (${estimatedFcMpa} MPa / ${estimatedFcPsi} PSI) es deficiente (< 80% de ${fcDesignMpa} MPa). Alerta estructural según NSR-10 Título C.`;
-  }
-
-  return {
-    validReadings,
-    excludedIndices,
-    meanRaw,
-    correctionAngle,
-    meanCorrected,
-    stdDev,
-    cov,
-    estimatedFcMpa,
-    estimatedFcKgcm2,
-    estimatedFcPsi,
-    complianceRatio,
-    status,
-    statusNotes
-  };
-}
-
-/**
- * Puntos de la curva teórica para visualización gráfica precisa
- */
-export function generateCurveDataPoints(model: CurveModel = 'PROCEQ_N_STANDARD', customParams?: { a: number; b: number }) {
-  const points: { rebound: number; fcMpa: number; fcPsi: number; fcKgcm2: number }[] = [];
-  for (let r = 16; r <= 60; r += 1) {
-    const fc = calculateFcFromRebound(r, model, customParams);
-    points.push({
-      rebound: r,
-      fcMpa: fc,
-      fcPsi: mpaToPsi(fc),
-      fcKgcm2: mpaToKgcm2(fc)
-    });
-  }
-  return points;
-}
-
-/**
- * Presets de resistencias de concreto más comunes en Colombia (NSR-10)
- */
-export const COLOMBIAN_CONCRETE_PRESETS = [
-  { mpa: 14.0, psi: 2000, label: '14.0 MPa (2000 PSI) - Solados y elementos no estructurales' },
-  { mpa: 17.5, psi: 2500, label: '17.5 MPa (2500 PSI) - Muros divisorios / Andenes' },
-  { mpa: 21.0, psi: 3000, label: '21.0 MPa (3000 PSI) - Vigas, losas y zapatas estándar' },
-  { mpa: 24.5, psi: 3500, label: '24.5 MPa (3500 PSI) - Estructuras intermedias' },
-  { mpa: 28.0, psi: 4000, label: '28.0 MPa (4000 PSI) - Columnas y vigas de alta resistencia' },
-  { mpa: 35.0, psi: 5000, label: '35.0 MPa (5000 PSI) - Concreto de alto desempeño / Puentes' },
-  { mpa: 42.0, psi: 6000, label: '42.0 MPa (6000 PSI) - Pilotes y estructuras masivas' },
-];

@@ -15,13 +15,20 @@ const THEME_STORAGE_KEY = 'esclerometria_pro_theme';
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
-    // Check saved theme in localStorage
+    // Misma lógica que el script inline de index.html (evita destello de tema incorrecto):
+    // 1) tema guardado por el usuario, 2) preferencia del sistema, 3) oscuro.
     if (typeof window !== 'undefined') {
-      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
-      if (savedTheme === 'dark' || savedTheme === 'light') {
-        return savedTheme;
+      try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          return savedTheme;
+        }
+      } catch {
+        /* localStorage no disponible */
       }
-      // If system prefers light, could default or default to dark as per current app default
+      if (window.matchMedia?.('(prefers-color-scheme: light)').matches) {
+        return 'light';
+      }
       return 'dark';
     }
     return 'dark';
@@ -38,7 +45,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.classList.add('light');
       root.style.colorScheme = 'light';
     }
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      /* localStorage no disponible */
+    }
   }, [theme]);
 
   const toggleTheme = () => {

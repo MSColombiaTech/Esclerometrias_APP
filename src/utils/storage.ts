@@ -1,5 +1,5 @@
 import { Project, SclerometryTest } from '../types';
-import { evaluateSclerometryTest } from './sclerometryNorms';
+import { evaluateSclerometryTest, mpaToPsi, psiToMpa } from './sclerometryNorms';
 
 const STORAGE_PROJECTS_KEY = 'esclerometria_pro_projects_v2';
 const STORAGE_TESTS_KEY = 'esclerometria_pro_tests_v2';
@@ -104,8 +104,9 @@ export function getStoredTests(): SclerometryTest[] {
     
     // Auto-recalculate each test with the high-precision calibrated engine to guarantee consistency
     const recalibrated = parsed.map(t => {
-      const carbonationFactor = t.carbonationDepthMm && t.carbonationDepthMm > 5 ? 0.94 : 1.0;
-      
+      // El factor de carbonatación lo resuelve el motor canónico a partir de la profundidad (spec §3)
+      const carbonationDepthMm = typeof t.carbonationDepthMm === 'number' && !isNaN(t.carbonationDepthMm) ? t.carbonationDepthMm : 0;
+
       let effectiveFcDesignMpa = typeof t.fcDesignMpa === 'number' && !isNaN(t.fcDesignMpa) ? t.fcDesignMpa : 0;
       let effectiveFcDesignPsi = typeof t.fcDesignPsi === 'number' && !isNaN(t.fcDesignPsi) ? t.fcDesignPsi : 0;
 
@@ -120,8 +121,9 @@ export function getStoredTests(): SclerometryTest[] {
         t.impactAngle || 0,
         effectiveFcDesignMpa,
         t.curveModel || 'PROCEQ_N_STANDARD',
-        carbonationFactor,
-        t.customCurveParams
+        1.0,
+        t.customCurveParams,
+        { carbonationDepthMm }
       );
 
       return {
@@ -318,7 +320,7 @@ function getInitialTests(): SclerometryTest[] {
       statusNotes: evalRes.statusNotes,
       photos: [],
       notes,
-      operatorName: 'Tec. Jhon Fredy Piraquive',
+      operatorName: 'Ing. Fredy Piraquive',
       createdAt,
       updatedAt: createdAt
     };

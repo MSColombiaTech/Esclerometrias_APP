@@ -1,0 +1,4625 @@
+{
+  "$schema": "docs/sclerometry-engine-spec.md",
+  "engineSpecVersion": "1.0.0",
+  "generatedBy": "src/utils/sclerometryNorms.ts (implementación canónica web)",
+  "angleConvention": "+90 = vertical hacia arriba (ΔR > 0), 0 = horizontal, -90 = vertical hacia abajo (ΔR < 0)",
+  "tolerances": {
+    "note": "Las plataformas deben coincidir exactamente en status y excludedIndices; en magnitudes redondeadas se admite |Δ| ≤ 0.011 (2 dec.) y ≤ 0.11 (1 dec.) para absorber diferencias de ULP en pow/sqrt entre V8 y JVM.",
+    "twoDecimals": 0.011,
+    "oneDecimal": 0.11,
+    "psi": 1
+  },
+  "unit": {
+    "angleCorrection": [
+      {
+        "angle": 90,
+        "r": 5,
+        "deltaR": 3.2
+      },
+      {
+        "angle": 90,
+        "r": 10,
+        "deltaR": 3.2
+      },
+      {
+        "angle": 90,
+        "r": 15,
+        "deltaR": 3.3
+      },
+      {
+        "angle": 90,
+        "r": 18,
+        "deltaR": 3.36
+      },
+      {
+        "angle": 90,
+        "r": 20,
+        "deltaR": 3.4
+      },
+      {
+        "angle": 90,
+        "r": 25,
+        "deltaR": 3.25
+      },
+      {
+        "angle": 90,
+        "r": 30,
+        "deltaR": 3.1
+      },
+      {
+        "angle": 90,
+        "r": 36.7,
+        "deltaR": 2.83
+      },
+      {
+        "angle": 90,
+        "r": 40,
+        "deltaR": 2.7
+      },
+      {
+        "angle": 90,
+        "r": 45,
+        "deltaR": 2.45
+      },
+      {
+        "angle": 90,
+        "r": 50,
+        "deltaR": 2.2
+      },
+      {
+        "angle": 90,
+        "r": 55,
+        "deltaR": 1.95
+      },
+      {
+        "angle": 90,
+        "r": 60,
+        "deltaR": 1.7
+      },
+      {
+        "angle": 90,
+        "r": 65,
+        "deltaR": 1.7
+      },
+      {
+        "angle": 45,
+        "r": 5,
+        "deltaR": 2.4
+      },
+      {
+        "angle": 45,
+        "r": 10,
+        "deltaR": 2.4
+      },
+      {
+        "angle": 45,
+        "r": 15,
+        "deltaR": 2.45
+      },
+      {
+        "angle": 45,
+        "r": 18,
+        "deltaR": 2.48
+      },
+      {
+        "angle": 45,
+        "r": 20,
+        "deltaR": 2.5
+      },
+      {
+        "angle": 45,
+        "r": 25,
+        "deltaR": 2.4
+      },
+      {
+        "angle": 45,
+        "r": 30,
+        "deltaR": 2.3
+      },
+      {
+        "angle": 45,
+        "r": 36.7,
+        "deltaR": 2.1
+      },
+      {
+        "angle": 45,
+        "r": 40,
+        "deltaR": 2
+      },
+      {
+        "angle": 45,
+        "r": 45,
+        "deltaR": 1.8
+      },
+      {
+        "angle": 45,
+        "r": 50,
+        "deltaR": 1.6
+      },
+      {
+        "angle": 45,
+        "r": 55,
+        "deltaR": 1.45
+      },
+      {
+        "angle": 45,
+        "r": 60,
+        "deltaR": 1.3
+      },
+      {
+        "angle": 45,
+        "r": 65,
+        "deltaR": 1.3
+      },
+      {
+        "angle": -45,
+        "r": 5,
+        "deltaR": -3.5
+      },
+      {
+        "angle": -45,
+        "r": 10,
+        "deltaR": -3.5
+      },
+      {
+        "angle": -45,
+        "r": 15,
+        "deltaR": -3.5
+      },
+      {
+        "angle": -45,
+        "r": 18,
+        "deltaR": -3.5
+      },
+      {
+        "angle": -45,
+        "r": 20,
+        "deltaR": -3.5
+      },
+      {
+        "angle": -45,
+        "r": 25,
+        "deltaR": -3.3
+      },
+      {
+        "angle": -45,
+        "r": 30,
+        "deltaR": -3.1
+      },
+      {
+        "angle": -45,
+        "r": 36.7,
+        "deltaR": -2.76
+      },
+      {
+        "angle": -45,
+        "r": 40,
+        "deltaR": -2.6
+      },
+      {
+        "angle": -45,
+        "r": 45,
+        "deltaR": -2.35
+      },
+      {
+        "angle": -45,
+        "r": 50,
+        "deltaR": -2.1
+      },
+      {
+        "angle": -45,
+        "r": 55,
+        "deltaR": -1.85
+      },
+      {
+        "angle": -45,
+        "r": 60,
+        "deltaR": -1.6
+      },
+      {
+        "angle": -45,
+        "r": 65,
+        "deltaR": -1.6
+      },
+      {
+        "angle": -90,
+        "r": 5,
+        "deltaR": -5.4
+      },
+      {
+        "angle": -90,
+        "r": 10,
+        "deltaR": -5.4
+      },
+      {
+        "angle": -90,
+        "r": 15,
+        "deltaR": -5.4
+      },
+      {
+        "angle": -90,
+        "r": 18,
+        "deltaR": -5.4
+      },
+      {
+        "angle": -90,
+        "r": 20,
+        "deltaR": -5.4
+      },
+      {
+        "angle": -90,
+        "r": 25,
+        "deltaR": -5.05
+      },
+      {
+        "angle": -90,
+        "r": 30,
+        "deltaR": -4.7
+      },
+      {
+        "angle": -90,
+        "r": 36.7,
+        "deltaR": -4.16
+      },
+      {
+        "angle": -90,
+        "r": 40,
+        "deltaR": -3.9
+      },
+      {
+        "angle": -90,
+        "r": 45,
+        "deltaR": -3.5
+      },
+      {
+        "angle": -90,
+        "r": 50,
+        "deltaR": -3.1
+      },
+      {
+        "angle": -90,
+        "r": 55,
+        "deltaR": -2.7
+      },
+      {
+        "angle": -90,
+        "r": 60,
+        "deltaR": -2.3
+      },
+      {
+        "angle": -90,
+        "r": 65,
+        "deltaR": -2.3
+      },
+      {
+        "angle": 0,
+        "r": 36.7,
+        "deltaR": 0
+      }
+    ],
+    "carbonation": [
+      {
+        "depthMm": 0,
+        "factor": 1
+      },
+      {
+        "depthMm": 0.5,
+        "factor": 0.98
+      },
+      {
+        "depthMm": 1,
+        "factor": 0.98
+      },
+      {
+        "depthMm": 2,
+        "factor": 0.98
+      },
+      {
+        "depthMm": 2.01,
+        "factor": 0.94
+      },
+      {
+        "depthMm": 3,
+        "factor": 0.94
+      },
+      {
+        "depthMm": 5,
+        "factor": 0.94
+      },
+      {
+        "depthMm": 5.01,
+        "factor": 0.88
+      },
+      {
+        "depthMm": 8,
+        "factor": 0.88
+      },
+      {
+        "depthMm": 10,
+        "factor": 0.88
+      },
+      {
+        "depthMm": 10.01,
+        "factor": 0.82
+      },
+      {
+        "depthMm": 15,
+        "factor": 0.82
+      },
+      {
+        "depthMm": 30,
+        "factor": 0.82
+      }
+    ],
+    "curves": [
+      {
+        "model": "PROCEQ_N_STANDARD",
+        "r": 9.99,
+        "fcMpa": 0
+      },
+      {
+        "model": "PROCEQ_N_STANDARD",
+        "r": 10,
+        "fcMpa": 0
+      },
+      {
+        "model": "PROCEQ_N_STANDARD",
+        "r": 15,
+        "fcMpa": 2.74
+      },
+      {
+        "model": "PROCEQ_N_STANDARD",
+        "r": 20,
+        "fcMpa": 8.46
+      },
+      {
+        "model": "PROCEQ_N_STANDARD",
+        "r": 25,
+        "fcMpa": 14.66
+      },
+      {
+        "model": "PROCEQ_N_STANDARD",
+        "r": 30,
+        "fcMpa": 21.34
+      },
+      {
+        "model": "PROCEQ_N_STANDARD",
+        "r": 36,
+        "fcMpa": 29.99
+      },
+      {
+        "model": "PROCEQ_N_STANDARD",
+        "r": 36.7,
+        "fcMpa": 31.05
+      },
+      {
+        "model": "PROCEQ_N_STANDARD",
+        "r": 40,
+        "fcMpa": 36.14
+      },
+      {
+        "model": "PROCEQ_N_STANDARD",
+        "r": 45,
+        "fcMpa": 44.27
+      },
+      {
+        "model": "PROCEQ_N_STANDARD",
+        "r": 50,
+        "fcMpa": 52.87
+      },
+      {
+        "model": "PROCEQ_N_STANDARD",
+        "r": 55,
+        "fcMpa": 61.96
+      },
+      {
+        "model": "PROCEQ_N_STANDARD",
+        "r": 60,
+        "fcMpa": 71.52
+      },
+      {
+        "model": "PROCEQ_N_CUBE",
+        "r": 9.99,
+        "fcMpa": 0
+      },
+      {
+        "model": "PROCEQ_N_CUBE",
+        "r": 10,
+        "fcMpa": 0
+      },
+      {
+        "model": "PROCEQ_N_CUBE",
+        "r": 15,
+        "fcMpa": 3.23
+      },
+      {
+        "model": "PROCEQ_N_CUBE",
+        "r": 20,
+        "fcMpa": 9.96
+      },
+      {
+        "model": "PROCEQ_N_CUBE",
+        "r": 25,
+        "fcMpa": 17.25
+      },
+      {
+        "model": "PROCEQ_N_CUBE",
+        "r": 30,
+        "fcMpa": 25.11
+      },
+      {
+        "model": "PROCEQ_N_CUBE",
+        "r": 36,
+        "fcMpa": 35.29
+      },
+      {
+        "model": "PROCEQ_N_CUBE",
+        "r": 36.7,
+        "fcMpa": 36.53
+      },
+      {
+        "model": "PROCEQ_N_CUBE",
+        "r": 40,
+        "fcMpa": 42.52
+      },
+      {
+        "model": "PROCEQ_N_CUBE",
+        "r": 45,
+        "fcMpa": 52.08
+      },
+      {
+        "model": "PROCEQ_N_CUBE",
+        "r": 50,
+        "fcMpa": 62.2
+      },
+      {
+        "model": "PROCEQ_N_CUBE",
+        "r": 55,
+        "fcMpa": 72.89
+      },
+      {
+        "model": "PROCEQ_N_CUBE",
+        "r": 60,
+        "fcMpa": 84.14
+      },
+      {
+        "model": "NSR10_COLOMBIA",
+        "r": 9.99,
+        "fcMpa": 0
+      },
+      {
+        "model": "NSR10_COLOMBIA",
+        "r": 10,
+        "fcMpa": 0
+      },
+      {
+        "model": "NSR10_COLOMBIA",
+        "r": 15,
+        "fcMpa": 2.73
+      },
+      {
+        "model": "NSR10_COLOMBIA",
+        "r": 20,
+        "fcMpa": 8.42
+      },
+      {
+        "model": "NSR10_COLOMBIA",
+        "r": 25,
+        "fcMpa": 14.6
+      },
+      {
+        "model": "NSR10_COLOMBIA",
+        "r": 30,
+        "fcMpa": 21.27
+      },
+      {
+        "model": "NSR10_COLOMBIA",
+        "r": 36,
+        "fcMpa": 29.92
+      },
+      {
+        "model": "NSR10_COLOMBIA",
+        "r": 36.7,
+        "fcMpa": 30.98
+      },
+      {
+        "model": "NSR10_COLOMBIA",
+        "r": 40,
+        "fcMpa": 36.08
+      },
+      {
+        "model": "NSR10_COLOMBIA",
+        "r": 45,
+        "fcMpa": 44.22
+      },
+      {
+        "model": "NSR10_COLOMBIA",
+        "r": 50,
+        "fcMpa": 52.85
+      },
+      {
+        "model": "NSR10_COLOMBIA",
+        "r": 55,
+        "fcMpa": 61.97
+      },
+      {
+        "model": "NSR10_COLOMBIA",
+        "r": 60,
+        "fcMpa": 71.58
+      },
+      {
+        "model": "ASTM_POLYNOMIAL",
+        "r": 9.99,
+        "fcMpa": 0
+      },
+      {
+        "model": "ASTM_POLYNOMIAL",
+        "r": 10,
+        "fcMpa": 0
+      },
+      {
+        "model": "ASTM_POLYNOMIAL",
+        "r": 15,
+        "fcMpa": 4.19
+      },
+      {
+        "model": "ASTM_POLYNOMIAL",
+        "r": 20,
+        "fcMpa": 9.6
+      },
+      {
+        "model": "ASTM_POLYNOMIAL",
+        "r": 25,
+        "fcMpa": 15.59
+      },
+      {
+        "model": "ASTM_POLYNOMIAL",
+        "r": 30,
+        "fcMpa": 22.15
+      },
+      {
+        "model": "ASTM_POLYNOMIAL",
+        "r": 36,
+        "fcMpa": 30.78
+      },
+      {
+        "model": "ASTM_POLYNOMIAL",
+        "r": 36.7,
+        "fcMpa": 31.85
+      },
+      {
+        "model": "ASTM_POLYNOMIAL",
+        "r": 40,
+        "fcMpa": 37
+      },
+      {
+        "model": "ASTM_POLYNOMIAL",
+        "r": 45,
+        "fcMpa": 45.29
+      },
+      {
+        "model": "ASTM_POLYNOMIAL",
+        "r": 50,
+        "fcMpa": 54.15
+      },
+      {
+        "model": "ASTM_POLYNOMIAL",
+        "r": 55,
+        "fcMpa": 63.59
+      },
+      {
+        "model": "ASTM_POLYNOMIAL",
+        "r": 60,
+        "fcMpa": 73.6
+      },
+      {
+        "model": "CUSTOM_CALIBRATED",
+        "r": 9.99,
+        "fcMpa": 0
+      },
+      {
+        "model": "CUSTOM_CALIBRATED",
+        "r": 10,
+        "fcMpa": 2.76
+      },
+      {
+        "model": "CUSTOM_CALIBRATED",
+        "r": 15,
+        "fcMpa": 6.35
+      },
+      {
+        "model": "CUSTOM_CALIBRATED",
+        "r": 20,
+        "fcMpa": 11.45
+      },
+      {
+        "model": "CUSTOM_CALIBRATED",
+        "r": 25,
+        "fcMpa": 18.1
+      },
+      {
+        "model": "CUSTOM_CALIBRATED",
+        "r": 30,
+        "fcMpa": 26.32
+      },
+      {
+        "model": "CUSTOM_CALIBRATED",
+        "r": 36,
+        "fcMpa": 38.26
+      },
+      {
+        "model": "CUSTOM_CALIBRATED",
+        "r": 36.7,
+        "fcMpa": 39.8
+      },
+      {
+        "model": "CUSTOM_CALIBRATED",
+        "r": 40,
+        "fcMpa": 47.49
+      },
+      {
+        "model": "CUSTOM_CALIBRATED",
+        "r": 45,
+        "fcMpa": 60.47
+      },
+      {
+        "model": "CUSTOM_CALIBRATED",
+        "r": 50,
+        "fcMpa": 75.07
+      },
+      {
+        "model": "CUSTOM_CALIBRATED",
+        "r": 55,
+        "fcMpa": 91.28
+      },
+      {
+        "model": "CUSTOM_CALIBRATED",
+        "r": 60,
+        "fcMpa": 109.13
+      },
+      {
+        "model": "SONREB_COMBINED",
+        "r": 9.99,
+        "fcMpa": 0
+      },
+      {
+        "model": "SONREB_COMBINED",
+        "r": 10,
+        "fcMpa": 6.55
+      },
+      {
+        "model": "SONREB_COMBINED",
+        "r": 15,
+        "fcMpa": 10.85
+      },
+      {
+        "model": "SONREB_COMBINED",
+        "r": 20,
+        "fcMpa": 15.53
+      },
+      {
+        "model": "SONREB_COMBINED",
+        "r": 25,
+        "fcMpa": 20.51
+      },
+      {
+        "model": "SONREB_COMBINED",
+        "r": 30,
+        "fcMpa": 25.74
+      },
+      {
+        "model": "SONREB_COMBINED",
+        "r": 36,
+        "fcMpa": 32.31
+      },
+      {
+        "model": "SONREB_COMBINED",
+        "r": 36.7,
+        "fcMpa": 33.09
+      },
+      {
+        "model": "SONREB_COMBINED",
+        "r": 40,
+        "fcMpa": 36.84
+      },
+      {
+        "model": "SONREB_COMBINED",
+        "r": 45,
+        "fcMpa": 42.67
+      },
+      {
+        "model": "SONREB_COMBINED",
+        "r": 50,
+        "fcMpa": 48.65
+      },
+      {
+        "model": "SONREB_COMBINED",
+        "r": 55,
+        "fcMpa": 54.79
+      },
+      {
+        "model": "SONREB_COMBINED",
+        "r": 60,
+        "fcMpa": 61.06
+      }
+    ],
+    "schmidtDirect": [
+      {
+        "angle": 90,
+        "r": 14.9,
+        "kgcm2": 0,
+        "fcMpa": 0
+      },
+      {
+        "angle": 90,
+        "r": 15,
+        "kgcm2": 125,
+        "fcMpa": 12.26
+      },
+      {
+        "angle": 90,
+        "r": 19,
+        "kgcm2": 125,
+        "fcMpa": 12.26
+      },
+      {
+        "angle": 90,
+        "r": 20,
+        "kgcm2": 125,
+        "fcMpa": 12.26
+      },
+      {
+        "angle": 90,
+        "r": 22,
+        "kgcm2": 145,
+        "fcMpa": 14.22
+      },
+      {
+        "angle": 90,
+        "r": 24,
+        "kgcm2": 170,
+        "fcMpa": 16.67
+      },
+      {
+        "angle": 90,
+        "r": 26.5,
+        "kgcm2": 204,
+        "fcMpa": 20.01
+      },
+      {
+        "angle": 90,
+        "r": 27,
+        "kgcm2": 210,
+        "fcMpa": 20.59
+      },
+      {
+        "angle": 90,
+        "r": 30.25,
+        "kgcm2": 252.5,
+        "fcMpa": 24.76
+      },
+      {
+        "angle": 90,
+        "r": 36.7,
+        "kgcm2": 347,
+        "fcMpa": 34.03
+      },
+      {
+        "angle": 90,
+        "r": 45,
+        "kgcm2": 470,
+        "fcMpa": 46.09
+      },
+      {
+        "angle": 90,
+        "r": 55,
+        "kgcm2": 600,
+        "fcMpa": 58.84
+      },
+      {
+        "angle": 90,
+        "r": 60,
+        "kgcm2": 600,
+        "fcMpa": 58.84
+      },
+      {
+        "angle": 45,
+        "r": 14.9,
+        "kgcm2": 0,
+        "fcMpa": 0
+      },
+      {
+        "angle": 45,
+        "r": 15,
+        "kgcm2": 115,
+        "fcMpa": 11.28
+      },
+      {
+        "angle": 45,
+        "r": 19,
+        "kgcm2": 115,
+        "fcMpa": 11.28
+      },
+      {
+        "angle": 45,
+        "r": 20,
+        "kgcm2": 115,
+        "fcMpa": 11.28
+      },
+      {
+        "angle": 45,
+        "r": 22,
+        "kgcm2": 135,
+        "fcMpa": 13.24
+      },
+      {
+        "angle": 45,
+        "r": 24,
+        "kgcm2": 160,
+        "fcMpa": 15.69
+      },
+      {
+        "angle": 45,
+        "r": 26.5,
+        "kgcm2": 192.5,
+        "fcMpa": 18.88
+      },
+      {
+        "angle": 45,
+        "r": 27,
+        "kgcm2": 200,
+        "fcMpa": 19.61
+      },
+      {
+        "angle": 45,
+        "r": 30.25,
+        "kgcm2": 241,
+        "fcMpa": 23.63
+      },
+      {
+        "angle": 45,
+        "r": 36.7,
+        "kgcm2": 334,
+        "fcMpa": 32.75
+      },
+      {
+        "angle": 45,
+        "r": 45,
+        "kgcm2": 460,
+        "fcMpa": 45.11
+      },
+      {
+        "angle": 45,
+        "r": 55,
+        "kgcm2": 600,
+        "fcMpa": 58.84
+      },
+      {
+        "angle": 45,
+        "r": 60,
+        "kgcm2": 600,
+        "fcMpa": 58.84
+      },
+      {
+        "angle": 0,
+        "r": 14.9,
+        "kgcm2": 0,
+        "fcMpa": 0
+      },
+      {
+        "angle": 0,
+        "r": 15,
+        "kgcm2": 110,
+        "fcMpa": 10.79
+      },
+      {
+        "angle": 0,
+        "r": 19,
+        "kgcm2": 110,
+        "fcMpa": 10.79
+      },
+      {
+        "angle": 0,
+        "r": 20,
+        "kgcm2": 110,
+        "fcMpa": 10.79
+      },
+      {
+        "angle": 0,
+        "r": 22,
+        "kgcm2": 110,
+        "fcMpa": 10.79
+      },
+      {
+        "angle": 0,
+        "r": 24,
+        "kgcm2": 130,
+        "fcMpa": 12.75
+      },
+      {
+        "angle": 0,
+        "r": 26.5,
+        "kgcm2": 161.5,
+        "fcMpa": 15.84
+      },
+      {
+        "angle": 0,
+        "r": 27,
+        "kgcm2": 165,
+        "fcMpa": 16.18
+      },
+      {
+        "angle": 0,
+        "r": 30.25,
+        "kgcm2": 212.5,
+        "fcMpa": 20.84
+      },
+      {
+        "angle": 0,
+        "r": 36.7,
+        "kgcm2": 304,
+        "fcMpa": 29.81
+      },
+      {
+        "angle": 0,
+        "r": 45,
+        "kgcm2": 430,
+        "fcMpa": 42.17
+      },
+      {
+        "angle": 0,
+        "r": 55,
+        "kgcm2": 600,
+        "fcMpa": 58.84
+      },
+      {
+        "angle": 0,
+        "r": 60,
+        "kgcm2": 600,
+        "fcMpa": 58.84
+      },
+      {
+        "angle": -45,
+        "r": 14.9,
+        "kgcm2": 0,
+        "fcMpa": 0
+      },
+      {
+        "angle": -45,
+        "r": 15,
+        "kgcm2": 100,
+        "fcMpa": 9.81
+      },
+      {
+        "angle": -45,
+        "r": 19,
+        "kgcm2": 100,
+        "fcMpa": 9.81
+      },
+      {
+        "angle": -45,
+        "r": 20,
+        "kgcm2": 100,
+        "fcMpa": 9.81
+      },
+      {
+        "angle": -45,
+        "r": 22,
+        "kgcm2": 100,
+        "fcMpa": 9.81
+      },
+      {
+        "angle": -45,
+        "r": 24,
+        "kgcm2": 100,
+        "fcMpa": 9.81
+      },
+      {
+        "angle": -45,
+        "r": 26.5,
+        "kgcm2": 122.5,
+        "fcMpa": 12.01
+      },
+      {
+        "angle": -45,
+        "r": 27,
+        "kgcm2": 130,
+        "fcMpa": 12.75
+      },
+      {
+        "angle": -45,
+        "r": 30.25,
+        "kgcm2": 172.5,
+        "fcMpa": 16.92
+      },
+      {
+        "angle": -45,
+        "r": 36.7,
+        "kgcm2": 260.5,
+        "fcMpa": 25.55
+      },
+      {
+        "angle": -45,
+        "r": 45,
+        "kgcm2": 395,
+        "fcMpa": 38.74
+      },
+      {
+        "angle": -45,
+        "r": 55,
+        "kgcm2": 570,
+        "fcMpa": 55.9
+      },
+      {
+        "angle": -45,
+        "r": 60,
+        "kgcm2": 570,
+        "fcMpa": 55.9
+      },
+      {
+        "angle": -90,
+        "r": 14.9,
+        "kgcm2": 0,
+        "fcMpa": 0
+      },
+      {
+        "angle": -90,
+        "r": 15,
+        "kgcm2": 105,
+        "fcMpa": 10.3
+      },
+      {
+        "angle": -90,
+        "r": 19,
+        "kgcm2": 105,
+        "fcMpa": 10.3
+      },
+      {
+        "angle": -90,
+        "r": 20,
+        "kgcm2": 105,
+        "fcMpa": 10.3
+      },
+      {
+        "angle": -90,
+        "r": 22,
+        "kgcm2": 105,
+        "fcMpa": 10.3
+      },
+      {
+        "angle": -90,
+        "r": 24,
+        "kgcm2": 105,
+        "fcMpa": 10.3
+      },
+      {
+        "angle": -90,
+        "r": 26.5,
+        "kgcm2": 105,
+        "fcMpa": 10.3
+      },
+      {
+        "angle": -90,
+        "r": 27,
+        "kgcm2": 105,
+        "fcMpa": 10.3
+      },
+      {
+        "angle": -90,
+        "r": 30.25,
+        "kgcm2": 148.75,
+        "fcMpa": 14.59
+      },
+      {
+        "angle": -90,
+        "r": 36.7,
+        "kgcm2": 240.5,
+        "fcMpa": 23.58
+      },
+      {
+        "angle": -90,
+        "r": 45,
+        "kgcm2": 375,
+        "fcMpa": 36.77
+      },
+      {
+        "angle": -90,
+        "r": 55,
+        "kgcm2": 550,
+        "fcMpa": 53.94
+      },
+      {
+        "angle": -90,
+        "r": 60,
+        "kgcm2": 550,
+        "fcMpa": 53.94
+      }
+    ]
+  },
+  "evaluation": [
+    {
+      "id": "curve-SCHMIDT_N_DIRECT-angle-90",
+      "description": "Curva SCHMIDT_N_DIRECT, ángulo 90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 90,
+        "fcDesignMpa": 28,
+        "model": "SCHMIDT_N_DIRECT",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 34.03,
+        "estimatedFcKgcm2": 347.01,
+        "estimatedFcPsi": 4936,
+        "complianceRatio": 121.5,
+        "uncertaintyMpa": 8.2
+      }
+    },
+    {
+      "id": "curve-SCHMIDT_N_DIRECT-angle-45",
+      "description": "Curva SCHMIDT_N_DIRECT, ángulo 45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 45,
+        "fcDesignMpa": 28,
+        "model": "SCHMIDT_N_DIRECT",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 32.75,
+        "estimatedFcKgcm2": 333.96,
+        "estimatedFcPsi": 4750,
+        "complianceRatio": 117,
+        "uncertaintyMpa": 7.9
+      }
+    },
+    {
+      "id": "curve-SCHMIDT_N_DIRECT-angle-0",
+      "description": "Curva SCHMIDT_N_DIRECT, ángulo 0°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "SCHMIDT_N_DIRECT",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 29.81,
+        "estimatedFcKgcm2": 303.98,
+        "estimatedFcPsi": 4324,
+        "complianceRatio": 106.5,
+        "uncertaintyMpa": 7.2
+      }
+    },
+    {
+      "id": "curve-SCHMIDT_N_DIRECT-angle--45",
+      "description": "Curva SCHMIDT_N_DIRECT, ángulo -45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -45,
+        "fcDesignMpa": 28,
+        "model": "SCHMIDT_N_DIRECT",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "DUDOSO",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 25.55,
+        "estimatedFcKgcm2": 260.54,
+        "estimatedFcPsi": 3706,
+        "complianceRatio": 91.3,
+        "uncertaintyMpa": 6.2
+      }
+    },
+    {
+      "id": "curve-SCHMIDT_N_DIRECT-angle--90",
+      "description": "Curva SCHMIDT_N_DIRECT, ángulo -90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -90,
+        "fcDesignMpa": 28,
+        "model": "SCHMIDT_N_DIRECT",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "DUDOSO",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 23.58,
+        "estimatedFcKgcm2": 240.45,
+        "estimatedFcPsi": 3420,
+        "complianceRatio": 84.2,
+        "uncertaintyMpa": 5.8
+      }
+    },
+    {
+      "id": "curve-PROCEQ_N_STANDARD-angle-90",
+      "description": "Curva PROCEQ_N_STANDARD, ángulo 90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 90,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 2.83,
+        "meanCorrected": 39.53,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 35.41,
+        "estimatedFcKgcm2": 361.08,
+        "estimatedFcPsi": 5136,
+        "complianceRatio": 126.5,
+        "uncertaintyMpa": 8.6
+      }
+    },
+    {
+      "id": "curve-PROCEQ_N_STANDARD-angle-45",
+      "description": "Curva PROCEQ_N_STANDARD, ángulo 45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 45,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 2.1,
+        "meanCorrected": 38.8,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 34.27,
+        "estimatedFcKgcm2": 349.46,
+        "estimatedFcPsi": 4970,
+        "complianceRatio": 122.4,
+        "uncertaintyMpa": 8.3
+      }
+    },
+    {
+      "id": "curve-PROCEQ_N_STANDARD-angle-0",
+      "description": "Curva PROCEQ_N_STANDARD, ángulo 0°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.05,
+        "estimatedFcKgcm2": 316.62,
+        "estimatedFcPsi": 4503,
+        "complianceRatio": 110.9,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "curve-PROCEQ_N_STANDARD-angle--45",
+      "description": "Curva PROCEQ_N_STANDARD, ángulo -45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -45,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": -2.76,
+        "meanCorrected": 33.94,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 26.94,
+        "estimatedFcKgcm2": 274.71,
+        "estimatedFcPsi": 3907,
+        "complianceRatio": 96.2,
+        "uncertaintyMpa": 6.6
+      }
+    },
+    {
+      "id": "curve-PROCEQ_N_STANDARD-angle--90",
+      "description": "Curva PROCEQ_N_STANDARD, ángulo -90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -90,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "DUDOSO",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": -4.16,
+        "meanCorrected": 32.54,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 24.92,
+        "estimatedFcKgcm2": 254.11,
+        "estimatedFcPsi": 3614,
+        "complianceRatio": 89,
+        "uncertaintyMpa": 6.1
+      }
+    },
+    {
+      "id": "curve-PROCEQ_N_CUBE-angle-90",
+      "description": "Curva PROCEQ_N_CUBE, ángulo 90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 90,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_CUBE",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 2.83,
+        "meanCorrected": 39.53,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 41.65,
+        "estimatedFcKgcm2": 424.71,
+        "estimatedFcPsi": 6041,
+        "complianceRatio": 148.8,
+        "uncertaintyMpa": 10.1
+      }
+    },
+    {
+      "id": "curve-PROCEQ_N_CUBE-angle-45",
+      "description": "Curva PROCEQ_N_CUBE, ángulo 45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 45,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_CUBE",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 2.1,
+        "meanCorrected": 38.8,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 40.31,
+        "estimatedFcKgcm2": 411.05,
+        "estimatedFcPsi": 5846,
+        "complianceRatio": 144,
+        "uncertaintyMpa": 9.7
+      }
+    },
+    {
+      "id": "curve-PROCEQ_N_CUBE-angle-0",
+      "description": "Curva PROCEQ_N_CUBE, ángulo 0°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_CUBE",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 36.53,
+        "estimatedFcKgcm2": 372.5,
+        "estimatedFcPsi": 5298,
+        "complianceRatio": 130.5,
+        "uncertaintyMpa": 8.8
+      }
+    },
+    {
+      "id": "curve-PROCEQ_N_CUBE-angle--45",
+      "description": "Curva PROCEQ_N_CUBE, ángulo -45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -45,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_CUBE",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": -2.76,
+        "meanCorrected": 33.94,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.7,
+        "estimatedFcKgcm2": 323.25,
+        "estimatedFcPsi": 4598,
+        "complianceRatio": 113.2,
+        "uncertaintyMpa": 7.7
+      }
+    },
+    {
+      "id": "curve-PROCEQ_N_CUBE-angle--90",
+      "description": "Curva PROCEQ_N_CUBE, ángulo -90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -90,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_CUBE",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": -4.16,
+        "meanCorrected": 32.54,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 29.32,
+        "estimatedFcKgcm2": 298.98,
+        "estimatedFcPsi": 4253,
+        "complianceRatio": 104.7,
+        "uncertaintyMpa": 7.1
+      }
+    },
+    {
+      "id": "curve-NSR10_COLOMBIA-angle-90",
+      "description": "Curva NSR10_COLOMBIA, ángulo 90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 90,
+        "fcDesignMpa": 28,
+        "model": "NSR10_COLOMBIA",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 2.83,
+        "meanCorrected": 39.53,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 35.34,
+        "estimatedFcKgcm2": 360.37,
+        "estimatedFcPsi": 5126,
+        "complianceRatio": 126.2,
+        "uncertaintyMpa": 8.6
+      }
+    },
+    {
+      "id": "curve-NSR10_COLOMBIA-angle-45",
+      "description": "Curva NSR10_COLOMBIA, ángulo 45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 45,
+        "fcDesignMpa": 28,
+        "model": "NSR10_COLOMBIA",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 2.1,
+        "meanCorrected": 38.8,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 34.2,
+        "estimatedFcKgcm2": 348.74,
+        "estimatedFcPsi": 4960,
+        "complianceRatio": 122.1,
+        "uncertaintyMpa": 8.3
+      }
+    },
+    {
+      "id": "curve-NSR10_COLOMBIA-angle-0",
+      "description": "Curva NSR10_COLOMBIA, ángulo 0°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "NSR10_COLOMBIA",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 30.98,
+        "estimatedFcKgcm2": 315.91,
+        "estimatedFcPsi": 4493,
+        "complianceRatio": 110.6,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "curve-NSR10_COLOMBIA-angle--45",
+      "description": "Curva NSR10_COLOMBIA, ángulo -45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -45,
+        "fcDesignMpa": 28,
+        "model": "NSR10_COLOMBIA",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": -2.76,
+        "meanCorrected": 33.94,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 26.87,
+        "estimatedFcKgcm2": 274,
+        "estimatedFcPsi": 3897,
+        "complianceRatio": 96,
+        "uncertaintyMpa": 6.6
+      }
+    },
+    {
+      "id": "curve-NSR10_COLOMBIA-angle--90",
+      "description": "Curva NSR10_COLOMBIA, ángulo -90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -90,
+        "fcDesignMpa": 28,
+        "model": "NSR10_COLOMBIA",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "DUDOSO",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": -4.16,
+        "meanCorrected": 32.54,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 24.85,
+        "estimatedFcKgcm2": 253.4,
+        "estimatedFcPsi": 3604,
+        "complianceRatio": 88.8,
+        "uncertaintyMpa": 6.1
+      }
+    },
+    {
+      "id": "curve-ASTM_POLYNOMIAL-angle-90",
+      "description": "Curva ASTM_POLYNOMIAL, ángulo 90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 90,
+        "fcDesignMpa": 28,
+        "model": "ASTM_POLYNOMIAL",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 2.83,
+        "meanCorrected": 39.53,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 36.25,
+        "estimatedFcKgcm2": 369.65,
+        "estimatedFcPsi": 5258,
+        "complianceRatio": 129.5,
+        "uncertaintyMpa": 8.8
+      }
+    },
+    {
+      "id": "curve-ASTM_POLYNOMIAL-angle-45",
+      "description": "Curva ASTM_POLYNOMIAL, ángulo 45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 45,
+        "fcDesignMpa": 28,
+        "model": "ASTM_POLYNOMIAL",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 2.1,
+        "meanCorrected": 38.8,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 35.1,
+        "estimatedFcKgcm2": 357.92,
+        "estimatedFcPsi": 5091,
+        "complianceRatio": 125.4,
+        "uncertaintyMpa": 8.5
+      }
+    },
+    {
+      "id": "curve-ASTM_POLYNOMIAL-angle-0",
+      "description": "Curva ASTM_POLYNOMIAL, ángulo 0°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "ASTM_POLYNOMIAL",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.85,
+        "estimatedFcKgcm2": 324.78,
+        "estimatedFcPsi": 4619,
+        "complianceRatio": 113.8,
+        "uncertaintyMpa": 7.7
+      }
+    },
+    {
+      "id": "curve-ASTM_POLYNOMIAL-angle--45",
+      "description": "Curva ASTM_POLYNOMIAL, ángulo -45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -45,
+        "fcDesignMpa": 28,
+        "model": "ASTM_POLYNOMIAL",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": -2.76,
+        "meanCorrected": 33.94,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 27.73,
+        "estimatedFcKgcm2": 282.77,
+        "estimatedFcPsi": 4022,
+        "complianceRatio": 99,
+        "uncertaintyMpa": 6.8
+      }
+    },
+    {
+      "id": "curve-ASTM_POLYNOMIAL-angle--90",
+      "description": "Curva ASTM_POLYNOMIAL, ángulo -90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -90,
+        "fcDesignMpa": 28,
+        "model": "ASTM_POLYNOMIAL",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "DUDOSO",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": -4.16,
+        "meanCorrected": 32.54,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 25.7,
+        "estimatedFcKgcm2": 262.07,
+        "estimatedFcPsi": 3727,
+        "complianceRatio": 91.8,
+        "uncertaintyMpa": 6.3
+      }
+    },
+    {
+      "id": "curve-CUSTOM_CALIBRATED-angle-90",
+      "description": "Curva CUSTOM_CALIBRATED, ángulo 90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 90,
+        "fcDesignMpa": 28,
+        "model": "CUSTOM_CALIBRATED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 2.83,
+        "meanCorrected": 39.53,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 46.35,
+        "estimatedFcKgcm2": 472.64,
+        "estimatedFcPsi": 6722,
+        "complianceRatio": 165.5,
+        "uncertaintyMpa": 5.7
+      }
+    },
+    {
+      "id": "curve-CUSTOM_CALIBRATED-angle-45",
+      "description": "Curva CUSTOM_CALIBRATED, ángulo 45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 45,
+        "fcDesignMpa": 28,
+        "model": "CUSTOM_CALIBRATED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 2.1,
+        "meanCorrected": 38.8,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 44.61,
+        "estimatedFcKgcm2": 454.9,
+        "estimatedFcPsi": 6470,
+        "complianceRatio": 159.3,
+        "uncertaintyMpa": 5.5
+      }
+    },
+    {
+      "id": "curve-CUSTOM_CALIBRATED-angle-0",
+      "description": "Curva CUSTOM_CALIBRATED, ángulo 0°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "CUSTOM_CALIBRATED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 39.8,
+        "estimatedFcKgcm2": 405.85,
+        "estimatedFcPsi": 5773,
+        "complianceRatio": 142.1,
+        "uncertaintyMpa": 4.9
+      }
+    },
+    {
+      "id": "curve-CUSTOM_CALIBRATED-angle--45",
+      "description": "Curva CUSTOM_CALIBRATED, ángulo -45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -45,
+        "fcDesignMpa": 28,
+        "model": "CUSTOM_CALIBRATED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": -2.76,
+        "meanCorrected": 33.94,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 33.9,
+        "estimatedFcKgcm2": 345.68,
+        "estimatedFcPsi": 4917,
+        "complianceRatio": 121.1,
+        "uncertaintyMpa": 4.2
+      }
+    },
+    {
+      "id": "curve-CUSTOM_CALIBRATED-angle--90",
+      "description": "Curva CUSTOM_CALIBRATED, ángulo -90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -90,
+        "fcDesignMpa": 28,
+        "model": "CUSTOM_CALIBRATED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": -4.16,
+        "meanCorrected": 32.54,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.09,
+        "estimatedFcKgcm2": 317.03,
+        "estimatedFcPsi": 4509,
+        "complianceRatio": 111,
+        "uncertaintyMpa": 3.9
+      }
+    },
+    {
+      "id": "curve-SONREB_COMBINED-angle-90",
+      "description": "Curva SONREB_COMBINED, ángulo 90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 90,
+        "fcDesignMpa": 28,
+        "model": "SONREB_COMBINED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 2.83,
+        "meanCorrected": 39.53,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 36.3,
+        "estimatedFcKgcm2": 370.16,
+        "estimatedFcPsi": 5265,
+        "complianceRatio": 129.6,
+        "uncertaintyMpa": 4.5
+      }
+    },
+    {
+      "id": "curve-SONREB_COMBINED-angle-45",
+      "description": "Curva SONREB_COMBINED, ángulo 45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 45,
+        "fcDesignMpa": 28,
+        "model": "SONREB_COMBINED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 2.1,
+        "meanCorrected": 38.8,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 35.47,
+        "estimatedFcKgcm2": 361.69,
+        "estimatedFcPsi": 5144,
+        "complianceRatio": 126.7,
+        "uncertaintyMpa": 4.4
+      }
+    },
+    {
+      "id": "curve-SONREB_COMBINED-angle-0",
+      "description": "Curva SONREB_COMBINED, ángulo 0°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "SONREB_COMBINED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 33.09,
+        "estimatedFcKgcm2": 337.42,
+        "estimatedFcPsi": 4799,
+        "complianceRatio": 118.2,
+        "uncertaintyMpa": 4.1
+      }
+    },
+    {
+      "id": "curve-SONREB_COMBINED-angle--45",
+      "description": "Curva SONREB_COMBINED, ángulo -45°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -45,
+        "fcDesignMpa": 28,
+        "model": "SONREB_COMBINED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": -2.76,
+        "meanCorrected": 33.94,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 30.02,
+        "estimatedFcKgcm2": 306.12,
+        "estimatedFcPsi": 4354,
+        "complianceRatio": 107.2,
+        "uncertaintyMpa": 3.8
+      }
+    },
+    {
+      "id": "curve-SONREB_COMBINED-angle--90",
+      "description": "Curva SONREB_COMBINED, ángulo -90°, lecturas base media 36.7, f'c diseño 28 MPa",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": -90,
+        "fcDesignMpa": 28,
+        "model": "SONREB_COMBINED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": -4.16,
+        "meanCorrected": 32.54,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 28.49,
+        "estimatedFcKgcm2": 290.52,
+        "estimatedFcPsi": 4132,
+        "complianceRatio": 101.7,
+        "uncertaintyMpa": 3.6
+      }
+    },
+    {
+      "id": "status-cumple",
+      "description": "CUMPLE: PROCEQ 36.7 → 31.3 MPa vs 28 (>=95%)",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.05,
+        "estimatedFcKgcm2": 316.62,
+        "estimatedFcPsi": 4503,
+        "complianceRatio": 110.9,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "status-dudoso",
+      "description": "DUDOSO: PROCEQ 36.7 → 31.3 MPa vs 35 (80–95%)",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 35,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "DUDOSO",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.05,
+        "estimatedFcKgcm2": 316.62,
+        "estimatedFcPsi": 4503,
+        "complianceRatio": 88.7,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "status-no-cumple",
+      "description": "NO_CUMPLE: PROCEQ 36.7 → 31.3 MPa vs 42 (<80%)",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 42,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "NO_CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.05,
+        "estimatedFcKgcm2": 316.62,
+        "estimatedFcPsi": 4503,
+        "complianceRatio": 73.9,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "status-diagnostico-zero",
+      "description": "DIAGNOSTICO: f'c diseño = 0",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 0,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "DIAGNOSTICO",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.05,
+        "estimatedFcKgcm2": 316.62,
+        "estimatedFcPsi": 4503,
+        "complianceRatio": 0,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "status-diagnostico-negative",
+      "description": "DIAGNOSTICO: f'c diseño negativo",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": -5,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "DIAGNOSTICO",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.05,
+        "estimatedFcKgcm2": 316.62,
+        "estimatedFcPsi": 4503,
+        "complianceRatio": 0,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "status-boundary-95",
+      "description": "Frontera 95%: ratio redondeado exactamente 95.0 → CUMPLE (f'c 31.05 / 32.6842)",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 32.6842,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.05,
+        "estimatedFcKgcm2": 316.62,
+        "estimatedFcPsi": 4503,
+        "complianceRatio": 95,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "status-boundary-just-below-95",
+      "description": "Justo bajo 95% (94.9) → DUDOSO",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 32.72,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "DUDOSO",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.05,
+        "estimatedFcKgcm2": 316.62,
+        "estimatedFcPsi": 4503,
+        "complianceRatio": 94.9,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "status-boundary-80",
+      "description": "Frontera 80%: ratio exactamente 80.0 → DUDOSO (f'c 31.05 / 38.8125)",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 38.8125,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "DUDOSO",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.05,
+        "estimatedFcKgcm2": 316.62,
+        "estimatedFcPsi": 4503,
+        "complianceRatio": 80,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "status-boundary-just-below-80",
+      "description": "Justo bajo 80% (79.9) → NO_CUMPLE",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 38.86,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "NO_CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.05,
+        "estimatedFcKgcm2": 316.62,
+        "estimatedFcPsi": 4503,
+        "complianceRatio": 79.9,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "discard-none-exact-6",
+      "description": "Diferencia exactamente 6.0 NO se descarta (media preliminar 34.0, lectura 40)",
+      "input": {
+        "readings": [
+          33,
+          33,
+          33,
+          33,
+          33,
+          33,
+          34,
+          34,
+          34,
+          40
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 34,
+        "correctionAngle": 0,
+        "meanCorrected": 34,
+        "stdDev": 2.16,
+        "cov": 6.4,
+        "estimatedFcMpa": 27.03,
+        "estimatedFcKgcm2": 275.63,
+        "estimatedFcPsi": 3920,
+        "complianceRatio": 96.5,
+        "uncertaintyMpa": 6.7
+      }
+    },
+    {
+      "id": "discard-one",
+      "description": "Una lectura > 6 del promedio preliminar → se descarta, ensayo válido",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          20
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [
+          9
+        ],
+        "meanRaw": 36.78,
+        "correctionAngle": 0,
+        "meanCorrected": 36.78,
+        "stdDev": 1.2,
+        "cov": 3.3,
+        "estimatedFcMpa": 31.17,
+        "estimatedFcKgcm2": 317.85,
+        "estimatedFcPsi": 4521,
+        "complianceRatio": 111.3,
+        "uncertaintyMpa": 7.6
+      }
+    },
+    {
+      "id": "discard-two",
+      "description": "Dos lecturas descartadas → aún válido",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          20,
+          50
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [
+          8,
+          9
+        ],
+        "meanRaw": 36.75,
+        "correctionAngle": 0,
+        "meanCorrected": 36.75,
+        "stdDev": 1.28,
+        "cov": 3.5,
+        "estimatedFcMpa": 31.12,
+        "estimatedFcKgcm2": 317.34,
+        "estimatedFcPsi": 4514,
+        "complianceRatio": 111.1,
+        "uncertaintyMpa": 7.6
+      }
+    },
+    {
+      "id": "discard-three-invalid",
+      "description": "Más de dos lecturas descartadas (la media preliminar 32.1 también expulsa el 39) → INVALIDO",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          20,
+          21,
+          22
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "INVALIDO",
+        "excludedIndices": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "meanRaw": 36.5,
+        "correctionAngle": 0,
+        "meanCorrected": 36.5,
+        "stdDev": 1.05,
+        "cov": 2.9,
+        "estimatedFcMpa": 30.74,
+        "estimatedFcKgcm2": 313.46,
+        "estimatedFcPsi": 4458,
+        "complianceRatio": 109.8,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "discard-indices-original-array",
+      "description": "Índices de descarte referidos al arreglo original con ceros intercalados",
+      "input": {
+        "readings": [
+          36,
+          0,
+          37,
+          35,
+          60,
+          38,
+          36,
+          0,
+          37,
+          39,
+          36,
+          37
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [
+          4
+        ],
+        "meanRaw": 36.78,
+        "correctionAngle": 0,
+        "meanCorrected": 36.78,
+        "stdDev": 1.2,
+        "cov": 3.3,
+        "estimatedFcMpa": 31.17,
+        "estimatedFcKgcm2": 317.85,
+        "estimatedFcPsi": 4521,
+        "complianceRatio": 111.3,
+        "uncertaintyMpa": 7.6
+      }
+    },
+    {
+      "id": "readings-empty",
+      "description": "Sin lecturas → INVALIDO",
+      "input": {
+        "readings": [],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "INVALIDO",
+        "excludedIndices": [],
+        "meanRaw": 0,
+        "correctionAngle": 0,
+        "meanCorrected": 0,
+        "stdDev": 0,
+        "cov": 0,
+        "estimatedFcMpa": 0,
+        "estimatedFcKgcm2": 0,
+        "estimatedFcPsi": 0,
+        "complianceRatio": 0,
+        "uncertaintyMpa": 0
+      }
+    },
+    {
+      "id": "readings-four",
+      "description": "4 lecturas (<5) → INVALIDO con meanRaw informativo",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "INVALIDO",
+        "excludedIndices": [],
+        "meanRaw": 36.5,
+        "correctionAngle": 0,
+        "meanCorrected": 0,
+        "stdDev": 0,
+        "cov": 0,
+        "estimatedFcMpa": 0,
+        "estimatedFcKgcm2": 0,
+        "estimatedFcPsi": 0,
+        "complianceRatio": 0,
+        "uncertaintyMpa": 0
+      }
+    },
+    {
+      "id": "readings-seven",
+      "description": "7 lecturas (5 ≤ n < 10) → estadística calculada pero INVALIDO",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "INVALIDO",
+        "excludedIndices": [],
+        "meanRaw": 36.86,
+        "correctionAngle": 0,
+        "meanCorrected": 36.86,
+        "stdDev": 1.35,
+        "cov": 3.7,
+        "estimatedFcMpa": 31.29,
+        "estimatedFcKgcm2": 319.07,
+        "estimatedFcPsi": 4538,
+        "complianceRatio": 111.8,
+        "uncertaintyMpa": 7.6
+      }
+    },
+    {
+      "id": "readings-twelve",
+      "description": "12 lecturas → válido",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36,
+          38,
+          35
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.67,
+        "correctionAngle": 0,
+        "meanCorrected": 36.67,
+        "stdDev": 1.23,
+        "cov": 3.4,
+        "estimatedFcMpa": 31,
+        "estimatedFcKgcm2": 316.11,
+        "estimatedFcPsi": 4496,
+        "complianceRatio": 110.7,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "readings-ignore-nonpositive",
+      "description": "Ceros y negativos se ignoran (quedan 10 válidas)",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          0,
+          37,
+          39,
+          36,
+          -3,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.05,
+        "estimatedFcKgcm2": 316.62,
+        "estimatedFcPsi": 4503,
+        "complianceRatio": 110.9,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "carbonation-0",
+      "description": "Carbonatación 0 mm",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.05,
+        "estimatedFcKgcm2": 316.62,
+        "estimatedFcPsi": 4503,
+        "complianceRatio": 110.9,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "carbonation-1",
+      "description": "Carbonatación 1 mm",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 1,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 30.43,
+        "estimatedFcKgcm2": 310.3,
+        "estimatedFcPsi": 4413,
+        "complianceRatio": 108.7,
+        "uncertaintyMpa": 7.4
+      }
+    },
+    {
+      "id": "carbonation-2",
+      "description": "Carbonatación 2 mm",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 2,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 30.43,
+        "estimatedFcKgcm2": 310.3,
+        "estimatedFcPsi": 4413,
+        "complianceRatio": 108.7,
+        "uncertaintyMpa": 7.4
+      }
+    },
+    {
+      "id": "carbonation-2.5",
+      "description": "Carbonatación 2.5 mm",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 2.5,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 29.19,
+        "estimatedFcKgcm2": 297.66,
+        "estimatedFcPsi": 4234,
+        "complianceRatio": 104.3,
+        "uncertaintyMpa": 7.1
+      }
+    },
+    {
+      "id": "carbonation-5",
+      "description": "Carbonatación 5 mm",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 5,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 29.19,
+        "estimatedFcKgcm2": 297.66,
+        "estimatedFcPsi": 4234,
+        "complianceRatio": 104.3,
+        "uncertaintyMpa": 7.1
+      }
+    },
+    {
+      "id": "carbonation-5.1",
+      "description": "Carbonatación 5.1 mm",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 5.1,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 27.32,
+        "estimatedFcKgcm2": 278.59,
+        "estimatedFcPsi": 3962,
+        "complianceRatio": 97.6,
+        "uncertaintyMpa": 6.7
+      }
+    },
+    {
+      "id": "carbonation-10",
+      "description": "Carbonatación 10 mm",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 10,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 27.32,
+        "estimatedFcKgcm2": 278.59,
+        "estimatedFcPsi": 3962,
+        "complianceRatio": 97.6,
+        "uncertaintyMpa": 6.7
+      }
+    },
+    {
+      "id": "carbonation-10.5",
+      "description": "Carbonatación 10.5 mm",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 10.5,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "DUDOSO",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 25.46,
+        "estimatedFcKgcm2": 259.62,
+        "estimatedFcPsi": 3693,
+        "complianceRatio": 90.9,
+        "uncertaintyMpa": 6.2
+      }
+    },
+    {
+      "id": "carbonation-25",
+      "description": "Carbonatación 25 mm",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 25,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "DUDOSO",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 25.46,
+        "estimatedFcKgcm2": 259.62,
+        "estimatedFcPsi": 3693,
+        "complianceRatio": 90.9,
+        "uncertaintyMpa": 6.2
+      }
+    },
+    {
+      "id": "moisture-0.95",
+      "description": "Factor humedad 0.95",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 0.95,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 29.5,
+        "estimatedFcKgcm2": 300.82,
+        "estimatedFcPsi": 4279,
+        "complianceRatio": 105.4,
+        "uncertaintyMpa": 7.2
+      }
+    },
+    {
+      "id": "formwork-1.05",
+      "description": "Factor encofrado 1.05",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1.05,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 32.6,
+        "estimatedFcKgcm2": 332.43,
+        "estimatedFcPsi": 4728,
+        "complianceRatio": 116.4,
+        "uncertaintyMpa": 7.9
+      }
+    },
+    {
+      "id": "factors-combined",
+      "description": "Carbonatación 4 mm + humedad 0.97 + encofrado 1.02",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 4,
+        "moistureFactor": 0.97,
+        "formworkFactor": 1.02,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 28.88,
+        "estimatedFcKgcm2": 294.49,
+        "estimatedFcPsi": 4189,
+        "complianceRatio": 103.1,
+        "uncertaintyMpa": 7
+      }
+    },
+    {
+      "id": "factors-nonpositive-treated-as-1",
+      "description": "Factores ≤ 0 se tratan como 1.0",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 0,
+        "formworkFactor": -1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 31.05,
+        "estimatedFcKgcm2": 316.62,
+        "estimatedFcPsi": 4503,
+        "complianceRatio": 110.9,
+        "uncertaintyMpa": 7.5
+      }
+    },
+    {
+      "id": "custom-explicit-abc",
+      "description": "CUSTOM a=0.03 b=1.95 c=1.5",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "CUSTOM_CALIBRATED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0.03,
+        "customB": 1.95,
+        "customC": 1.5,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 35.25,
+        "estimatedFcKgcm2": 359.45,
+        "estimatedFcPsi": 5113,
+        "complianceRatio": 125.9,
+        "uncertaintyMpa": 4.4
+      }
+    },
+    {
+      "id": "custom-defaults",
+      "description": "CUSTOM sin parámetros → 0.0245·R^2.052",
+      "input": {
+        "readings": [
+          36,
+          37,
+          35,
+          38,
+          36,
+          37,
+          39,
+          36,
+          37,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 28,
+        "model": "CUSTOM_CALIBRATED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 36.7,
+        "correctionAngle": 0,
+        "meanCorrected": 36.7,
+        "stdDev": 1.16,
+        "cov": 3.2,
+        "estimatedFcMpa": 39.8,
+        "estimatedFcKgcm2": 405.85,
+        "estimatedFcPsi": 5773,
+        "complianceRatio": 142.1,
+        "uncertaintyMpa": 4.9
+      }
+    },
+    {
+      "id": "sonreb-upv-4.2",
+      "description": "SONREB defaults con V=4.2 km/s",
+      "input": {
+        "readings": [
+          38,
+          38,
+          39,
+          38,
+          37,
+          38,
+          38,
+          39,
+          38,
+          38
+        ],
+        "angle": 0,
+        "fcDesignMpa": 30,
+        "model": "SONREB_COMBINED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 4.2
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 38.1,
+        "correctionAngle": 0,
+        "meanCorrected": 38.1,
+        "stdDev": 0.57,
+        "cov": 1.5,
+        "estimatedFcMpa": 37.95,
+        "estimatedFcKgcm2": 386.98,
+        "estimatedFcPsi": 5504,
+        "complianceRatio": 126.5,
+        "uncertaintyMpa": 4.7
+      }
+    },
+    {
+      "id": "sonreb-upv-missing",
+      "description": "SONREB sin UPV → V=4.0",
+      "input": {
+        "readings": [
+          38,
+          38,
+          39,
+          38,
+          37,
+          38,
+          38,
+          39,
+          38,
+          38
+        ],
+        "angle": 0,
+        "fcDesignMpa": 30,
+        "model": "SONREB_COMBINED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 38.1,
+        "correctionAngle": 0,
+        "meanCorrected": 38.1,
+        "stdDev": 0.57,
+        "cov": 1.5,
+        "estimatedFcMpa": 34.67,
+        "estimatedFcKgcm2": 353.54,
+        "estimatedFcPsi": 5028,
+        "complianceRatio": 115.6,
+        "uncertaintyMpa": 4.3
+      }
+    },
+    {
+      "id": "sonreb-explicit-ab",
+      "description": "SONREB a=0.03 b=1.2 V=3.8",
+      "input": {
+        "readings": [
+          38,
+          38,
+          39,
+          38,
+          37,
+          38,
+          38,
+          39,
+          38,
+          38
+        ],
+        "angle": 0,
+        "fcDesignMpa": 30,
+        "model": "SONREB_COMBINED",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0.03,
+        "customB": 1.2,
+        "customC": 0,
+        "upvKmS": 3.8
+      },
+      "expected": {
+        "status": "DUDOSO",
+        "excludedIndices": [],
+        "meanRaw": 38.1,
+        "correctionAngle": 0,
+        "meanCorrected": 38.1,
+        "stdDev": 0.57,
+        "cov": 1.5,
+        "estimatedFcMpa": 27.98,
+        "estimatedFcKgcm2": 285.32,
+        "estimatedFcPsi": 4058,
+        "complianceRatio": 93.3,
+        "uncertaintyMpa": 3.5
+      }
+    },
+    {
+      "id": "low-rebound-18",
+      "description": "Rebote bajo (media 18) PROCEQ → f'c ≈ 7",
+      "input": {
+        "readings": [
+          18,
+          18,
+          17,
+          19,
+          18,
+          18,
+          17,
+          19,
+          18,
+          18
+        ],
+        "angle": 0,
+        "fcDesignMpa": 21,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "NO_CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 18,
+        "correctionAngle": 0,
+        "meanCorrected": 18,
+        "stdDev": 0.67,
+        "cov": 3.7,
+        "estimatedFcMpa": 6.12,
+        "estimatedFcKgcm2": 62.41,
+        "estimatedFcPsi": 888,
+        "complianceRatio": 29.1,
+        "uncertaintyMpa": 1.8
+      }
+    },
+    {
+      "id": "low-rebound-12-negative-curve",
+      "description": "Rebote 12: curva negativa → f'c 0, NO_CUMPLE",
+      "input": {
+        "readings": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "angle": 0,
+        "fcDesignMpa": 21,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "NO_CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 12,
+        "correctionAngle": 0,
+        "meanCorrected": 12,
+        "stdDev": 0,
+        "cov": 0,
+        "estimatedFcMpa": 0,
+        "estimatedFcKgcm2": 0,
+        "estimatedFcPsi": 0,
+        "complianceRatio": 0,
+        "uncertaintyMpa": 1
+      }
+    },
+    {
+      "id": "low-rebound-schmidt-16",
+      "description": "Rebote 16 SCHMIDT_N_DIRECT: R<20 usa fila 20",
+      "input": {
+        "readings": [
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16
+        ],
+        "angle": 0,
+        "fcDesignMpa": 21,
+        "model": "SCHMIDT_N_DIRECT",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "NO_CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 16,
+        "correctionAngle": 0,
+        "meanCorrected": 16,
+        "stdDev": 0,
+        "cov": 0,
+        "estimatedFcMpa": 10.79,
+        "estimatedFcKgcm2": 110.03,
+        "estimatedFcPsi": 1565,
+        "complianceRatio": 51.4,
+        "uncertaintyMpa": 2.8
+      }
+    },
+    {
+      "id": "schmidt-down90-below-first-row",
+      "description": "SCHMIDT -90° con media 24 (columna empieza en R=27) → 105 kgf/cm²",
+      "input": {
+        "readings": [
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24
+        ],
+        "angle": -90,
+        "fcDesignMpa": 0,
+        "model": "SCHMIDT_N_DIRECT",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "DIAGNOSTICO",
+        "excludedIndices": [],
+        "meanRaw": 24,
+        "correctionAngle": 0,
+        "meanCorrected": 24,
+        "stdDev": 0,
+        "cov": 0,
+        "estimatedFcMpa": 10.3,
+        "estimatedFcKgcm2": 105.03,
+        "estimatedFcPsi": 1494,
+        "complianceRatio": 0,
+        "uncertaintyMpa": 2.7
+      }
+    },
+    {
+      "id": "high-rebound-58",
+      "description": "Rebote alto (media 58) PROCEQ y clamp SCHMIDT",
+      "input": {
+        "readings": [
+          58,
+          58,
+          57,
+          59,
+          58,
+          58,
+          57,
+          59,
+          58,
+          58
+        ],
+        "angle": 0,
+        "fcDesignMpa": 42,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 58,
+        "correctionAngle": 0,
+        "meanCorrected": 58,
+        "stdDev": 0.67,
+        "cov": 1.2,
+        "estimatedFcMpa": 67.64,
+        "estimatedFcKgcm2": 689.74,
+        "estimatedFcPsi": 9810,
+        "complianceRatio": 161,
+        "uncertaintyMpa": 16.3
+      }
+    },
+    {
+      "id": "high-rebound-58-schmidt",
+      "description": "Rebote 58 SCHMIDT_N_DIRECT → clamp a 55 (600 kgf/cm²)",
+      "input": {
+        "readings": [
+          58,
+          58,
+          57,
+          59,
+          58,
+          58,
+          57,
+          59,
+          58,
+          58
+        ],
+        "angle": 0,
+        "fcDesignMpa": 42,
+        "model": "SCHMIDT_N_DIRECT",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 58,
+        "correctionAngle": 0,
+        "meanCorrected": 58,
+        "stdDev": 0.67,
+        "cov": 1.2,
+        "estimatedFcMpa": 58.84,
+        "estimatedFcKgcm2": 600,
+        "estimatedFcPsi": 8534,
+        "complianceRatio": 140.1,
+        "uncertaintyMpa": 14.2
+      }
+    },
+    {
+      "id": "angle-up90-low-r-18",
+      "description": "ΔR +90° con R=18 (interpolación entre 10 y 20)",
+      "input": {
+        "readings": [
+          18,
+          18,
+          17,
+          19,
+          18,
+          18,
+          17,
+          19,
+          18,
+          18
+        ],
+        "angle": 90,
+        "fcDesignMpa": 21,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "NO_CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 18,
+        "correctionAngle": 3.36,
+        "meanCorrected": 21.36,
+        "stdDev": 0.67,
+        "cov": 3.7,
+        "estimatedFcMpa": 10.1,
+        "estimatedFcKgcm2": 102.99,
+        "estimatedFcPsi": 1465,
+        "complianceRatio": 48.1,
+        "uncertaintyMpa": 2.6
+      }
+    },
+    {
+      "id": "angle-down90-low-r-18",
+      "description": "ΔR -90° con R=18 (<20 → valor en 20 = -5.4)",
+      "input": {
+        "readings": [
+          18,
+          18,
+          17,
+          19,
+          18,
+          18,
+          17,
+          19,
+          18,
+          18
+        ],
+        "angle": -90,
+        "fcDesignMpa": 21,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "NO_CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 18,
+        "correctionAngle": -5.4,
+        "meanCorrected": 12.6,
+        "stdDev": 0.67,
+        "cov": 3.7,
+        "estimatedFcMpa": 0.17,
+        "estimatedFcKgcm2": 1.73,
+        "estimatedFcPsi": 25,
+        "complianceRatio": 0.8,
+        "uncertaintyMpa": 1.1
+      }
+    },
+    {
+      "id": "angle-down90-high-r-58",
+      "description": "ΔR -90° con R=58 (interpolación 50–60)",
+      "input": {
+        "readings": [
+          58,
+          58,
+          57,
+          59,
+          58,
+          58,
+          57,
+          59,
+          58,
+          58
+        ],
+        "angle": -90,
+        "fcDesignMpa": 42,
+        "model": "PROCEQ_N_STANDARD",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 58,
+        "correctionAngle": -2.46,
+        "meanCorrected": 55.54,
+        "stdDev": 0.67,
+        "cov": 1.2,
+        "estimatedFcMpa": 62.97,
+        "estimatedFcKgcm2": 642.12,
+        "estimatedFcPsi": 9133,
+        "complianceRatio": 149.9,
+        "uncertaintyMpa": 15.1
+      }
+    },
+    {
+      "id": "angle-up45-r-45",
+      "description": "ΔR +45° con R=45 (interpolación 40–50)",
+      "input": {
+        "readings": [
+          45,
+          45,
+          44,
+          46,
+          45,
+          45,
+          44,
+          46,
+          45,
+          45
+        ],
+        "angle": 45,
+        "fcDesignMpa": 35,
+        "model": "NSR10_COLOMBIA",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 45,
+        "correctionAngle": 1.8,
+        "meanCorrected": 46.8,
+        "stdDev": 0.67,
+        "cov": 1.5,
+        "estimatedFcMpa": 47.27,
+        "estimatedFcKgcm2": 482.02,
+        "estimatedFcPsi": 6856,
+        "complianceRatio": 135.1,
+        "uncertaintyMpa": 11.4
+      }
+    },
+    {
+      "id": "cov-high-dispersion",
+      "description": "Alta dispersión sin descartes (todas dentro de ±6)",
+      "input": {
+        "readings": [
+          30,
+          36,
+          31,
+          35,
+          30,
+          36,
+          31,
+          35,
+          30,
+          36
+        ],
+        "angle": 0,
+        "fcDesignMpa": 21,
+        "model": "ASTM_POLYNOMIAL",
+        "carbonationDepthMm": 0,
+        "moistureFactor": 1,
+        "formworkFactor": 1,
+        "customA": 0,
+        "customB": 0,
+        "customC": 0,
+        "upvKmS": 0
+      },
+      "expected": {
+        "status": "CUMPLE",
+        "excludedIndices": [],
+        "meanRaw": 33,
+        "correctionAngle": 0,
+        "meanCorrected": 33,
+        "stdDev": 2.79,
+        "cov": 8.5,
+        "estimatedFcMpa": 26.36,
+        "estimatedFcKgcm2": 268.8,
+        "estimatedFcPsi": 3823,
+        "complianceRatio": 125.5,
+        "uncertaintyMpa": 6.6
+      }
+    }
+  ]
+}

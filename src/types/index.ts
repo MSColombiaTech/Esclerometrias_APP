@@ -25,7 +25,8 @@ export type CurveModel =
   | 'PROCEQ_N_CUBE'
   | 'NSR10_COLOMBIA' 
   | 'ASTM_POLYNOMIAL'
-  | 'CUSTOM_CALIBRATED';
+  | 'CUSTOM_CALIBRATED'
+  | 'SONREB_COMBINED';
 
 export type TestStatus = 'CUMPLE' | 'DUDOSO' | 'NO_CUMPLE' | 'INVALIDO' | 'DIAGNOSTICO';
 
@@ -76,6 +77,13 @@ export interface SclerometryTest {
   updatedAt: number;
 }
 
+export interface ProjectGpsLocation {
+  lat: number;
+  lng: number;
+  accuracy?: number; // metros
+  timestamp: number;
+}
+
 export interface Project {
   id: string;
   code: string; // ej: PRJ-2026-01
@@ -92,6 +100,8 @@ export interface Project {
   defaultHammerSerial: string;
   defaultCurve: CurveModel;
   notes?: string;
+  photoUrl?: string; // Foto general del proyecto/obra (dataURL comprimido)
+  gpsLocation?: ProjectGpsLocation; // Punto GPS de la obra para el informe
   createdAt: number;
   updatedAt: number;
   testsCount?: number;

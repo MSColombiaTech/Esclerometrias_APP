@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from './ui/ConfirmDialog';
 import { SclerometryTest, CurveModel, ElementType } from '../types';
 import { 
   getStoredChartConfig, 
@@ -75,6 +76,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 }) => {
   const { theme } = useTheme();
   const { token, user } = useAuth();
+  const { confirm: confirmDialog } = useConfirm();
   const isDark = theme === 'dark';
 
   // Load initial persistent configuration
@@ -211,8 +213,14 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
   ]);
 
   // Reset to default
-  const handleResetDefaults = () => {
-    if (confirm('¿Restablecer la configuración y curvas del gráfico a los valores predeterminados de fábrica?')) {
+  const handleResetDefaults = async () => {
+    const accepted = await confirmDialog({
+      title: '¿Restablecer el gráfico?',
+      message: 'Se restablecerán la configuración y las curvas del gráfico a los valores predeterminados de fábrica.',
+      confirmLabel: 'Restablecer',
+      tone: 'warning'
+    });
+    if (accepted) {
       setUnit(DEFAULT_CHART_CONFIG.unit);
       setShowSchmidtDirect(DEFAULT_CHART_CONFIG.showSchmidtDirect);
       setShowProceqStandard(DEFAULT_CHART_CONFIG.showProceqStandard);
@@ -362,26 +370,26 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
       if (scatterPayload && scatterPayload.payload) {
         const d = scatterPayload.payload;
         return (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-xl shadow-xl text-xs text-slate-800 dark:text-slate-100 font-sans space-y-1 z-50 max-w-xs">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl shadow-xl text-xs text-slate-800 dark:text-slate-100 font-sans space-y-1 z-50 max-w-xs">
             <div className="flex items-center justify-between gap-2">
-              <p className="font-bold text-brand-600 dark:text-brand-400 text-sm truncate">{d.elementTag}</p>
+              <p className="font-semibold text-brand-700 dark:text-brand-400 text-sm truncate">{d.elementTag}</p>
               {d.isCustom && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
                   Manual / Testigo
                 </span>
               )}
             </div>
-            <p className="text-slate-500 dark:text-slate-400">{d.elementType}</p>
-            <p className="text-slate-700 dark:text-slate-300">Rebote Corregido (R): <span className="font-mono font-bold text-slate-900 dark:text-white">{d.rebound}</span></p>
-            <p className="text-slate-700 dark:text-slate-300">f'c: <span className="font-mono font-bold text-amber-600 dark:text-amber-400">{d.fcTest ?? d.fcCustomPoint} {unit}</span></p>
+            <p className="text-slate-600 dark:text-slate-400">{d.elementType}</p>
+            <p className="text-slate-700 dark:text-slate-300">Rebote Corregido (R): <span className="font-mono font-semibold text-slate-900 dark:text-white">{d.rebound}</span></p>
+            <p className="text-slate-700 dark:text-slate-300">f'c: <span className="font-mono font-semibold text-amber-700 dark:text-amber-400">{d.fcTest ?? d.fcCustomPoint} {unit}</span></p>
             {!d.isCustom && (
               <>
-                <p className="text-slate-700 dark:text-slate-300">f'c Diseño: <span className="font-mono text-slate-500 dark:text-slate-400">{d.designFc} {unit}</span></p>
+                <p className="text-slate-700 dark:text-slate-300">f'c Diseño: <span className="font-mono text-slate-600 dark:text-slate-400">{d.designFc} {unit}</span></p>
                 <p className="text-slate-700 dark:text-slate-300">Ángulo Impacto: <span className="font-mono">{d.angle}°</span></p>
               </>
             )}
             <div className="pt-1">
-              <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+              <span className={`px-2 py-0.5 rounded text-xs font-semibold ${
                 d.status === 'CUMPLE' ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30' :
                 d.status === 'DUDOSO' ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30' :
                 d.status === 'NUCLEO' ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30' :
@@ -396,8 +404,8 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 
       // If hover on curve line
       return (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2.5 rounded-xl shadow-xl text-xs text-slate-800 dark:text-slate-100 space-y-1">
-          <p className="font-bold text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 pb-1">Número de Rebote R = {label}</p>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2.5 rounded-2xl shadow-xl text-xs text-slate-800 dark:text-slate-100 space-y-1">
+          <p className="font-semibold text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 pb-1">Número de Rebote R = {label}</p>
           {payload.filter((entry: any) => entry.value !== undefined && entry.dataKey !== 'rebound').map((entry: any, index: number) => (
             <p key={`item-${index}`} style={{ color: entry.color }} className="font-mono flex justify-between gap-4">
               <span>{entry.name}:</span>
@@ -411,20 +419,20 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 space-y-5 shadow-xl transition-colors">
+    <div className="bg-white dark:bg-slate-900 rounded-[24px] p-4 sm:p-6 space-y-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] transition-colors">
       
       {/* Header & Primary Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 ios-hairline-b">
         <div>
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-xl bg-brand-500/20 border border-brand-500/30 flex items-center justify-center text-brand-600 dark:text-brand-400">
+            <div className="h-9 w-9 rounded-[10px] bg-brand-500/15 flex items-center justify-center text-brand-600 dark:text-brand-400 shrink-0">
               <Activity className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              <h3 className="text-[17px] sm:text-xl font-semibold tracking-[-0.02em] text-black dark:text-white">
                 Curvas de Calibración & Resistencia (NTC 3692 / NSR-10)
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Visualización interactiva y gestión de series teóricas, puntos de obra y datos de calibración
               </p>
             </div>
@@ -435,20 +443,20 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           
           {/* Unit Toggle */}
-          <div className="bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 flex text-xs">
+          <div className="ios-segmented" role="group" aria-label="Unidad de resistencia">
             <button
+              type="button"
               onClick={() => setUnit('MPa')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition ${
-                unit === 'MPa' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
+              aria-pressed={unit === 'MPa'}
+              className="ios-segment min-w-16"
             >
               MPa
             </button>
             <button
+              type="button"
               onClick={() => setUnit('PSI')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition ${
-                unit === 'PSI' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
+              aria-pressed={unit === 'PSI'}
+              className="ios-segment min-w-16"
             >
               PSI
             </button>
@@ -456,33 +464,35 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 
           {/* Cloud Sync Status Badge */}
           {user ? (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-              <Cloud className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+              <Cloud className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />
               <span>Guardado en Cloud SQL</span>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-medium bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30">
-              <Check className="h-3 w-3 text-sky-600 dark:text-sky-400" />
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-medium bg-sky-500/10 text-sky-700 dark:text-sky-300">
+              <Check className="h-3 w-3 text-sky-700 dark:text-sky-400" />
               <span>Guardado automático</span>
             </div>
           )}
 
           {/* Reset Defaults Button */}
           <button
+            type="button"
             onClick={handleResetDefaults}
-            className="p-1.5 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition"
+            className="ios-press h-10 w-10 inline-flex items-center justify-center rounded-full text-brand-600 dark:text-brand-400 bg-brand-500/10 hover:bg-brand-500/20 dark:bg-brand-500/20 transition"
             title="Restablecer valores y curvas predeterminadas"
+            aria-label="Restablecer valores y curvas predeterminadas del gráfico"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
           </button>
 
           {/* Quick Toggle Panel Button */}
           <button
             onClick={() => setShowDataControls(!showDataControls)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
+            className={`ios-press min-h-10 px-3.5 py-1.5 rounded-full text-[13px] font-medium border border-transparent flex items-center gap-1.5 transition ${
               showDataControls
-                ? 'bg-brand-500/20 text-brand-700 dark:text-brand-300 border-brand-500/40'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
+                ? 'bg-brand-600 text-white dark:bg-brand-500'
+                : 'bg-brand-500/10 dark:bg-brand-500/20 text-brand-600 dark:text-brand-400 hover:bg-brand-500/20'
             }`}
           >
             <Sliders className="h-3.5 w-3.5" />
@@ -497,7 +507,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
               setActiveControlTab('customPoints');
               setShowAddPointForm(true);
             }}
-            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white flex items-center gap-1.5 shadow-sm transition"
+            className="ios-press min-h-10 px-3.5 py-1.5 rounded-full text-[13px] font-semibold bg-purple-600 hover:bg-purple-500 text-white flex items-center gap-1.5 shadow-sm transition"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>+ Agregar Punto</span>
@@ -508,13 +518,13 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 
       {/* Interactive Data Manager Bar (Agregar / Quitar Datos y Curvas) */}
       {showDataControls && (
-        <div className="bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-4 animate-in fade-in duration-200">
+        <div className="bg-slate-100 dark:bg-slate-800/50 rounded-[20px] p-4 space-y-4 animate-fade-in">
           
           {/* Category Tabs */}
           <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800/80 pb-3">
             <button
               onClick={() => setActiveControlTab('curves')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+              className={`px-3 py-1.5 rounded-2xl text-xs font-semibold flex items-center gap-1.5 transition ${
                 activeControlTab === 'curves'
                   ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/40'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800/60'
@@ -526,7 +536,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 
             <button
               onClick={() => setActiveControlTab('projectTests')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+              className={`px-3 py-1.5 rounded-2xl text-xs font-semibold flex items-center gap-1.5 transition ${
                 activeControlTab === 'projectTests'
                   ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800/60'
@@ -538,7 +548,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 
             <button
               onClick={() => setActiveControlTab('customPoints')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+              className={`px-3 py-1.5 rounded-2xl text-xs font-semibold flex items-center gap-1.5 transition ${
                 activeControlTab === 'customPoints'
                   ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/40'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800/60'
@@ -550,7 +560,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 
             <button
               onClick={() => setActiveControlTab('references')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+              className={`px-3 py-1.5 rounded-2xl text-xs font-semibold flex items-center gap-1.5 transition ${
                 activeControlTab === 'references'
                   ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800/60'
@@ -572,126 +582,127 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                 {/* Schmidt Direct Factory Plaque */}
                 <button
                   onClick={() => setShowSchmidtDirect(!showSchmidtDirect)}
-                  className={`p-2.5 rounded-xl border text-left flex items-start justify-between gap-2 transition ${
+                  className={`p-2.5 rounded-2xl border text-left flex items-start justify-between gap-2 transition ${
                     showSchmidtDirect
                       ? 'bg-emerald-500/10 border-emerald-500/50 text-slate-900 dark:text-white'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className={`h-2.5 w-2.5 rounded-full ${showSchmidtDirect ? 'bg-emerald-500' : 'bg-slate-400 dark:bg-slate-600'}`} />
-                      <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">⭐ Schmidt Directa</p>
+                      <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">⭐ Schmidt Directa</p>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Placa Original Fábrica</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-mono">Placa Original Fábrica</p>
                   </div>
-                  {showSchmidtDirect ? <Eye className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" /> : <EyeOff className="h-4 w-4 text-slate-400 dark:text-slate-600 shrink-0" />}
+                  {showSchmidtDirect ? <Eye className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" /> : <EyeOff className="h-4 w-4 text-slate-500 dark:text-slate-600 shrink-0" />}
                 </button>
 
                 {/* Proceq Standard Cyl */}
                 <button
                   onClick={() => setShowProceqStandard(!showProceqStandard)}
-                  className={`p-2.5 rounded-xl border text-left flex items-start justify-between gap-2 transition ${
+                  className={`p-2.5 rounded-2xl border text-left flex items-start justify-between gap-2 transition ${
                     showProceqStandard
                       ? 'bg-sky-500/10 border-sky-500/50 text-slate-900 dark:text-white'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className={`h-2.5 w-2.5 rounded-full ${showProceqStandard ? 'bg-sky-500' : 'bg-slate-400 dark:bg-slate-600'}`} />
-                      <p className="text-xs font-bold text-sky-600 dark:text-sky-400">Proceq Cilindro Ø15x30</p>
+                      <p className="text-xs font-semibold text-sky-700 dark:text-sky-400">Proceq Cilindro Ø15x30</p>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">NTC 3692 / NSR-10</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-mono">NTC 3692 / NSR-10</p>
                   </div>
-                  {showProceqStandard ? <Eye className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0" /> : <EyeOff className="h-4 w-4 text-slate-400 dark:text-slate-600 shrink-0" />}
+                  {showProceqStandard ? <Eye className="h-4 w-4 text-sky-700 dark:text-sky-400 shrink-0" /> : <EyeOff className="h-4 w-4 text-slate-500 dark:text-slate-600 shrink-0" />}
                 </button>
 
-                {/* NSR-10 Colombia */}
+                {/* Ajuste Empírico A - Agregados Colombianos (no normativo) */}
                 <button
                   onClick={() => setShowNsr10Comparison(!showNsr10Comparison)}
-                  className={`p-2.5 rounded-xl border text-left flex items-start justify-between gap-2 transition ${
+                  className={`p-2.5 rounded-2xl border text-left flex items-start justify-between gap-2 transition ${
                     showNsr10Comparison
                       ? 'bg-amber-500/10 border-amber-500/50 text-slate-900 dark:text-white'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className={`h-2.5 w-2.5 rounded-full ${showNsr10Comparison ? 'bg-amber-500' : 'bg-slate-400 dark:bg-slate-600'}`} />
-                      <p className="text-xs font-bold text-amber-600 dark:text-amber-400">🇨🇴 Curva NSR-10</p>
+                      <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">🇨🇴 Ajuste Empírico A</p>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Agregados Colombianos</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-mono">Agregados Colombianos (no normativo)</p>
                   </div>
-                  {showNsr10Comparison ? <Eye className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" /> : <EyeOff className="h-4 w-4 text-slate-400 dark:text-slate-600 shrink-0" />}
+                  {showNsr10Comparison ? <Eye className="h-4 w-4 text-amber-700 dark:text-amber-400 shrink-0" /> : <EyeOff className="h-4 w-4 text-slate-500 dark:text-slate-600 shrink-0" />}
                 </button>
 
                 {/* Proceq Cube 150mm */}
                 <button
                   onClick={() => setShowProceqCube(!showProceqCube)}
-                  className={`p-2.5 rounded-xl border text-left flex items-start justify-between gap-2 transition ${
+                  className={`p-2.5 rounded-2xl border text-left flex items-start justify-between gap-2 transition ${
                     showProceqCube
                       ? 'bg-indigo-500/10 border-indigo-500/50 text-slate-900 dark:text-white'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className={`h-2.5 w-2.5 rounded-full ${showProceqCube ? 'bg-indigo-500 dark:bg-indigo-400' : 'bg-slate-400 dark:bg-slate-600'}`} />
-                      <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">Proceq Cubo 150mm</p>
+                      <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Proceq Cubo 150mm</p>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">EN 12504-2 / DIN</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-mono">EN 12504-2 / DIN</p>
                   </div>
-                  {showProceqCube ? <Eye className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" /> : <EyeOff className="h-4 w-4 text-slate-400 dark:text-slate-600 shrink-0" />}
+                  {showProceqCube ? <Eye className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" /> : <EyeOff className="h-4 w-4 text-slate-500 dark:text-slate-600 shrink-0" />}
                 </button>
 
-                {/* ASTM C805 */}
+                {/* Ajuste Empírico B - Polinomio Alternativo (no normativo) */}
                 <button
                   onClick={() => setShowAstmComparison(!showAstmComparison)}
-                  className={`p-2.5 rounded-xl border text-left flex items-start justify-between gap-2 transition ${
+                  className={`p-2.5 rounded-2xl border text-left flex items-start justify-between gap-2 transition ${
                     showAstmComparison
                       ? 'bg-emerald-500/10 border-emerald-500/50 text-slate-900 dark:text-white'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className={`h-2.5 w-2.5 rounded-full ${showAstmComparison ? 'bg-emerald-500' : 'bg-slate-400 dark:bg-slate-600'}`} />
-                      <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Modelo ASTM C805</p>
+                      <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Modelo ASTM C805</p>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Polinomial ACI 228</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-mono">Polinomial ACI 228</p>
                   </div>
-                  {showAstmComparison ? <Eye className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" /> : <EyeOff className="h-4 w-4 text-slate-400 dark:text-slate-600 shrink-0" />}
+                  {showAstmComparison ? <Eye className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" /> : <EyeOff className="h-4 w-4 text-slate-500 dark:text-slate-600 shrink-0" />}
                 </button>
 
                 {/* Custom / Calibrated Curve */}
                 <button
                   onClick={() => setShowCustomCurve(!showCustomCurve)}
-                  className={`p-2.5 rounded-xl border text-left flex items-start justify-between gap-2 transition ${
+                  className={`p-2.5 rounded-2xl border text-left flex items-start justify-between gap-2 transition ${
                     showCustomCurve
                       ? 'bg-fuchsia-500/10 border-fuchsia-500/50 text-slate-900 dark:text-white'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 hover:border-slate-300 dark:hover:border-slate-700'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className={`h-2.5 w-2.5 rounded-full ${showCustomCurve ? 'bg-fuchsia-500' : 'bg-slate-400 dark:bg-slate-600'}`} />
-                      <p className="text-xs font-bold text-fuchsia-600 dark:text-fuchsia-400">Curva Personalizada</p>
+                      <p className="text-xs font-semibold text-fuchsia-600 dark:text-fuchsia-400">Curva Personalizada</p>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">f'c = a · R^b</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-mono">f'c = a · R^b</p>
                   </div>
-                  {showCustomCurve ? <Eye className="h-4 w-4 text-fuchsia-600 dark:text-fuchsia-400 shrink-0" /> : <EyeOff className="h-4 w-4 text-slate-400 dark:text-slate-600 shrink-0" />}
+                  {showCustomCurve ? <Eye className="h-4 w-4 text-fuchsia-600 dark:text-fuchsia-400 shrink-0" /> : <EyeOff className="h-4 w-4 text-slate-500 dark:text-slate-600 shrink-0" />}
                 </button>
 
               </div>
 
               {/* Custom Curve Param Editor */}
               {showCustomCurve && (
-                <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-fuchsia-500/30 flex flex-wrap items-center gap-4 text-xs">
-                  <span className="font-bold text-fuchsia-600 dark:text-fuchsia-300">Ajuste de Ecuación:</span>
+                <div className="p-3 bg-white dark:bg-slate-900 rounded-2xl border border-fuchsia-500/30 flex flex-wrap items-center gap-4 text-xs">
+                  <span className="font-semibold text-fuchsia-600 dark:text-fuchsia-300">Ajuste de Ecuación:</span>
                   <div className="flex items-center gap-2">
-                    <label className="text-slate-600 dark:text-slate-400">Coeficiente a:</label>
+                    <label htmlFor="curve-field-1" className="text-slate-600 dark:text-slate-400">Coeficiente a:</label>
                     <input
+                      id="curve-field-1"
                       type="number"
                       step="0.001"
                       value={customCurveParams.a}
@@ -700,8 +711,9 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                     />
                   </div>
                   <div className="flex items-center gap-2">
-                    <label className="text-slate-600 dark:text-slate-400">Exponente b:</label>
+                    <label htmlFor="curve-field-2" className="text-slate-600 dark:text-slate-400">Exponente b:</label>
                     <input
+                      id="curve-field-2"
                       type="number"
                       step="0.01"
                       value={customCurveParams.b}
@@ -709,7 +721,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                       className="w-20 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-fuchsia-500"
                     />
                   </div>
-                  <span className="text-slate-500 font-mono text-[11px]">
+                  <span className="text-slate-600 dark:text-slate-400 font-mono text-xs">
                     Ecuación activa: f'c = {customCurveParams.a} · R^{customCurveParams.b} (MPa)
                   </span>
                 </div>
@@ -724,7 +736,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setShowProjectTests(!showProjectTests)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 border transition ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition ${
                       showProjectTests
                         ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
@@ -736,13 +748,13 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 
                   <button
                     onClick={handleSelectAllTests}
-                    className="px-2.5 py-1 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                    className="px-2.5 py-1 rounded-xl text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   >
                     Mostrar Todos
                   </button>
                   <button
                     onClick={handleDeselectAllTests}
-                    className="px-2.5 py-1 rounded-lg text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                    className="px-2.5 py-1 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   >
                     Ocultar Todos
                   </button>
@@ -752,9 +764,10 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                 <div className="flex flex-wrap items-center gap-2">
                   {/* Status Filter */}
                   <select
+                    aria-label="Filtrar ensayos del gráfico por estado"
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value as any)}
-                    className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none"
+                    className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none"
                   >
                     <option value="ALL">Todos los Estados</option>
                     <option value="CUMPLE">Solo Cumple (≥95%)</option>
@@ -764,9 +777,10 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 
                   {/* Element Filter */}
                   <select
+                    aria-label="Filtrar ensayos del gráfico por tipo de elemento"
                     value={elementTypeFilter}
                     onChange={(e) => setElementTypeFilter(e.target.value)}
-                    className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none"
+                    className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1 text-xs text-slate-900 dark:text-white focus:outline-none"
                   >
                     <option value="ALL">Todos los Elementos</option>
                     {availableElementTypes.map(type => (
@@ -777,7 +791,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
               </div>
 
               {/* Test Items Toggle Chips */}
-              <div className="max-h-36 overflow-y-auto p-2 bg-slate-100/70 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-wrap gap-2">
+              <div className="max-h-36 overflow-y-auto p-2 bg-slate-100/70 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap gap-2">
                 {tests.map(t => {
                   const isExcluded = excludedTestIds.has(t.id);
                   const isSelected = selectedTestId === t.id;
@@ -785,11 +799,11 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                     <button
                       key={t.id}
                       onClick={() => handleToggleTestExclusion(t.id)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-mono flex items-center gap-1.5 border transition ${
+                      className={`px-2.5 py-1 rounded-xl text-xs font-mono flex items-center gap-1.5 border transition ${
                         isExcluded
-                          ? 'bg-slate-200 dark:bg-slate-950 text-slate-400 dark:text-slate-600 border-slate-300 dark:border-slate-800 line-through opacity-60'
+                          ? 'bg-slate-200 dark:bg-slate-950 text-slate-500 dark:text-slate-600 border-slate-300 dark:border-slate-800 line-through opacity-60'
                           : isSelected
-                          ? 'bg-brand-500/30 text-brand-700 dark:text-brand-200 border-brand-500 font-bold ring-1 ring-brand-500'
+                          ? 'bg-brand-500/30 text-brand-700 dark:text-brand-200 border-brand-500 font-semibold ring-1 ring-brand-500'
                           : t.status === 'CUMPLE'
                           ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
                           : t.status === 'DUDOSO'
@@ -804,7 +818,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                         t.status === 'DUDOSO' ? 'bg-amber-500' : 'bg-rose-500'
                       }`} />
                       <span>{t.elementTag}</span>
-                      <span className="text-[10px] opacity-75">R={t.meanCorrected}</span>
+                      <span className="text-xs opacity-75">R={t.meanCorrected}</span>
                     </button>
                   );
                 })}
@@ -823,7 +837,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 
                 <button
                   onClick={() => setShowAddPointForm(!showAddPointForm)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white flex items-center gap-1.5 shadow-sm transition"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white flex items-center gap-1.5 shadow-sm transition"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>{showAddPointForm ? 'Cerrar Formulario' : 'Nuevo Punto Manual'}</span>
@@ -832,9 +846,9 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 
               {/* Add Point Form */}
               {showAddPointForm && (
-                <form onSubmit={handleAddCustomPoint} className="p-3.5 bg-white dark:bg-slate-900 rounded-2xl border border-purple-500/40 space-y-3 animate-in fade-in duration-150">
+                <form onSubmit={handleAddCustomPoint} className="p-3.5 bg-white dark:bg-slate-900 rounded-2xl border border-purple-500/40 space-y-3 animate-fade-in">
                   <div className="flex items-center justify-between pb-1 border-b border-slate-200 dark:border-slate-800">
-                    <h4 className="text-xs font-bold text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
+                    <h4 className="text-xs font-semibold text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
                       <Sparkles className="h-3.5 w-3.5 text-purple-500 dark:text-purple-400" />
                       Agregar Nuevo Punto de Ensayo / Calibración
                     </h4>
@@ -843,42 +857,45 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
                     
                     <div>
-                      <label className="text-slate-700 dark:text-slate-300 font-semibold mb-1 block">Etiqueta / Referencia:</label>
+                      <label htmlFor="curve-field-3" className="text-slate-700 dark:text-slate-300 font-semibold mb-1 block">Etiqueta / Referencia:</label>
                       <input
-                        type="text"
+                      id="curve-field-3"
+                      type="text"
                         placeholder="Ej: Núcleo Pilote 3 / Viga V-1"
                         value={newPointLabel}
                         onChange={(e) => setNewPointLabel(e.target.value)}
-                        className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-purple-500"
+                        className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-purple-500"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className="text-slate-700 dark:text-slate-300 font-semibold mb-1 block">Rebote Corregido (R):</label>
+                      <label htmlFor="curve-field-4" className="text-slate-700 dark:text-slate-300 font-semibold mb-1 block">Rebote Corregido (R):</label>
                       <input
-                        type="number"
+                      id="curve-field-4"
+                      type="number"
                         min="15"
                         max="60"
                         step="0.1"
                         placeholder="18 - 56"
                         value={newPointRebound}
                         onChange={(e) => setNewPointRebound(e.target.value === '' ? '' : parseFloat(e.target.value))}
-                        className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-purple-500"
+                        className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-purple-500"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className="text-slate-700 dark:text-slate-300 font-semibold mb-1 block">f'c ({unit}):</label>
+                      <label htmlFor="curve-field-5" className="text-slate-700 dark:text-slate-300 font-semibold mb-1 block">f'c ({unit}):</label>
                       <div className="flex gap-1.5">
                         <input
-                          type="number"
+                      id="curve-field-5"
+                      type="number"
                           step="0.1"
                           placeholder="Resistencia f'c"
                           value={newPointFc}
                           onChange={(e) => setNewPointFc(e.target.value === '' ? '' : parseFloat(e.target.value))}
-                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-purple-500"
+                          className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-purple-500"
                           required
                         />
                         <button
@@ -889,7 +906,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                               setNewPointFc(unit === 'PSI' ? Math.round(calc * 145.038) : calc);
                             }
                           }}
-                          className="px-2 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] font-bold text-sky-600 dark:text-sky-400 rounded-lg border border-slate-300 dark:border-slate-700 whitespace-nowrap"
+                          className="px-2 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-sky-700 dark:text-sky-400 rounded-xl border border-slate-300 dark:border-slate-700 whitespace-nowrap"
                           title="Calcular automáticamente según Curva Proceq"
                         >
                           Auto
@@ -898,11 +915,12 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                     </div>
 
                     <div>
-                      <label className="text-slate-700 dark:text-slate-300 font-semibold mb-1 block">Tipo de Dato:</label>
+                      <label htmlFor="curve-field-6" className="text-slate-700 dark:text-slate-300 font-semibold mb-1 block">Tipo de Dato:</label>
                       <select
-                        value={newPointStatus}
+                      id="curve-field-6"
+                      value={newPointStatus}
                         onChange={(e) => setNewPointStatus(e.target.value as any)}
-                        className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
+                        className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-900 dark:text-white focus:outline-none focus:border-purple-500"
                       >
                         <option value="NUCLEO">Núcleo Diamantado (NTC 3658)</option>
                         <option value="CUMPLE">Ensayo Conforme</option>
@@ -923,7 +941,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                     </button>
                     <button
                       type="submit"
-                      className="px-4 py-1.5 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white shadow-sm flex items-center gap-1.5"
+                      className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white shadow-sm flex items-center gap-1.5"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Agregar al Gráfico
@@ -934,7 +952,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 
               {/* Custom Points List with Delete (Quitar) & Toggle Options */}
               {customPoints.length === 0 ? (
-                <div className="text-center py-4 text-xs text-slate-500 bg-white/60 dark:bg-slate-900/40 rounded-xl border border-dashed border-slate-300 dark:border-slate-800">
+                <div className="text-center py-4 text-xs text-slate-600 dark:text-slate-400 bg-white/60 dark:bg-slate-900/40 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800">
                   No hay puntos personalizados creados. Haz clic en <strong>+ Nuevo Punto Manual</strong> para añadir datos.
                 </div>
               ) : (
@@ -942,7 +960,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                   {customPoints.map((pt) => (
                     <div
                       key={pt.id}
-                      className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 transition ${
+                      className={`p-2.5 rounded-2xl border flex items-center justify-between gap-2 transition ${
                         pt.visible
                           ? 'bg-white dark:bg-slate-900 border-purple-300 dark:border-purple-500/30 shadow-sm'
                           : 'bg-slate-100 dark:bg-slate-950 border-slate-200 dark:border-slate-800 opacity-60'
@@ -955,14 +973,14 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                             pt.status === 'CUMPLE' ? 'bg-emerald-500 dark:bg-emerald-400' :
                             pt.status === 'DUDOSO' ? 'bg-amber-500 dark:bg-amber-400' : 'bg-rose-500 dark:bg-rose-400'
                           }`} />
-                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate" title={pt.label}>
+                          <p className="text-xs font-semibold text-slate-900 dark:text-white truncate" title={pt.label}>
                             {pt.label}
                           </p>
                         </div>
-                        <div className="flex items-center gap-2 mt-1 text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                        <div className="flex items-center gap-2 mt-1 text-xs font-mono text-slate-600 dark:text-slate-400">
                           <span>R = <strong className="text-slate-900 dark:text-white">{pt.rebound}</strong></span>
                           <span>•</span>
-                          <span>f'c = <strong className="text-amber-600 dark:text-amber-400">{pt.fcValue} {pt.unit}</strong></span>
+                          <span>f'c = <strong className="text-amber-700 dark:text-amber-400">{pt.fcValue} {pt.unit}</strong></span>
                         </div>
                       </div>
 
@@ -970,14 +988,14 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           onClick={() => handleToggleCustomPointVisibility(pt.id)}
-                          className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                          className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                           title={pt.visible ? 'Ocultar del gráfico' : 'Mostrar en el gráfico'}
                         >
-                          {pt.visible ? <Eye className="h-4 w-4 text-purple-600 dark:text-purple-400" /> : <EyeOff className="h-4 w-4 text-slate-400 dark:text-slate-600" />}
+                          {pt.visible ? <Eye className="h-4 w-4 text-purple-600 dark:text-purple-400" /> : <EyeOff className="h-4 w-4 text-slate-500 dark:text-slate-600" />}
                         </button>
                         <button
                           onClick={() => handleDeleteCustomPoint(pt.id)}
-                          className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-rose-500/10 transition"
+                          className="p-1 text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-rose-500/10 transition"
                           title="Eliminar / Quitar dato del gráfico"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -1001,48 +1019,49 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => setShowRef21(!showRef21)}
-                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-2xl border text-xs font-semibold transition flex items-center gap-1.5 ${
                     showRef21
                       ? 'bg-amber-50 dark:bg-slate-800 text-amber-700 dark:text-amber-300 border-amber-400 dark:border-amber-500/40'
-                      : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
                   }`}
                 >
                   <span className="h-2 w-2 rounded-full bg-amber-500" />
                   f'c = 21 MPa (3000 PSI)
-                  {showRef21 ? <Eye className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 ml-1" /> : <EyeOff className="h-3.5 w-3.5 text-slate-400 dark:text-slate-600 ml-1" />}
+                  {showRef21 ? <Eye className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400 ml-1" /> : <EyeOff className="h-3.5 w-3.5 text-slate-500 dark:text-slate-600 ml-1" />}
                 </button>
 
                 <button
                   onClick={() => setShowRef28(!showRef28)}
-                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-2xl border text-xs font-semibold transition flex items-center gap-1.5 ${
                     showRef28
                       ? 'bg-sky-50 dark:bg-slate-800 text-sky-700 dark:text-sky-300 border-sky-400 dark:border-sky-500/40'
-                      : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
                   }`}
                 >
                   <span className="h-2 w-2 rounded-full bg-sky-500" />
                   f'c = 28 MPa (4000 PSI)
-                  {showRef28 ? <Eye className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400 ml-1" /> : <EyeOff className="h-3.5 w-3.5 text-slate-400 dark:text-slate-600 ml-1" />}
+                  {showRef28 ? <Eye className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400 ml-1" /> : <EyeOff className="h-3.5 w-3.5 text-slate-500 dark:text-slate-600 ml-1" />}
                 </button>
 
                 <button
                   onClick={() => setShowRef35(!showRef35)}
-                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-2xl border text-xs font-semibold transition flex items-center gap-1.5 ${
                     showRef35
                       ? 'bg-emerald-50 dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border-emerald-400 dark:border-emerald-500/40'
-                      : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
                   }`}
                 >
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
                   f'c = 35 MPa (5000 PSI)
-                  {showRef35 ? <Eye className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 ml-1" /> : <EyeOff className="h-3.5 w-3.5 text-slate-400 dark:text-slate-600 ml-1" />}
+                  {showRef35 ? <Eye className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 ml-1" /> : <EyeOff className="h-3.5 w-3.5 text-slate-500 dark:text-slate-600 ml-1" />}
                 </button>
 
                 {/* Custom Ref Line */}
-                <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1 text-xs">
-                  <label className="text-slate-600 dark:text-slate-400">f'c Personalizado:</label>
+                <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-2.5 py-1 text-xs">
+                  <label htmlFor="curve-field-7" className="text-slate-600 dark:text-slate-400">f'c Personalizado:</label>
                   <input
-                    type="number"
+                      id="curve-field-7"
+                      type="number"
                     placeholder="MPa"
                     value={customRefMpa}
                     onChange={(e) => {
@@ -1051,14 +1070,14 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                     }}
                     className="w-16 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded px-1.5 py-0.5 text-slate-900 dark:text-white font-mono text-xs focus:outline-none"
                   />
-                  <span className="text-slate-500">MPa</span>
+                  <span className="text-slate-600 dark:text-slate-400">MPa</span>
                   {customRefMpa && (
                     <button
                       onClick={() => setShowCustomRef(!showCustomRef)}
-                      className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      className="p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                       title={showCustomRef ? 'Ocultar línea' : 'Mostrar línea'}
                     >
-                      {showCustomRef ? <Eye className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" /> : <EyeOff className="h-3.5 w-3.5 text-slate-400 dark:text-slate-600" />}
+                      {showCustomRef ? <Eye className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" /> : <EyeOff className="h-3.5 w-3.5 text-slate-500 dark:text-slate-600" />}
                     </button>
                   )}
                 </div>
@@ -1148,25 +1167,25 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
               />
             )}
 
-            {/* 3. NSR-10 Colombian Aggregates Curve */}
+            {/* 3. Ajuste Empírico A (agregados colombianos, no normativo) */}
             {showNsr10Comparison && (
-              <Line 
-                type="monotone" 
-                dataKey="fcNSR10" 
-                name="🇨🇴 NSR-10 (Agregados Colombianos)" 
-                stroke="#f59e0b" 
-                strokeWidth={2.5} 
-                strokeDasharray="4 4" 
-                dot={false} 
+              <Line
+                type="monotone"
+                dataKey="fcNSR10"
+                name="🇨🇴 Ajuste Empírico A (no normativo)"
+                stroke="#f59e0b"
+                strokeWidth={2.5}
+                strokeDasharray="4 4"
+                dot={false}
               />
             )}
 
-            {/* 4. ASTM C805 Polynomial */}
+            {/* 4. Ajuste Empírico B - Polinomio Alternativo (no normativo) */}
             {showAstmComparison && (
-              <Line 
-                type="monotone" 
-                dataKey="fcASTM" 
-                name="Modelo Polinomial ASTM C805" 
+              <Line
+                type="monotone"
+                dataKey="fcASTM"
+                name="Ajuste Empírico B (no normativo)"
                 stroke="#10b981" 
                 strokeWidth={2} 
                 strokeDasharray="2 2" 
@@ -1290,43 +1309,43 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
       {/* Legend & Formula Details */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
         <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs space-y-1">
-          <p className="font-bold text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+          <p className="font-semibold text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-sky-500" />
             Proceq Schmidt N - Cilindro Estándar
           </p>
-          <p className="font-mono text-slate-700 dark:text-slate-300 text-[11px]">f'c = 0.8925 · (0.01078·R² + 0.904·R - 12.91)</p>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">Curva estándar NTC 3692 / ASTM C805 / NSR-10 para cilindros Ø15×30 cm.</p>
+          <p className="font-mono text-slate-700 dark:text-slate-300 text-xs">f'c = 0.8925 · (0.01078·R² + 0.904·R - 12.91)</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400">Curva estándar NTC 3692 / ASTM C805 / NSR-10 para cilindros Ø15×30 cm.</p>
         </div>
 
         <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs space-y-1">
-          <p className="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+          <p className="font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-amber-500" />
-            Curva NSR-10 / ASOCRETO Agregados
+            Ajuste Empírico A — Agregados Colombianos
           </p>
-          <p className="font-mono text-slate-700 dark:text-slate-300 text-[11px]">f'c = 0.0098·R² + 0.795·R - 11.40</p>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">Calibrada para gravas andesíticas y calizas trituradas colombianas.</p>
+          <p className="font-mono text-slate-700 dark:text-slate-300 text-xs">f'c = 0.0098·R² + 0.795·R - 11.40</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400">Fórmula de ajuste propia, calibrada empíricamente para gravas andesíticas y calizas trituradas colombianas. No es una curva publicada por la NSR-10 ni ASOCRETO.</p>
         </div>
 
         <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs space-y-1">
-          <p className="font-bold text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
+          <p className="font-semibold text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-purple-500" />
             Puntos y Núcleos Activos
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-300">
+            <span className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-300">
               <span className="h-2 w-2 rounded-full bg-emerald-500"></span> Conforme (≥95%)
             </span>
-            <span className="flex items-center gap-1 text-[11px] text-amber-700 dark:text-amber-300">
+            <span className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-300">
               <span className="h-2 w-2 rounded-full bg-amber-500"></span> Dudoso
             </span>
-            <span className="flex items-center gap-1 text-[11px] text-rose-700 dark:text-rose-300">
+            <span className="flex items-center gap-1 text-xs text-rose-700 dark:text-rose-300">
               <span className="h-2 w-2 rounded-full bg-rose-500"></span> No Conforme
             </span>
-            <span className="flex items-center gap-1 text-[11px] text-purple-700 dark:text-purple-300">
+            <span className="flex items-center gap-1 text-xs text-purple-700 dark:text-purple-300">
               ▲ Núcleos
             </span>
           </div>
-          <p className="text-[10px] text-slate-500 dark:text-slate-400 pt-0.5">Usa la barra superior para agregar, ocultar o filtrar datos.</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400 pt-0.5">Usa la barra superior para agregar, ocultar o filtrar datos.</p>
         </div>
       </div>
 

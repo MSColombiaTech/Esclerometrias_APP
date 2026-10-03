@@ -394,6 +394,32 @@ export function generateSclerometryPDF(project: Project, tests: SclerometryTest[
 
   finalY += 32;
 
+  // --- WARNING / SCOPE DISCLAIMER ---
+  if (finalY > pageHeight - 45) {
+    doc.addPage();
+    finalY = 16;
+  }
+
+  doc.setFillColor(254, 243, 199); // amber-100
+  doc.setDrawColor(217, 119, 6); // amber-600
+  doc.setLineWidth(0.4);
+  doc.roundedRect(margin, finalY, pageWidth - (margin * 2), 18, 2, 2, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7);
+  doc.setTextColor(146, 64, 14); // amber-800
+  doc.text('ADVERTENCIA / ALCANCE DEL ENSAYO', margin + 4, finalY + 5);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.4);
+  const warningLines = doc.splitTextToSize(
+    'Este ensayo de esclerometría es un indicio estimativo de resistencia superficial y NO constituye una certificación válida de cumplimiento normativo según NSR-10. Los factores de carbonatación/humedad/encofrado aplicados son ajustes informativos / no normativos (sin fórmula publicada en ASTM C805 / ACI 228.1R / NSR-10). Para aceptación o rechazo formal de concreto se requieren núcleos de concreto (NTC 3658 / ASTM C42).',
+    pageWidth - (margin * 2) - 8
+  );
+  doc.text(warningLines, margin + 4, finalY + 9);
+
+  finalY += 24;
+
   // --- SIGNATURES SECTION ---
   if (finalY > pageHeight - 35) {
     doc.addPage();

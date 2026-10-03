@@ -1,6 +1,27 @@
 import { Project, SclerometryTest } from '../types';
+import { escapeHtml } from './escapeHtml';
 
-export function generateStandardWordDocument(project: Project, tests: SclerometryTest[]): string {
+/**
+ * Devuelve una copia superficial del objeto con TODOS sus campos de texto escapados
+ * para HTML. Los campos numéricos/arrays no se tocan, por lo que los cálculos y el
+ * formato numérico de la plantilla siguen funcionando igual.
+ */
+function escapeStringFields<T extends object>(obj: T): T {
+  const out: Record<string, unknown> = { ...(obj as unknown as Record<string, unknown>) };
+  for (const key of Object.keys(out)) {
+    if (typeof out[key] === 'string') {
+      out[key] = escapeHtml(out[key]);
+    }
+  }
+  return out as unknown as T;
+}
+
+export function generateStandardWordDocument(rawProject: Project, rawTests: SclerometryTest[]): string {
+  // Todos los textos introducidos por el usuario (nombre de obra, cliente, elementos,
+  // nivel/eje, etc.) se escapan ANTES de interpolarlos en la plantilla HTML/Word (anti-XSS).
+  const project = escapeStringFields(rawProject);
+  const tests = rawTests.map((t) => escapeStringFields(t));
+
   const totalTests = tests.length;
   const passedTests = tests.filter(t => t.status === 'CUMPLE').length;
   const doubtfulTests = tests.filter(t => t.status === 'DUDOSO').length;
@@ -521,6 +542,14 @@ export function generateStandardWordDocument(project: Project, tests: Sclerometr
       <li><b>ZONA DUDOSA (NSR-10 C.5.6.5):</b> Los elementos con resistencia entre 80% y 95% del f'c requieren verificación complementaria mediante extracción de núcleos diamantados (NTC 3658 / ASTM C42).</li>
       <li><b>NO CONFORMIDAD:</b> Los elementos con resistencia estimada menor al 80% del f'c de diseño deben ser evaluados de inmediato por el Ingeniero Diseñador Estructural de la edificación.</li>
     </ul>
+  </div>
+
+  <!-- WARNING / SCOPE DISCLAIMER -->
+  <div style="border: 1px solid #d97706; background-color: #fef3c7; border-radius: 6px; padding: 8px 10px; margin-top: 10px; margin-bottom: 10px;">
+    <div style="font-size: 7.5pt; font-weight: bold; color: #92400e; margin-bottom: 3px;">ADVERTENCIA / ALCANCE DEL ENSAYO</div>
+    <div style="font-size: 7pt; color: #78350f; line-height: 1.3;">
+      Este ensayo de esclerometría es un indicio estimativo de resistencia superficial y <b>NO constituye una certificación válida de cumplimiento normativo</b> según NSR-10. Los factores de carbonatación/humedad/encofrado aplicados son ajustes <b>informativos / no normativos</b> (sin fórmula publicada en ASTM C805 / ACI 228.1R / NSR-10). Para aceptación o rechazo formal de concreto se requieren núcleos de concreto (NTC 3658 / ASTM C42).
+    </div>
   </div>
 
   <!-- SECTION 5: SIGNATURES -->
