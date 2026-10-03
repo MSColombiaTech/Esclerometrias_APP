@@ -62,3 +62,21 @@ export function mergeEntities<T extends Syncable>(local: T[], remote: T[]): Merg
 
   return { merged, toPush };
 }
+
+/**
+ * Separa los datos DE EJEMPLO sin editar (isDemo) de los reales. Un proyecto demo cuenta como real si
+ * algun ensayo real cuelga de el (el usuario ya trabajo ahi); los ensayos de un demo sin tocar se van con el.
+ */
+export function splitDemo<P extends { id: string; isDemo?: boolean }, T extends { projectId: string; isDemo?: boolean }>(
+  projects: P[],
+  tests: T[],
+): { realProjects: P[]; realTests: T[] } {
+  const touchedProjectIds = new Set(tests.filter((t) => !t.isDemo).map((t) => t.projectId));
+  const demoOnlyProjectIds = new Set(
+    projects.filter((p) => p.isDemo && !touchedProjectIds.has(p.id)).map((p) => p.id),
+  );
+  return {
+    realProjects: projects.filter((p) => !demoOnlyProjectIds.has(p.id)),
+    realTests: tests.filter((t) => !t.isDemo && !demoOnlyProjectIds.has(t.projectId)),
+  };
+}

@@ -10,6 +10,21 @@
 -- (p. ej. el proyecto demo `prj-bogota-01`) sin pisarse.
 -- Si existieran ensayos huerfanos, esto falla y TODA la fase se revierte.
 
+-- Entre la fase 1 y esta, un servidor viejo (o una web con datos demo) pudo crear ensayos cuyo
+-- user_uid no coincide con el dueno de su proyecto. Se comprueba de nuevo, con un mensaje claro.
+DO $$
+DECLARE n integer;
+BEGIN
+  IF COALESCE((SELECT array_length(conkey, 1) FROM pg_constraint WHERE contype = 'p' AND conrelid = 'projects'::regclass), 0) <> 2 THEN
+    SELECT count(*) INTO n
+    FROM sclerometry_tests t JOIN projects p ON p.id = t.project_id
+    WHERE t.user_uid <> p.user_uid;
+  END IF;
+  IF COALESCE(n, 0) > 0 THEN
+    RAISE EXCEPTION 'Hay % ensayo(s) cuyo user_uid no coincide con el dueno de su proyecto. Revisalos y corrigelos antes de la fase 2: SELECT t.id, t.user_uid AS ensayo_de, p.user_uid AS proyecto_de FROM sclerometry_tests t JOIN projects p ON p.id = t.project_id WHERE t.user_uid <> p.user_uid;', n;
+  END IF;
+END $$;
+
 DO $$
 DECLARE r record;
 BEGIN

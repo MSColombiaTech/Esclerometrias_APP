@@ -67,44 +67,12 @@ async function saveToIndexedDB(projects?: Project[], tests?: SclerometryTest[]):
 
 const STORAGE_DATA_VERSION_KEY = 'esclerometria_sample_v3';
 
-// Marcador persistente: "en este navegador solo hay los proyectos/ensayos DEMO que genera la app
-// y el usuario no ha tocado nada". La sincronizacion lo usa para no subir los demo a la cuenta
-// (ni dejar que, por tener un updatedAt reciente, le ganen a un borrado hecho desde otro equipo).
-// Navegadores que ya tenian datos antes de este cambio NO tienen el marcador: sus datos son reales.
-const STORAGE_PRISTINE_KEY = 'esclerometria_pristine_seed';
-
-export function isPristineSeed(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_PRISTINE_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-/** Llamar cuando el usuario crea/edita/borra algo o cuando se aplican datos de la nube. */
-export function markUserData(): void {
-  try {
-    localStorage.removeItem(STORAGE_PRISTINE_KEY);
-  } catch {
-    /* sin almacenamiento: nada que marcar */
-  }
-}
-
-function markPristineSeed(): void {
-  try {
-    localStorage.setItem(STORAGE_PRISTINE_KEY, '1');
-  } catch {
-    /* sin almacenamiento: nada que marcar */
-  }
-}
-
 export function getStoredProjects(): Project[] {
   try {
     const raw = localStorage.getItem(STORAGE_PROJECTS_KEY);
     if (!raw) {
       const initial = getInitialProjects();
       saveProjects(initial);
-      markPristineSeed();
       return initial;
     }
     return JSON.parse(raw);
@@ -259,7 +227,13 @@ export function setActiveProjectId(id: string): void {
 }
 
 // Generador de datos iniciales representativos de ingeniería en Colombia
+// Los datos de ejemplo llevan `isDemo`: la sincronizacion nunca los sube ni deja que le ganen a un
+// borrado. La marca se pierde sola al editarlos, porque los formularios construyen un registro nuevo.
 function getInitialProjects(): Project[] {
+  return buildInitialProjects().map((p) => ({ ...p, isDemo: true }));
+}
+
+function buildInitialProjects(): Project[] {
   const now = Date.now();
   return [
     {
@@ -304,6 +278,10 @@ function getInitialProjects(): Project[] {
 }
 
 function getInitialTests(): SclerometryTest[] {
+  return buildInitialTests().map((t) => ({ ...t, isDemo: true }));
+}
+
+function buildInitialTests(): SclerometryTest[] {
   const now = Date.now();
 
   // Helper to build evaluation

@@ -19,6 +19,7 @@ import {
   upsertTest,
   softDeleteTest,
   getTestsByUid,
+  ParentProjectMissingError,
 } from '../src/db/repository.ts';
 import { parseProjectBody, parseTestBody, serializeProject, serializeTest, pgErrorCode } from '../src/db/payloads.ts';
 
@@ -86,10 +87,17 @@ describe('repositorio de sincronizacion (PostgreSQL)', { skip: !enabled }, () =>
     assert.deepEqual(out.gpsLocation, gps);
   });
 
-  test('un ensayo no puede colgar del proyecto de OTRO usuario (error 23503)', async () => {
+  test('un ensayo no puede colgar del proyecto de OTRO usuario (ni de uno inexistente)', async () => {
     await upsertProject(proj(A, 'p-owner'));
+    await assert.rejects(() => upsertTest(tst(B, 't-intruso', 'p-owner')), ParentProjectMissingError);
+    await assert.rejects(() => upsertTest(tst(A, 't-huerfano', 'no-existe')), ParentProjectMissingError);
+    assert.ok(!(await getTestsByUid(B, { since: new Date(0) })).some((t) => t.id === 't-intruso'));
+  });
+
+  test('la FK compuesta tambien lo impide a nivel de base de datos (defensa en profundidad, 23503)', async () => {
+    await upsertProject(proj(A, 'p-fk'));
     await assert.rejects(
-      () => upsertTest(tst(B, 't-intruso', 'p-owner')),
+      () => db.insert(sclerometryTests).values({ ...tst(B, 't-fk', 'p-fk'), serverUpdatedAt: new Date() }),
       (e: unknown) => pgErrorCode(e) === '23503',
     );
   });
@@ -185,6 +193,32 @@ describe('repositorio de sincronizacion (PostgreSQL)', { skip: !enabled }, () =>
     assert.equal(back.project.deletedAt, null);
     const live = (await getTestsByUid(A)).filter((t) => t.projectId === 'p-casc').map((t) => t.id).sort();
     assert.deepEqual(live, ['t-c1', 't-c2'], 't-c3 se borro aparte y NO debe volver');
+  });
+
+  test('un SEGUNDO tombstone por POST no re-sella deletedAt: resucitar sigue reviviendo los ensayos', async () => {
+    await upsertProject(proj(A, 'p-doble', { updatedAt: T0 }));
+    await upsertTest(tst(A, 't-d1', 'p-doble', { updatedAt: T0 }));
+    await softDeleteProject('p-doble', A); // dispositivo 1: DELETE
+    const second = await upsertProject(proj(A, 'p-doble', { updatedAt: Date.now() + 1000, deletedAt: Date.now() + 500 }));
+    assert.equal(second.applied, true); // dispositivo 2 (offline) manda su tombstone por POST
+    const first = (await getProjectsByUid(A, { since: new Date(0) })).find((p) => p.id === 'p-doble')!;
+    assert.ok(first.deletedAt);
+
+    const back = await upsertProject(proj(A, 'p-doble', { updatedAt: Date.now() + 2000 }));
+    assert.equal(back.applied, true);
+    const live = (await getTestsByUid(A)).filter((t) => t.projectId === 'p-doble').map((t) => t.id);
+    assert.deepEqual(live, ['t-d1'], 'el ensayo debe volver tras resucitar');
+  });
+
+  test('resucitar con el reloj del cliente adelantado NO bloquea ediciones posteriores de los ensayos', async () => {
+    const ahead = Date.now() + 4 * 60 * 1000;
+    await upsertProject(proj(A, 'p-rev', { updatedAt: T0 }));
+    await upsertTest(tst(A, 't-rev', 'p-rev', { updatedAt: T0 }));
+    await softDeleteProject('p-rev', A);
+    await upsertProject(proj(A, 'p-rev', { updatedAt: ahead })); // resucita con reloj +4 min
+    const edit = await upsertTest(tst(A, 't-rev', 'p-rev', { elementTag: 'C-editado', updatedAt: Date.now() + 1000 }));
+    assert.equal(edit.applied, true, 'el ensayo revivido usa la hora del servidor, no la del proyecto');
+    assert.equal(edit.test.elementTag, 'C-editado');
   });
 
   test('?since= devuelve solo lo escrito despues del cursor', async () => {

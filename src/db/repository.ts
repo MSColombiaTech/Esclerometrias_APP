@@ -18,6 +18,14 @@ type TestInsert = typeof sclerometryTests.$inferInsert;
 //  * Borrar un proyecto borra sus ensayos; resucitarlo revive solo los que cayeron en esa cascada.
 //  * `serverUpdatedAt` lo pone SIEMPRE el servidor en cada escritura: es el cursor de ?since=.
 
+/** El ensayo apunta a un proyecto que ese usuario no tiene (el servidor responde 409). */
+export class ParentProjectMissingError extends Error {
+  constructor() {
+    super('Project not found for this user');
+    this.name = 'ParentProjectMissingError';
+  }
+}
+
 /** updatedAt de una fila borrada: nunca menor que el que ya tenia (ni que `floor`). */
 const tombstoneClock = (col: typeof projects.updatedAt | typeof sclerometryTests.updatedAt, floor: Date) =>
   sql`GREATEST(${col} + interval '1 millisecond', ${floor.toISOString()}::timestamp)`;
@@ -79,8 +87,12 @@ export async function upsertProject(data: ProjectUpsertInput) {
       // Bloquea la fila (si existe) para que dos escrituras simultaneas no se pisen el estado previo.
       const [previous] = await tx.select({ deletedAt: projects.deletedAt }).from(projects).where(key).for('update');
 
+      // Un segundo tombstone sobre un proyecto ya borrado conserva el deletedAt original: si se
+      // re-sellara, los ensayos de la cascada original ya no coincidirian y no podrian revivir.
+      const deletedAt = isDeleted ? (previous?.deletedAt ?? data.deletedAt!) : null;
+
       const [row] = await tx.insert(projects)
-        .values({ ...data, photoUrl: data.photoUrl ?? null, serverUpdatedAt: serverNow })
+        .values({ ...data, deletedAt, photoUrl: data.photoUrl ?? null, serverUpdatedAt: serverNow })
         .onConflictDoUpdate({
           target: [projects.userUid, projects.id],
           set: {
@@ -104,7 +116,7 @@ export async function upsertProject(data: ProjectUpsertInput) {
             gpsAccuracy: data.gpsAccuracy ?? null,
             gpsTimestamp: data.gpsTimestamp ?? null,
             updatedAt: data.updatedAt,
-            deletedAt: data.deletedAt ?? null,
+            deletedAt,
             serverUpdatedAt: serverNow,
           },
           // Last-write-wins: solo se aplica si la edicion entrante no es mas vieja que la guardada.
@@ -123,7 +135,7 @@ export async function upsertProject(data: ProjectUpsertInput) {
         await tx.update(sclerometryTests)
           .set({
             deletedAt: row.deletedAt,
-            updatedAt: tombstoneClock(sclerometryTests.updatedAt, row.updatedAt!),
+            updatedAt: tombstoneClock(sclerometryTests.updatedAt, serverNow),
             serverUpdatedAt: serverNow,
           })
           .where(and(
@@ -137,7 +149,9 @@ export async function upsertProject(data: ProjectUpsertInput) {
         await tx.update(sclerometryTests)
           .set({
             deletedAt: null,
-            updatedAt: tombstoneClock(sclerometryTests.updatedAt, row.updatedAt!),
+            // Hora del SERVIDOR (no la del proyecto, que viene del cliente y puede ir adelantada):
+            // si no, los ensayos revividos rechazarian ediciones legitimas durante ~5 min.
+            updatedAt: tombstoneClock(sclerometryTests.updatedAt, serverNow),
             serverUpdatedAt: serverNow,
           })
           .where(and(
@@ -218,6 +232,14 @@ export async function upsertTest(data: TestUpsertInput) {
     const serverNow = new Date();
     const photos = data.photos ?? [];
 
+    // El proyecto debe ser de ESTE usuario. Hasta la fase 2 la FK sigue siendo (project_id) global y
+    // dejaria colgar un ensayo del proyecto de otra cuenta; despues de la fase 2 la FK compuesta lo
+    // impide tambien, pero esta comprobacion no depende de en que fase este la base.
+    const [parent] = await db.select({ id: projects.id }).from(projects)
+      .where(and(eq(projects.userUid, data.userUid), eq(projects.id, data.projectId)))
+      .limit(1);
+    if (!parent) throw new ParentProjectMissingError();
+
     const [row] = await db.insert(sclerometryTests)
       .values({ ...data, photos, serverUpdatedAt: serverNow })
       .onConflictDoUpdate({
@@ -267,6 +289,7 @@ export async function upsertTest(data: TestUpsertInput) {
       .where(and(eq(sclerometryTests.userUid, data.userUid), eq(sclerometryTests.id, data.id!)));
     return { test: current, applied: false };
   } catch (error) {
+    if (error instanceof ParentProjectMissingError) throw error;
     console.error("Database upsertTest failed:", error);
     throw new Error("Failed to save sclerometry test.", { cause: error });
   }

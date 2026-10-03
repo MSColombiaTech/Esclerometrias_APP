@@ -3,6 +3,8 @@
 //       npm run db:migrate -- --until 001      aplica solo hasta la migracion 001 (despliegue en dos fases)
 // Lee SQL_HOST, SQL_PORT, SQL_DB_NAME y SQL_ADMIN_USER/SQL_ADMIN_PASSWORD (o SQL_USER/SQL_PASSWORD).
 // El DDL necesita permisos de ALTER: se prefiere el usuario ADMIN si esta definido.
+// Si migra un rol distinto al de la aplicacion, define SQL_APP_USER (el rol de la app) y al terminar
+// se le conceden los permisos sobre las tablas; sin eso la app no podria leerlas (permission denied).
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +28,20 @@ const pool = new Pool({
   password: process.env.SQL_ADMIN_PASSWORD || process.env.SQL_PASSWORD,
   database: process.env.SQL_DB_NAME,
 });
+
+/** Idempotente. Solo actua si SQL_APP_USER esta definido y es distinto del rol que migra. */
+async function grantToAppUser(client: import('pg').PoolClient) {
+  const appUser = process.env.SQL_APP_USER;
+  if (!appUser) return;
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(appUser)) {
+    throw new Error('SQL_APP_USER debe ser un nombre de rol simple (letras, numeros y _)');
+  }
+  const { rows } = await client.query('SELECT current_user AS u');
+  if (rows[0].u === appUser) return;
+  await client.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO "${appUser}"`);
+  await client.query(`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "${appUser}"`);
+  console.log(`~ permisos concedidos a ${appUser}`);
+}
 
 async function main() {
   const client = await pool.connect();
@@ -58,6 +74,7 @@ async function main() {
         throw err;
       }
     }
+    await grantToAppUser(client);
   } finally {
     client.release();
     await pool.end();

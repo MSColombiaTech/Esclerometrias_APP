@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeEntities } from '../src/utils/syncMerge.ts';
+import { mergeEntities, splitDemo } from '../src/utils/syncMerge.ts';
 
 type Item = { id: string; updatedAt: number; deletedAt?: number | null; name: string };
 const item = (id: string, updatedAt: number, name = id, deletedAt: number | null = null): Item => ({
@@ -80,4 +80,50 @@ test('no modifica los arreglos de entrada', () => {
   assert.equal(local.length, 1);
   assert.equal(local[0].updatedAt, 10);
   assert.equal(remote[0].name, 'nube');
+});
+
+// ---------- datos de ejemplo (isDemo) ----------
+type P = { id: string; isDemo?: boolean };
+type T = { id: string; projectId: string; isDemo?: boolean };
+
+test('splitDemo: los demo sin tocar no participan (ni sus ensayos)', () => {
+  const projects: P[] = [{ id: 'demo', isDemo: true }, { id: 'real' }];
+  const tests: T[] = [{ id: 't-demo', projectId: 'demo', isDemo: true }, { id: 't-real', projectId: 'real' }];
+  const { realProjects, realTests } = splitDemo(projects, tests);
+  assert.deepEqual(realProjects.map((p) => p.id), ['real']);
+  assert.deepEqual(realTests.map((t) => t.id), ['t-real']);
+});
+
+test('splitDemo: un proyecto demo con un ensayo REAL cuenta como real (el usuario ya trabajo ahi)', () => {
+  const projects: P[] = [{ id: 'demo', isDemo: true }];
+  const tests: T[] = [{ id: 't-demo', projectId: 'demo', isDemo: true }, { id: 't-nuevo', projectId: 'demo' }];
+  const { realProjects, realTests } = splitDemo(projects, tests);
+  assert.deepEqual(realProjects.map((p) => p.id), ['demo']);
+  assert.deepEqual(realTests.map((t) => t.id), ['t-nuevo'], 'el ensayo demo original sigue sin subirse');
+});
+
+test('splitDemo: un proyecto demo EDITADO (sin isDemo) es real', () => {
+  const { realProjects } = splitDemo([{ id: 'demo', isDemo: false }, { id: 'otro' }] as P[], []);
+  assert.deepEqual(realProjects.map((p) => p.id), ['demo', 'otro']);
+});
+
+test('un demo NO resucita un proyecto borrado desde otro equipo (escenario de la revision)', () => {
+  // navegador nuevo: demo con updatedAt reciente; la nube tiene ese id borrado hace 3 dias
+  const demo = { id: 'prj-bogota-01', isDemo: true, updatedAt: Date.now() - 86400000 };
+  const tomb = { id: 'prj-bogota-01', updatedAt: Date.now() - 3 * 86400000, deletedAt: Date.now() - 3 * 86400000 };
+  const { realProjects } = splitDemo([demo], []);
+  const { merged, toPush } = mergeEntities(realProjects, [tomb]);
+  assert.equal(merged.length, 0);
+  assert.equal(toPush.length, 0);
+});
+
+test('tras crear un proyecto real, los demo NO se suben (escenario de la revision)', () => {
+  const projects = [
+    { id: 'prj-bogota-01', isDemo: true, updatedAt: 10 },
+    { id: 'prj-girardot-02', isDemo: true, updatedAt: 10 },
+    { id: 'prj-real', updatedAt: 20 },
+  ];
+  const { realProjects } = splitDemo(projects, []);
+  const { toPush } = mergeEntities(realProjects, []);
+  assert.deepEqual(toPush.map((p) => p.id), ['prj-real']);
 });

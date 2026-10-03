@@ -8,9 +8,7 @@ import {
   getActiveProjectId, 
   setActiveProjectId,
   exportBackupJSON,
-  importBackupJSON,
-  isPristineSeed,
-  markUserData
+  importBackupJSON
 } from './utils/storage';
 import { useAuth } from './context/AuthContext';
 import { 
@@ -21,7 +19,7 @@ import {
   saveTestToCloud, 
   deleteTestFromCloud 
 } from './utils/cloudSync';
-import { mergeEntities } from './utils/syncMerge';
+import { mergeEntities, splitDemo } from './utils/syncMerge';
 import { CurveViewer } from './components/CurveViewer';
 import { TestFormModal } from './components/TestFormModal';
 import { QuickCalculatorModal } from './components/QuickCalculatorModal';
@@ -129,24 +127,22 @@ export function App() {
         if (remoteProjects && remoteTests) {
           // Fusion por dispositivo: gana la edicion mas reciente y los borrados de otros dispositivos
           // se aplican aqui (antes "la nube gana" reemplazaba todo y perdia lo creado sin conexion).
-          // Navegador nuevo: lo unico que hay son los proyectos DEMO que genera la app. No se suben
-          // a la cuenta ni deben ganarle a un borrado hecho desde otro equipo (tienen un updatedAt
-          // reciente), asi que se tratan como "no hay datos locales".
-          const pristine = isPristineSeed();
-          const projectMerge = mergeEntities(pristine ? [] : getStoredProjects(), remoteProjects);
+          // Los datos de ejemplo sin editar (isDemo) no participan: no se suben a la cuenta ni pueden
+          // ganarle a un borrado hecho desde otro equipo (nacen con un updatedAt reciente).
+          const { realProjects, realTests } = splitDemo(getStoredProjects(), getStoredTests());
+          const projectMerge = mergeEntities(realProjects, remoteProjects);
           const liveProjectIds = new Set(projectMerge.merged.map(p => p.id));
-          const testMerge = mergeEntities(pristine ? [] : getStoredTests(), remoteTests);
+          const testMerge = mergeEntities(realTests, remoteTests);
           // Un ensayo solo vive si su proyecto sigue vivo.
           const mergedTests = testMerge.merged.filter(t => liveProjectIds.has(t.projectId));
 
-          // Cuenta vacia en un navegador nuevo: se dejan los demo solo locales y no se toca nada.
-          if (pristine && projectMerge.merged.length === 0) return;
+          // Nada real ni aqui ni en la nube: se dejan los datos de ejemplo tal cual, sin tocar nada.
+          if (projectMerge.merged.length === 0) return;
 
           setProjects(projectMerge.merged);
           saveProjects(projectMerge.merged);
           setTests(mergedTests);
           saveTests(mergedTests);
-          markUserData(); // lo local ya refleja la nube: deja de ser "solo demo"
 
           if (!activeProjectId || !liveProjectIds.has(activeProjectId)) {
             const firstId = projectMerge.merged[0]?.id ?? null;
@@ -176,13 +172,11 @@ export function App() {
 
   // Sync projects and tests to storage and Cloud SQL
   const handleSaveProjects = (newProjects: Project[]) => {
-    markUserData();
     setProjects(newProjects);
     saveProjects(newProjects);
   };
 
   const handleSaveTests = (newTests: SclerometryTest[]) => {
-    markUserData();
     setTests(newTests);
     saveTests(newTests);
   };
@@ -351,6 +345,7 @@ export function App() {
     const now = Date.now();
     const newTest: SclerometryTest = {
       ...testToDup,
+      isDemo: false, // una copia es un dato del usuario, aunque el original sea de ejemplo
       id: `test-${now}`,
       elementTag: `${testToDup.elementTag}-Copia`,
       createdAt: now,
@@ -377,7 +372,6 @@ export function App() {
     reader.onload = (event) => {
       const content = event.target?.result as string;
       if (content && importBackupJSON(content)) {
-        markUserData();
         setProjects(getStoredProjects());
         setTests(getStoredTests());
         setActiveId(getActiveProjectId());

@@ -10,7 +10,8 @@ import {
   upsertTest,
   softDeleteTest,
   getChartSettingsByUid,
-  saveChartSettings
+  saveChartSettings,
+  ParentProjectMissingError
 } from "./src/db/repository.ts";
 import {
   PayloadError,
@@ -34,8 +35,8 @@ function sendError(res: express.Response, error: any, fallback: string) {
   if (error instanceof PayloadError) {
     return res.status(error.status).json({ error: error.message });
   }
-  // 23503 = foreign_key_violation: el ensayo apunta a un proyecto que ese usuario aun no tiene.
-  if (pgErrorCode(error) === "23503") {
+  // El ensayo apunta a un proyecto que ese usuario aun no tiene (o que es de otra cuenta).
+  if (error instanceof ParentProjectMissingError || pgErrorCode(error) === "23503") {
     return res.status(409).json({ error: "Project not found for this user" });
   }
   console.error(fallback, error);

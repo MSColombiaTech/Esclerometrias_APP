@@ -22,6 +22,10 @@ UPDATE projects SET updated_at = COALESCE(updated_at, created_at, now() AT TIME 
 UPDATE sclerometry_tests SET updated_at = COALESCE(updated_at, created_at, now() AT TIME ZONE 'utc') WHERE updated_at IS NULL;
 ALTER TABLE projects ALTER COLUMN updated_at SET NOT NULL;
 ALTER TABLE sclerometry_tests ALTER COLUMN updated_at SET NOT NULL;
+-- Los clientes envian milisegundos; filas heredadas con microsegundos (DEFAULT now()) nunca
+-- coincidirian exactamente con la misma hora reenviada. Se truncan (cambio < 1 ms, inocuo).
+UPDATE projects SET updated_at = date_trunc('milliseconds', updated_at) WHERE updated_at <> date_trunc('milliseconds', updated_at);
+UPDATE sclerometry_tests SET updated_at = date_trunc('milliseconds', updated_at) WHERE updated_at <> date_trunc('milliseconds', updated_at);
 
 -- server_updated_at se rellena con la ultima modificacion conocida de cada fila existente.
 DO $$
@@ -47,10 +51,12 @@ END $$;
 DO $$
 DECLARE n integer;
 BEGIN
-  SELECT count(*) INTO n
-  FROM sclerometry_tests t JOIN projects p ON p.id = t.project_id
-  WHERE t.user_uid <> p.user_uid;
-  IF n > 0 THEN
+  IF COALESCE((SELECT array_length(conkey, 1) FROM pg_constraint WHERE contype = 'p' AND conrelid = 'projects'::regclass), 0) <> 2 THEN
+    SELECT count(*) INTO n
+    FROM sclerometry_tests t JOIN projects p ON p.id = t.project_id
+    WHERE t.user_uid <> p.user_uid;
+  END IF;
+  IF COALESCE(n, 0) > 0 THEN
     RAISE EXCEPTION 'Hay % ensayo(s) cuyo user_uid no coincide con el dueno de su proyecto (datos mezclados entre cuentas). Revisalos antes de migrar: SELECT t.id, t.user_uid, p.user_uid FROM sclerometry_tests t JOIN projects p ON p.id = t.project_id WHERE t.user_uid <> p.user_uid;', n;
   END IF;
 END $$;

@@ -76,6 +76,7 @@ export interface SclerometryTest {
   createdAt: number;
   updatedAt: number;
   deletedAt?: number | null; // marca de borrado (solo la usa la sincronización)
+  isDemo?: boolean; // dato de ejemplo generado por la app y sin editar: nunca se sincroniza
 }
 
 export interface ProjectGpsLocation {
@@ -106,5 +107,6 @@ export interface Project {
   createdAt: number;
   updatedAt: number;
   deletedAt?: number | null; // marca de borrado (solo la usa la sincronización)
+  isDemo?: boolean; // dato de ejemplo generado por la app y sin editar: nunca se sincroniza
   testsCount?: number;
 }
