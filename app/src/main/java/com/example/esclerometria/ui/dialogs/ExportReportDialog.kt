@@ -19,6 +19,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -26,10 +29,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.esclerometria.R
+import com.example.esclerometria.ui.components.IosBottomSheet
+import com.example.esclerometria.ui.components.IosSheetFooter
+import com.example.esclerometria.ui.components.IosSheetHeader
 import com.example.esclerometria.model.Project
 import com.example.esclerometria.model.SclerometryTest
 import com.example.esclerometria.model.TestStatus
-import com.example.esclerometria.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -42,45 +48,23 @@ fun ExportReportDialog(
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
 
+    val colors = MaterialTheme.colorScheme
+    val shareTitle = stringResource(R.string.export_share_title, project.code)
+    val shareChooser = stringResource(R.string.export_share_chooser)
+
     val reportText = remember(project, tests) {
         generateTechnicalReport(project, tests)
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding()
-                .padding(12.dp),
-            shape = RoundedCornerShape(20.dp),
-            color = Slate900,
-            border = BorderStroke(1.dp, Slate700)
-        ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                // Header
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Slate850)
-                        .padding(14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Description, contentDescription = null, tint = EmeraldSuccess, modifier = Modifier.size(24.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Column {
-                            Text("Informe Técnico de Esclerometría", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 15.sp)
-                            Text("Formato oficial NTC 3692 / NSR-10", style = MaterialTheme.typography.labelSmall, color = Slate400)
-                        }
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = Slate400)
-                    }
-                }
+    IosBottomSheet(onDismissRequest = onDismiss) { close ->
+                IosSheetHeader(
+                    title = stringResource(R.string.export_title),
+                    subtitle = stringResource(R.string.export_subtitle),
+                    icon = Icons.Default.Description,
+                    iconTint = colors.tertiary,
+                    onClose = close,
+                    closeContentDescription = stringResource(R.string.action_close)
+                )
 
                 // Scrollable Body
                 Column(
@@ -91,48 +75,40 @@ fun ExportReportDialog(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = Slate950,
-                        border = BorderStroke(1.dp, Slate800),
+                        shape = RoundedCornerShape(16.dp),
+                        color = colors.surfaceContainer,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = reportText,
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 11.sp,
-                                lineHeight = 16.sp
+                                fontSize = 12.sp,
+                                lineHeight = 17.sp
                             ),
-                            color = Slate200,
+                            color = colors.onSurface,
                             modifier = Modifier.padding(14.dp)
                         )
                     }
                 }
 
                 // Footer Actions
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Slate850)
-                        .padding(14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    TextButton(onClick = onDismiss) {
-                        Text("Cerrar", color = Slate300)
+                IosSheetFooter(horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(onClick = close) {
+                        Text(stringResource(R.string.action_close), color = colors.primary)
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
+                        FilledTonalButton(
                             onClick = {
                                 clipboardManager.setText(AnnotatedString(reportText))
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Slate700),
+                            shape = RoundedCornerShape(50),
                             modifier = Modifier.testTag("btn_copy_report")
                         ) {
                             Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Copiar")
+                            Text(stringResource(R.string.export_copy))
                         }
 
                         Button(
@@ -140,23 +116,25 @@ fun ExportReportDialog(
                                 val sendIntent = Intent().apply {
                                     action = Intent.ACTION_SEND
                                     putExtra(Intent.EXTRA_TEXT, reportText)
-                                    putExtra(Intent.EXTRA_TITLE, "Informe Esclerometria ${project.code}")
+                                    putExtra(Intent.EXTRA_TITLE, shareTitle)
                                     type = "text/plain"
                                 }
-                                val shareIntent = Intent.createChooser(sendIntent, "Compartir Informe Técnico")
+                                val shareIntent = Intent.createChooser(sendIntent, shareChooser)
                                 context.startActivity(shareIntent)
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldSuccess),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colors.tertiary,
+                                contentColor = colors.onTertiary
+                            ),
+                            shape = RoundedCornerShape(50),
                             modifier = Modifier.testTag("btn_share_report")
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Compartir", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.export_share), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
-            }
-        }
     }
 }
 
@@ -177,7 +155,8 @@ fun generateTechnicalReport(project: Project, tests: List<SclerometryTest>): Str
     sb.appendLine("Ubicación:             ${project.location}, ${project.municipality}, ${project.department}")
     sb.appendLine("Empresa Contratista:   ${project.contractor}")
     sb.appendLine("Interventoría:         ${project.supervision}")
-    sb.appendLine("Ingeniero Responsable: ${project.engineerInCharge} (T.P. ${project.licenseNumber})")
+    val licenseSuffix = if (project.licenseNumber.isNotBlank()) " (T.P. ${project.licenseNumber})" else ""
+    sb.appendLine("Ingeniero Responsable: ${project.engineerInCharge}$licenseSuffix")
     sb.appendLine("Equipo Esclerómetro:   ${project.defaultHammerModel} [Serial: ${project.defaultHammerSerial}]")
     sb.appendLine("Curva Predeterminada:  ${project.defaultCurve.label}")
     sb.appendLine()
@@ -228,6 +207,16 @@ fun generateTechnicalReport(project: Project, tests: List<SclerometryTest>): Str
     sb.appendLine("     y NTC 3658 (ASTM C42) o ultrasonido SonReb (NTC 4325).")
     sb.appendLine("  3. NO CONFORME: f'c estimado < 80%. Requiere evaluación estructural inmediata.")
     sb.appendLine("  4. INCERTIDUMBRE (U, k=2): Calculada bajo lineamientos GUM / ISO 17025.")
+    sb.appendLine("================================================================================")
+    sb.appendLine()
+    sb.appendLine("ADVERTENCIA / ALCANCE DEL ENSAYO")
+    sb.appendLine("--------------------------------------------------------------------------------")
+    sb.appendLine("Este ensayo de esclerometría es un indicio estimativo de resistencia superficial")
+    sb.appendLine("y NO constituye una certificación válida de cumplimiento normativo según NSR-10.")
+    sb.appendLine("Los factores de carbonatación/humedad aplicados son ajustes informativos / no")
+    sb.appendLine("normativos (sin fórmula publicada en ASTM C805 / ACI 228.1R / NSR-10). Para")
+    sb.appendLine("aceptación o rechazo formal de concreto se requieren núcleos de concreto")
+    sb.appendLine("(NTC 3658 / ASTM C42), según lo indicado por la NSR-10.")
     sb.appendLine("================================================================================")
 
     return sb.toString()

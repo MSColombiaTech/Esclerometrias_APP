@@ -30,6 +30,14 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.example.esclerometria.R
+import com.example.esclerometria.ui.components.IosHairline
+import com.example.esclerometria.ui.components.IosSegmentedControl
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -55,7 +63,12 @@ fun ProjectDetailScreen(
     onOpenExport: () -> Unit
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Ensayos (${tests.size})", "Curvas NTC 3692", "Estadísticas NSR-10", "Fotos (${tests.sumOf { it.photos.size }})")
+    val tabs = listOf(
+        stringResource(R.string.detail_tab_tests, tests.size),
+        stringResource(R.string.detail_tab_curves),
+        stringResource(R.string.detail_tab_stats),
+        stringResource(R.string.detail_tab_photos, tests.sumOf { it.photos.size } + if (project.photoUrl != null) 1 else 0)
+    )
 
     // Stats calculations
     val compliesCount = tests.count { it.status == TestStatus.CUMPLE }
@@ -71,22 +84,26 @@ fun ProjectDetailScreen(
     val avgFcPsi = SclerometryNorms.mpaToPsi(avgFcMpa)
 
     Scaffold(
-        containerColor = Slate950,
+        containerColor = MaterialTheme.colorScheme.background,
+        // La barra superior ya consume el inset de la barra de estado: evita el hueco superior.
+        contentWindowInsets = WindowInsets.navigationBars,
         floatingActionButton = {
             if (selectedTab == 0) {
                 FloatingActionButton(
                     onClick = onNewTest,
-                    containerColor = BrandSky,
-                    contentColor = Color.White,
+                    shape = RoundedCornerShape(50),
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp, pressedElevation = 2.dp),
                     modifier = Modifier.testTag("fab_new_test")
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = "Nuevo Ensayo")
+                        Icon(Icons.Default.Add, contentDescription = null) // el texto ya lo describe
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Nuevo Ensayo", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.detail_new_test), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -114,36 +131,14 @@ fun ProjectDetailScreen(
                 failCount = failCount
             )
 
-            // Navigation Tabs
-            ScrollableTabRow(
-                selectedTabIndex = selectedTab,
-                containerColor = Slate900,
-                contentColor = Slate100,
-                edgePadding = 12.dp,
-                indicator = { tabPositions ->
-                    TabRowDefaults.SecondaryIndicator(
-                        modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
-                        color = BrandSkyLight,
-                        height = 3.dp
-                    )
-                },
-                divider = { HorizontalDivider(color = Slate800) }
-            ) {
-                tabs.forEachIndexed { index, title ->
-                    Tab(
-                        selected = selectedTab == index,
-                        onClick = { selectedTab = index },
-                        text = {
-                            Text(
-                                text = title,
-                                fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selectedTab == index) BrandSkyLight else Slate400,
-                                fontSize = 13.sp
-                            )
-                        }
-                    )
-                }
-            }
+            // Navegación por secciones: control segmentado estilo iOS
+            IosSegmentedControl(
+                options = tabs,
+                selectedIndex = selectedTab,
+                onSelect = { selectedTab = it },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+            )
+            IosHairline()
 
             // Tab Content
             Box(
@@ -160,7 +155,7 @@ fun ProjectDetailScreen(
                     )
                     1 -> CurveViewerTab(tests = tests, project = project)
                     2 -> AnalyticsTab(tests = tests)
-                    3 -> PhotoGalleryTab(tests = tests)
+                    3 -> PhotoGalleryTab(tests = tests, project = project)
                 }
             }
         }
@@ -173,75 +168,84 @@ fun ProjectHeaderCard(
     onEditProject: () -> Unit,
     onOpenExport: () -> Unit
 ) {
-    Surface(
-        color = Slate900,
-        modifier = Modifier.fillMaxWidth()
+    // Cabecera estilo "Large Title" de iOS sobre el fondo agrupado, con acciones circulares tintadas.
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = BrandSky.copy(alpha = 0.2f),
-                        border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(BrandSky, BrandSkyLight)))
-                    ) {
-                        Text(
-                            text = project.code,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = BrandSkyLight,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                ) {
                     Text(
-                        text = "${project.municipality}, ${project.department}",
+                        text = project.code,
                         style = MaterialTheme.typography.labelSmall,
-                        color = Slate300
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                     )
                 }
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "${project.municipality}, ${project.department}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IconButton(onClick = onOpenExport, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Description, contentDescription = "Informe", tint = EmeraldSuccess, modifier = Modifier.size(18.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                IconButton(onClick = onOpenExport, modifier = Modifier.size(48.dp)) {
+                    Box(
+                        modifier = Modifier.size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Description, contentDescription = stringResource(R.string.cd_technical_report), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                     }
-                    IconButton(onClick = onEditProject, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Edit, contentDescription = "Editar", tint = Slate300, modifier = Modifier.size(18.dp))
+                }
+                IconButton(onClick = onEditProject, modifier = Modifier.size(48.dp)) {
+                    Box(
+                        modifier = Modifier.size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.cd_edit_project), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                     }
                 }
             }
+        }
 
-            Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(2.dp))
 
-            Text(
-                text = project.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
+        Text(
+            text = project.name,
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.semantics { heading() }
+        )
 
-            Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Cliente: ${project.client}", style = MaterialTheme.typography.labelSmall, color = Slate400)
-                    Text("Contratista: ${project.contractor}", style = MaterialTheme.typography.labelSmall, color = Slate400)
-                }
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                    Text("Ing. ${project.engineerInCharge}", style = MaterialTheme.typography.labelSmall, color = Slate300, fontWeight = FontWeight.SemiBold)
-                    Text(project.defaultHammerModel, style = MaterialTheme.typography.labelSmall, color = AmberGold)
-                }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.label_client, project.client), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.label_contractor, project.contractor), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text(project.engineerInCharge, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+                Text(project.defaultHammerModel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -256,59 +260,63 @@ fun KpiOverviewRow(
     doubtfulCount: Int,
     failCount: Int
 ) {
-    Surface(
-        color = Slate850,
-        modifier = Modifier.fillMaxWidth()
+    // Indicadores como pequeños "widgets" iOS: tarjetas redondeadas blancas sobre el fondo agrupado.
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            // Card 1: Total
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Ensayos", style = MaterialTheme.typography.labelSmall, color = Slate400)
-                Text(
-                    text = "$totalTests",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Black,
-                    color = Color.White
-                )
-            }
+        KpiTile(
+            label = stringResource(R.string.kpi_tests),
+            value = "$totalTests",
+            valueColor = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f)
+        )
+        KpiTile(
+            label = stringResource(R.string.kpi_compliance),
+            value = "$complianceRate%",
+            valueColor = if (complianceRate >= 90) MaterialTheme.colorScheme.tertiary else if (complianceRate >= 70) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
+            modifier = Modifier.weight(1f)
+        )
+        KpiTile(
+            label = stringResource(R.string.kpi_avg_fc),
+            value = "$avgFcMpa MPa",
+            valueColor = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f)
+        )
+        KpiTile(
+            label = stringResource(R.string.kpi_doubtful_fail),
+            value = "$doubtfulCount / $failCount",
+            valueColor = if (failCount > 0) MaterialTheme.colorScheme.error else if (doubtfulCount > 0) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
 
-            // Card 2: Compliance
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Conformidad", style = MaterialTheme.typography.labelSmall, color = Slate400)
-                Text(
-                    text = "$complianceRate%",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Black,
-                    color = if (complianceRate >= 90) EmeraldSuccess else if (complianceRate >= 70) AmberGold else RoseAlert
-                )
-            }
-
-            // Card 3: Avg fc
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("f'c Promedio", style = MaterialTheme.typography.labelSmall, color = Slate400)
-                Text(
-                    text = "$avgFcMpa MPa",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Black,
-                    color = BrandSkyLight
-                )
-            }
-
-            // Card 4: Alerts
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Dudosos / Falla", style = MaterialTheme.typography.labelSmall, color = Slate400)
-                Text(
-                    text = "$doubtfulCount / $failCount",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Black,
-                    color = if (failCount > 0) RoseAlert else if (doubtfulCount > 0) AmberGold else EmeraldSuccess
-                )
-            }
+@Composable
+private fun KpiTile(label: String, value: String, valueColor: Color, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = modifier
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp)) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = valueColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -338,9 +346,9 @@ fun TestsListTab(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 14.dp),
-        contentPadding = PaddingValues(top = 14.dp, bottom = 80.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(top = 12.dp, bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Filter Chips Row
         item {
@@ -351,12 +359,13 @@ fun TestsListTab(
                 ) {
                     item {
                         FilterChip(
+                            shape = RoundedCornerShape(50),
                             selected = selectedElementType == "ALL",
                             onClick = { selectedElementType = "ALL" },
-                            label = { Text("Todos (${tests.size})", fontSize = 11.sp) },
+                            label = { Text(stringResource(R.string.filter_all_count, tests.size), fontSize = 13.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = BrandSky,
-                                selectedLabelColor = Color.White
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                             )
                         )
                     }
@@ -364,12 +373,13 @@ fun TestsListTab(
                         val count = tests.count { it.elementType == type }
                         if (count > 0) {
                             FilterChip(
+                                shape = RoundedCornerShape(50),
                                 selected = selectedElementType == type.label,
                                 onClick = { selectedElementType = type.label },
-                                label = { Text("${type.label} ($count)", fontSize = 11.sp) },
+                                label = { Text("${type.label} ($count)", fontSize = 13.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = BrandSky,
-                                    selectedLabelColor = Color.White
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             )
                         }
@@ -382,12 +392,13 @@ fun TestsListTab(
                 ) {
                     item {
                         FilterChip(
+                            shape = RoundedCornerShape(50),
                             selected = selectedStatus == "ALL",
                             onClick = { selectedStatus = "ALL" },
-                            label = { Text("Todos los Estados", fontSize = 11.sp) },
+                            label = { Text(stringResource(R.string.filter_all_status), fontSize = 13.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Slate700,
-                                selectedLabelColor = Color.White
+                                selectedContainerColor = MaterialTheme.colorScheme.outlineVariant,
+                                selectedLabelColor = MaterialTheme.colorScheme.onSurface
                             )
                         )
                     }
@@ -395,17 +406,25 @@ fun TestsListTab(
                         val count = tests.count { it.status == status }
                         if (count > 0) {
                             FilterChip(
+                                shape = RoundedCornerShape(50),
                                 selected = selectedStatus == status.name,
                                 onClick = { selectedStatus = status.name },
-                                label = { Text("${status.label} ($count)", fontSize = 11.sp) },
+                                label = { Text("${status.label} ($count)", fontSize = 13.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = when (status) {
-                                        TestStatus.CUMPLE -> EmeraldSuccess
-                                        TestStatus.DUDOSO -> AmberGold
-                                        TestStatus.NO_CUMPLE -> RoseAlert
-                                        TestStatus.INVALIDO -> Color(0xFF8B5CF6)
+                                        TestStatus.CUMPLE -> MaterialTheme.colorScheme.tertiary
+                                        TestStatus.DUDOSO -> MaterialTheme.colorScheme.secondary
+                                        TestStatus.NO_CUMPLE -> MaterialTheme.colorScheme.error
+                                        TestStatus.INVALIDO -> InvalidStatusColor
+                                        TestStatus.DIAGNOSTICO -> MaterialTheme.colorScheme.primary
                                     },
-                                    selectedLabelColor = Color.White
+                                    selectedLabelColor = when (status) {
+                                        TestStatus.CUMPLE -> MaterialTheme.colorScheme.onTertiary
+                                        TestStatus.DUDOSO -> MaterialTheme.colorScheme.onSecondary
+                                        TestStatus.NO_CUMPLE -> MaterialTheme.colorScheme.onError
+                                        TestStatus.INVALIDO -> MaterialTheme.colorScheme.onSurface
+                                        TestStatus.DIAGNOSTICO -> MaterialTheme.colorScheme.onPrimary
+                                    }
                                 )
                             )
                         }
@@ -417,19 +436,19 @@ fun TestsListTab(
         if (filteredTests.isEmpty()) {
             item {
                 Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Slate900),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(28.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(Icons.Default.Science, contentDescription = null, tint = Slate500, modifier = Modifier.size(44.dp))
+                        Icon(Icons.Default.Science, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(44.dp))
                         Spacer(modifier = Modifier.height(10.dp))
-                        Text("No hay ensayos en esta categoría", style = MaterialTheme.typography.titleMedium, color = Slate200)
+                        Text(stringResource(R.string.tests_empty_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text("Registra un nuevo ensayo con 10 lecturas de impacto.", style = MaterialTheme.typography.bodySmall, color = Slate400)
+                        Text(stringResource(R.string.tests_empty_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -448,9 +467,10 @@ fun TestsListTab(
     testToDelete?.let { t ->
         AlertDialog(
             onDismissRequest = { testToDelete = null },
-            title = { Text("¿Eliminar Ensayo?", fontWeight = FontWeight.Bold, color = Slate100) },
+            icon = { Icon(Icons.Default.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+            title = { Text(stringResource(R.string.tests_delete_title), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
             text = {
-                Text("Se eliminará el ensayo del elemento '${t.elementTag}' (${t.elementType.label}) permanentemente.", color = Slate300)
+                Text(stringResource(R.string.tests_delete_body, t.elementTag, t.elementType.label), color = MaterialTheme.colorScheme.onSurfaceVariant)
             },
             confirmButton = {
                 Button(
@@ -458,35 +478,38 @@ fun TestsListTab(
                         onDeleteTest(t.id)
                         testToDelete = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = RoseAlert)
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
                 ) {
-                    Text("Eliminar", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_delete), fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { testToDelete = null }) {
-                    Text("Cancelar", color = Slate300)
+                    Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.primary)
                 }
             },
-            containerColor = Slate900
+            containerColor = MaterialTheme.colorScheme.surface
         )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TestCard(
     test: SclerometryTest,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    // Tarjeta estilo celda agrupada iOS: esquinas de 22dp, sin borde ni sombra sobre el fondo agrupado.
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Slate900),
-        border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(Slate700, Slate800))),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier.fillMaxWidth().testTag("test_card_${test.elementTag}")
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(14.dp)
+            modifier = Modifier.fillMaxWidth().padding(16.dp)
         ) {
             // Top Row: Tag, Element Type, Status Badge
             Row(
@@ -495,58 +518,59 @@ fun TestCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = test.elementTag,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = Slate800,
-                        border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(Slate600, Slate700)))
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)
                     ) {
                         Text(
-                            text = test.elementTag,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Black,
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            text = test.elementType.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
                         )
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = test.elementType.label,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = BrandSkyLight
-                    )
                 }
 
-                // Status Badge
+                // Status Badge (cápsula)
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(50),
                     color = when (test.status) {
-                        TestStatus.CUMPLE -> EmeraldSuccess.copy(alpha = 0.2f)
-                        TestStatus.DUDOSO -> AmberGold.copy(alpha = 0.2f)
-                        TestStatus.NO_CUMPLE -> RoseAlert.copy(alpha = 0.2f)
-                        TestStatus.INVALIDO -> Color(0xFF8B5CF6).copy(alpha = 0.2f)
+                        TestStatus.CUMPLE -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f)
+                        TestStatus.DUDOSO -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f)
+                        TestStatus.NO_CUMPLE -> MaterialTheme.colorScheme.error.copy(alpha = 0.14f)
+                        TestStatus.INVALIDO -> InvalidStatusColor.copy(alpha = 0.14f)
+                        TestStatus.DIAGNOSTICO -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                     },
                     border = BorderStroke(
-                        1.dp,
+                        0.5.dp,
                         when (test.status) {
-                            TestStatus.CUMPLE -> EmeraldSuccess
-                            TestStatus.DUDOSO -> AmberGold
-                            TestStatus.NO_CUMPLE -> RoseAlert
-                            TestStatus.INVALIDO -> Color(0xFF8B5CF6)
+                            TestStatus.CUMPLE -> MaterialTheme.colorScheme.tertiary
+                            TestStatus.DUDOSO -> MaterialTheme.colorScheme.secondary
+                            TestStatus.NO_CUMPLE -> MaterialTheme.colorScheme.error
+                            TestStatus.INVALIDO -> InvalidStatusColor
+                            TestStatus.DIAGNOSTICO -> MaterialTheme.colorScheme.primary
                         }
                     )
                 ) {
                     Text(
                         text = "${test.status.label} (${test.complianceRatio}%)",
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.SemiBold,
                         color = when (test.status) {
-                            TestStatus.CUMPLE -> EmeraldSuccess
-                            TestStatus.DUDOSO -> AmberGold
-                            TestStatus.NO_CUMPLE -> RoseAlert
-                            TestStatus.INVALIDO -> Color(0xFFC4B5FD)
+                            TestStatus.CUMPLE -> MaterialTheme.colorScheme.tertiary
+                            TestStatus.DUDOSO -> MaterialTheme.colorScheme.secondary
+                            TestStatus.NO_CUMPLE -> MaterialTheme.colorScheme.error
+                            TestStatus.INVALIDO -> InvalidStatusColor
+                            TestStatus.DIAGNOSTICO -> MaterialTheme.colorScheme.primary
                         },
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
             }
@@ -561,12 +585,12 @@ fun TestCard(
                 Text(
                     text = test.levelAxis,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate300
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = "${test.impactAngle.icon} ${test.impactAngle.label} (Edad: ${test.concreteAgeDays}d)",
                     style = MaterialTheme.typography.labelSmall,
-                    color = AmberGold
+                    color = MaterialTheme.colorScheme.secondary
                 )
             }
 
@@ -574,25 +598,27 @@ fun TestCard(
 
             // 10 Rebound Readings Chips Row
             Text(
-                text = "Lecturas de Rebote Schmidt (${test.readings.size} impactos):",
+                text = stringResource(R.string.test_card_readings, test.readings.size),
                 style = MaterialTheme.typography.labelSmall,
-                color = Slate400
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            LazyRow(
+            // FlowRow: las 10 lecturas siempre visibles (antes una fila con scroll oculto)
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                items(test.readings.size) { idx ->
+                test.readings.indices.forEach { idx ->
                     val r = test.readings[idx]
                     val isExcluded = test.excludedIndices.contains(idx)
 
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = if (isExcluded) RoseAlert.copy(alpha = 0.25f) else Slate800,
-                        border = BorderStroke(1.dp, if (isExcluded) RoseAlert else Slate700)
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (isExcluded) MaterialTheme.colorScheme.error.copy(alpha = 0.14f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                        border = if (isExcluded) BorderStroke(0.5.dp, MaterialTheme.colorScheme.error) else null
                     ) {
                         Text(
                             text = "$r",
@@ -601,8 +627,8 @@ fun TestCard(
                                 fontFamily = FontFamily.Monospace
                             ),
                             fontWeight = FontWeight.Bold,
-                            color = if (isExcluded) RoseAlert else Slate100,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                            color = if (isExcluded) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
                         )
                     }
                 }
@@ -610,9 +636,9 @@ fun TestCard(
 
             if (test.excludedIndices.isNotEmpty()) {
                 Text(
-                    text = "⚠️ Se descartaron ${test.excludedIndices.size} lectura(s) por diferir >6 unidades del promedio preliminar.",
+                    text = stringResource(R.string.test_card_discarded, test.excludedIndices.size),
                     style = MaterialTheme.typography.labelSmall,
-                    color = AmberGold,
+                    color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
@@ -621,43 +647,43 @@ fun TestCard(
 
             // Rebound & Resistance Stats Card
             Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = Slate850,
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(10.dp),
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column {
-                        Text("R Corregido", style = MaterialTheme.typography.labelSmall, color = Slate400)
+                        Text(stringResource(R.string.test_card_r_corrected), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             "${test.meanCorrected} (ΔR: ${test.correctionAngle})",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
-                        Text("CV: ${test.cov}% (s: ${test.stdDev})", style = MaterialTheme.typography.labelSmall, color = Slate400)
+                        Text("CV: ${test.cov}% (s: ${test.stdDev})", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("f'c Estimado vs Diseño", style = MaterialTheme.typography.labelSmall, color = Slate400)
+                        Text(stringResource(R.string.test_card_fc_vs_design), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 "${test.estimatedFcMpa} MPa",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Black,
-                                color = BrandSkyLight
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
                             )
                             Text(
                                 " / ${test.fcDesignMpa} MPa",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Slate400
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Text("${test.estimatedFcPsi} PSI (${test.estimatedFcKgcm2} kg/cm²)", style = MaterialTheme.typography.labelSmall, color = Slate300)
+                        Text("${test.estimatedFcPsi} PSI (${test.estimatedFcKgcm2} kg/cm²)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -665,15 +691,15 @@ fun TestCard(
             if (test.notes.isNotBlank()) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Nota: ${test.notes}",
+                    text = stringResource(R.string.test_card_note, test.notes),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate300
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-            HorizontalDivider(color = Slate800)
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            Spacer(modifier = Modifier.height(4.dp))
 
             // Footer Actions
             Row(
@@ -682,17 +708,18 @@ fun TestCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Op: ${test.operatorName}",
+                    text = stringResource(R.string.test_card_operator, test.operatorName),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Slate500
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Edit, contentDescription = "Editar", tint = Slate300, modifier = Modifier.size(18.dp))
+                Row {
+                    // Objetivos táctiles de 48dp (antes 32dp)
+                    IconButton(onClick = onEdit) {
+                        Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.cd_edit_test, test.elementTag), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                     }
-                    IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.DeleteOutline, contentDescription = "Eliminar", tint = RoseAlert, modifier = Modifier.size(18.dp))
+                    IconButton(onClick = onDelete) {
+                        Icon(Icons.Default.DeleteOutline, contentDescription = stringResource(R.string.cd_delete_test, test.elementTag), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(22.dp))
                     }
                 }
             }
@@ -721,11 +748,7 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
 
     // User-added empirical calibration core points
     val customCorePoints = remember {
-        mutableStateListOf(
-            CalibrationPoint("cp-1", 32.0, 24.5, "Núcleo N-1 (Columna C-101)", "C-101"),
-            CalibrationPoint("cp-2", 36.5, 31.8, "Núcleo N-2 (Viga V-202)", "V-202"),
-            CalibrationPoint("cp-3", 40.0, 39.2, "Núcleo N-3 (Muro M-1)", "M-1")
-        )
+        mutableStateListOf<CalibrationPoint>()
     }
     var showAddPointDialog by remember { mutableStateOf(false) }
 
@@ -742,9 +765,9 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
         // 1. Element Selector Banner (Curvas por Elemento Analizado)
         item {
             Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Slate900),
-                border = BorderStroke(1.dp, BrandSky.copy(alpha = 0.4f)),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -754,19 +777,20 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Tune, contentDescription = null, tint = AmberGold, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Default.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(22.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Column {
                                 Text(
-                                    text = "Curvas por Elemento Analizado (NSR-10 / NTC 3692)",
+                                    text = stringResource(R.string.curves_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.semantics { heading() }
                                 )
                                 Text(
-                                    text = "Visualiza la correlación específica calibrada para cada elemento estructural.",
+                                    text = stringResource(R.string.curves_subtitle),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Slate400
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -775,39 +799,41 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                     Spacer(modifier = Modifier.height(10.dp))
 
                     // Element Selection Chips
-                    Text("Seleccionar Elemento a Analizar:", style = MaterialTheme.typography.labelSmall, color = Slate300, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.curves_select_element), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(4.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         item {
                             FilterChip(
+                                shape = RoundedCornerShape(50),
                                 selected = selectedElementId == "ALL",
                                 onClick = {
                                     selectedElementId = "ALL"
                                     selectedTestOnChart = null
                                 },
-                                label = { Text("🌐 Todos los Elementos (${tests.size})", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
+                                label = { Text(stringResource(R.string.curves_all_elements, tests.size), fontSize = 13.sp, fontWeight = FontWeight.Bold) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = BrandSky,
-                                    selectedLabelColor = Color.White,
-                                    containerColor = Slate800,
-                                    labelColor = Slate300
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                         }
                         items(tests) { test ->
                             val isSelected = selectedElementId == test.id
                             FilterChip(
+                                shape = RoundedCornerShape(50),
                                 selected = isSelected,
                                 onClick = {
                                     selectedElementId = test.id
                                     selectedTestOnChart = test
                                 },
-                                label = { Text("${test.elementTag} (${test.elementType.label})", fontSize = 11.sp) },
+                                label = { Text("${test.elementTag} (${test.elementType.label})", fontSize = 12.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = AmberGold,
-                                    selectedLabelColor = Slate950,
-                                    containerColor = Slate800,
-                                    labelColor = Slate300
+                                    selectedContainerColor = MaterialTheme.colorScheme.secondary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onSecondary,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                         }
@@ -819,8 +845,8 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
         // 2. Interactive Controls: "Agregar o Quitar Datos del Gráfico"
         item {
             Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Slate900),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -830,20 +856,27 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.FilterList, contentDescription = null, tint = BrandSkyLight, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.FilterList, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Opciones: Agregar o Quitar Datos", fontWeight = FontWeight.Bold, color = Slate100, fontSize = 14.sp)
+                            Text(stringResource(R.string.curves_options), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, modifier = Modifier.semantics { heading() })
                         }
 
                         Button(
                             onClick = { showAddPointDialog = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldSuccess),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary, contentColor = MaterialTheme.colorScheme.onTertiary),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             shape = RoundedCornerShape(8.dp)
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = Slate950)
+                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Agregar Núcleo", color = Slate950, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text(
+                                stringResource(R.string.curves_add_core),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
 
@@ -853,94 +886,101 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         item {
                             FilterChip(
+                                shape = RoundedCornerShape(50),
                                 selected = showProceqCurve,
                                 onClick = { showProceqCurve = !showProceqCurve },
-                                label = { Text("NTC 3692 Tipo N", fontSize = 10.sp) },
+                                label = { Text("NTC 3692 Tipo N", fontSize = 12.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = BrandSkyLight.copy(alpha = 0.25f),
-                                    selectedLabelColor = BrandSkyLight,
-                                    containerColor = Slate800,
-                                    labelColor = Slate400
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+                                    selectedLabelColor = MaterialTheme.colorScheme.primary,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                         }
                         item {
                             FilterChip(
+                                shape = RoundedCornerShape(50),
                                 selected = showNsr10Curve,
                                 onClick = { showNsr10Curve = !showNsr10Curve },
-                                label = { Text("NSR-10 Agregados Col.", fontSize = 10.sp) },
+                                label = { Text("Ajuste A (no normativo)", fontSize = 12.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = AmberGold.copy(alpha = 0.25f),
-                                    selectedLabelColor = AmberGold,
-                                    containerColor = Slate800,
-                                    labelColor = Slate400
+                                    selectedContainerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f),
+                                    selectedLabelColor = MaterialTheme.colorScheme.secondary,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                         }
                         item {
                             FilterChip(
+                                shape = RoundedCornerShape(50),
                                 selected = showAstmCurve,
                                 onClick = { showAstmCurve = !showAstmCurve },
-                                label = { Text("ASTM C805 / ACI 228", fontSize = 10.sp) },
+                                label = { Text("Ajuste B (no normativo)", fontSize = 12.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = Color(0xFFC084FC).copy(alpha = 0.25f),
                                     selectedLabelColor = Color(0xFFC084FC),
-                                    containerColor = Slate800,
-                                    labelColor = Slate400
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                         }
                         if (activeSelectedTest != null) {
                             item {
                                 FilterChip(
+                                    shape = RoundedCornerShape(50),
                                     selected = showElementCurve,
                                     onClick = { showElementCurve = !showElementCurve },
-                                    label = { Text("Curva del Elemento (${activeSelectedTest.elementTag})", fontSize = 10.sp, fontWeight = FontWeight.Bold) },
+                                    label = { Text("Curva del Elemento (${activeSelectedTest.elementTag})", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = EmeraldSuccess.copy(alpha = 0.25f),
-                                        selectedLabelColor = EmeraldSuccess,
-                                        containerColor = Slate800,
-                                        labelColor = Slate400
+                                        selectedContainerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.25f),
+                                        selectedLabelColor = MaterialTheme.colorScheme.tertiary,
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 )
                             }
                         }
                         item {
                             FilterChip(
+                                shape = RoundedCornerShape(50),
                                 selected = showUncertaintyBand,
                                 onClick = { showUncertaintyBand = !showUncertaintyBand },
-                                label = { Text("Banda Incertidumbre (±U ISO 17025)", fontSize = 10.sp) },
+                                label = { Text("Banda Incertidumbre (±U ISO 17025)", fontSize = 12.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = Color(0xFF38BDF8).copy(alpha = 0.25f),
                                     selectedLabelColor = Color(0xFF38BDF8),
-                                    containerColor = Slate800,
-                                    labelColor = Slate400
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                         }
                         item {
                             FilterChip(
+                                shape = RoundedCornerShape(50),
                                 selected = showTestPoints,
                                 onClick = { showTestPoints = !showTestPoints },
-                                label = { Text("Puntos Ensayos", fontSize = 10.sp) },
+                                label = { Text("Puntos Ensayos", fontSize = 12.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Slate700,
-                                    selectedLabelColor = Slate100,
-                                    containerColor = Slate800,
-                                    labelColor = Slate400
+                                    selectedContainerColor = MaterialTheme.colorScheme.outlineVariant,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                         }
                         item {
                             FilterChip(
+                                shape = RoundedCornerShape(50),
                                 selected = showCorePoints,
                                 onClick = { showCorePoints = !showCorePoints },
-                                label = { Text("Núcleos Diamantados (${customCorePoints.size})", fontSize = 10.sp) },
+                                label = { Text("Núcleos Diamantados (${customCorePoints.size})", fontSize = 12.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = AmberGold.copy(alpha = 0.25f),
-                                    selectedLabelColor = AmberGold,
-                                    containerColor = Slate800,
-                                    labelColor = Slate400
+                                    selectedContainerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f),
+                                    selectedLabelColor = MaterialTheme.colorScheme.secondary,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                         }
@@ -950,21 +990,23 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                     if (showTestPoints) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Filtrar Puntos:", style = MaterialTheme.typography.labelSmall, color = Slate400, fontSize = 10.sp)
+                            Text(stringResource(R.string.curves_filter_points), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                             Spacer(modifier = Modifier.width(6.dp))
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 item {
                                     FilterChip(
+                                        shape = RoundedCornerShape(50),
                                         selected = pointStatusFilter == "ALL",
                                         onClick = { pointStatusFilter = "ALL" },
-                                        label = { Text("Todos", fontSize = 9.sp) }
+                                        label = { Text(stringResource(R.string.filter_all), fontSize = 12.sp) }
                                     )
                                 }
                                 items(TestStatus.entries) { st ->
                                     FilterChip(
+                                        shape = RoundedCornerShape(50),
                                         selected = pointStatusFilter == st.name,
                                         onClick = { pointStatusFilter = st.name },
-                                        label = { Text(st.label, fontSize = 9.sp) }
+                                        label = { Text(st.label, fontSize = 12.sp) }
                                     )
                                 }
                             }
@@ -977,8 +1019,8 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
         // 3. Main 2D Interactive Canvas Chart
         item {
             Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Slate900),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -989,15 +1031,16 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                     ) {
                         Column {
                             Text(
-                                text = if (activeSelectedTest != null) "Curva de Calibración: ${activeSelectedTest.elementTag} (${activeSelectedTest.elementType.label})" else "Curvas de Calibración & Resistencia (NTC 3692 / NSR-10)",
+                                text = if (activeSelectedTest != null) stringResource(R.string.chart_title_element, activeSelectedTest.elementTag, activeSelectedTest.elementType.label) else stringResource(R.string.chart_title_all),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.semantics { heading() }
                             )
                             Text(
                                 text = if (activeSelectedTest != null) "Modelo: ${activeSelectedTest.curveModel.label} | f'c Diseño: ${activeSelectedTest.fcDesignMpa} MPa" else "Gráfico interactivo bidimensional con soporte multi-curva y puntos in-situ.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Slate400
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -1009,13 +1052,24 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(310.dp)
-                            .background(Slate950, RoundedCornerShape(12.dp))
-                            .border(1.dp, Slate800, RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.background, RoundedCornerShape(12.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp))
                             .padding(10.dp)
                     ) {
+                        // Colores del tema capturados fuera del DrawScope (no es @Composable)
+                        val chartGrid = MaterialTheme.colorScheme.surfaceContainerHigh
+                        val chartAxis = MaterialTheme.colorScheme.outline
+                        val chartPrimary = MaterialTheme.colorScheme.primary
+                        val chartSecondary = MaterialTheme.colorScheme.secondary
+                        val chartTertiary = MaterialTheme.colorScheme.tertiary
+                        val chartError = MaterialTheme.colorScheme.error
+                        val chartPointStroke = MaterialTheme.colorScheme.onSurface
+                        val chartDiamondStroke = MaterialTheme.colorScheme.background
+                        val chartDescription = stringResource(R.string.cd_chart_curves)
                         Canvas(
                             modifier = Modifier
                                 .fillMaxSize()
+                                .semantics { contentDescription = chartDescription }
                                 .pointerInput(tests, customCorePoints.toList(), activeSelectedTest) {
                                     detectTapGestures { offset ->
                                         val chartW = size.width - 45f
@@ -1061,16 +1115,16 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                             // Draw Grid & Axes
                             for (gridR in 20..50 step 10) {
                                 val gx = toX(gridR.toDouble())
-                                drawLine(Slate800, Offset(gx, 15f), Offset(gx, originY), strokeWidth = 1f)
+                                drawLine(chartGrid, Offset(gx, 15f), Offset(gx, originY), strokeWidth = 1f)
                             }
                             for (gridFc in 10..50 step 10) {
                                 val gy = toY(gridFc.toDouble())
-                                drawLine(Slate800, Offset(originX, gy), Offset(w - 10f, gy), strokeWidth = 1f)
+                                drawLine(chartGrid, Offset(originX, gy), Offset(w - 10f, gy), strokeWidth = 1f)
                             }
 
                             // Axes
-                            drawLine(Slate600, Offset(originX, originY), Offset(w - 10f, originY), strokeWidth = 2f)
-                            drawLine(Slate600, Offset(originX, originY), Offset(originX, 15f), strokeWidth = 2f)
+                            drawLine(chartAxis, Offset(originX, originY), Offset(w - 10f, originY), strokeWidth = 2f)
+                            drawLine(chartAxis, Offset(originX, originY), Offset(originX, 15f), strokeWidth = 2f)
 
                             // 1. Proceq NTC 3692 Curve
                             if (showProceqCurve) {
@@ -1082,10 +1136,10 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                                     val y = toY(fc)
                                     if (first) { pathProceq.moveTo(x, y); first = false } else { pathProceq.lineTo(x, y) }
                                 }
-                                drawPath(pathProceq, BrandSkyLight, style = Stroke(width = 3f))
+                                drawPath(pathProceq, chartPrimary, style = Stroke(width = 3f))
                             }
 
-                            // 2. NSR-10 Colombian Aggregates Curve
+                            // 2. Ajuste Empírico A - Agregados Colombianos (no normativo)
                             if (showNsr10Curve) {
                                 val pathNSR10 = Path()
                                 var first = true
@@ -1097,12 +1151,12 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                                 }
                                 drawPath(
                                     pathNSR10,
-                                    AmberGold,
+                                    chartSecondary,
                                     style = Stroke(width = 2.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 5f)))
                                 )
                             }
 
-                            // 3. ASTM C805 Polynomial
+                            // 3. Ajuste Empírico B - Polinomio Alternativo (no normativo)
                             if (showAstmCurve) {
                                 val pathAstm = Path()
                                 var first = true
@@ -1136,7 +1190,7 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                                     val y = toY(fc)
                                     if (first) { pathElement.moveTo(x, y); first = false } else { pathElement.lineTo(x, y) }
                                 }
-                                drawPath(pathElement, EmeraldSuccess, style = Stroke(width = 4f))
+                                drawPath(pathElement, chartTertiary, style = Stroke(width = 4f))
 
                                 // Uncertainty Band (+/- U)
                                 if (showUncertaintyBand) {
@@ -1172,7 +1226,7 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                                 // Target f'c Design Reference line
                                 val fcDesignY = toY(activeSelectedTest.fcDesignMpa)
                                 drawLine(
-                                    RoseAlert.copy(alpha = 0.7f),
+                                    chartError.copy(alpha = 0.7f),
                                     Offset(originX, fcDesignY),
                                     Offset(w - 10f, fcDesignY),
                                     strokeWidth = 2f,
@@ -1182,8 +1236,8 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                                 // Element point projection dashed lines
                                 val elX = toX(activeSelectedTest.meanCorrected.coerceIn(minR, maxR))
                                 val elY = toY(activeSelectedTest.estimatedFcMpa.coerceIn(minFc, maxFc))
-                                drawLine(EmeraldSuccess.copy(alpha = 0.6f), Offset(elX, originY), Offset(elX, elY), strokeWidth = 1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))
-                                drawLine(EmeraldSuccess.copy(alpha = 0.6f), Offset(originX, elY), Offset(elX, elY), strokeWidth = 1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))
+                                drawLine(chartTertiary.copy(alpha = 0.6f), Offset(elX, originY), Offset(elX, elY), strokeWidth = 1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))
+                                drawLine(chartTertiary.copy(alpha = 0.6f), Offset(originX, elY), Offset(elX, elY), strokeWidth = 1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))
                             }
 
                             // 5. Test Points
@@ -1202,17 +1256,18 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                                         val py = toY(test.estimatedFcMpa.coerceIn(minFc, maxFc))
 
                                         val pointColor = when (test.status) {
-                                            TestStatus.CUMPLE -> EmeraldSuccess
-                                            TestStatus.DUDOSO -> AmberGold
-                                            TestStatus.NO_CUMPLE -> RoseAlert
-                                            TestStatus.INVALIDO -> Color(0xFF8B5CF6)
+                                            TestStatus.CUMPLE -> chartTertiary
+                                            TestStatus.DUDOSO -> chartSecondary
+                                            TestStatus.NO_CUMPLE -> chartError
+                                            TestStatus.INVALIDO -> InvalidStatusColor
+                                            TestStatus.DIAGNOSTICO -> chartPrimary
                                         }
 
                                         val isHighlighted = selectedTestOnChart?.id == test.id
                                         val radius = if (isHighlighted) 9f else 6f
 
                                         drawCircle(color = pointColor, radius = radius, center = Offset(px, py))
-                                        drawCircle(color = Color.White, radius = radius + 1.5f, center = Offset(px, py), style = Stroke(width = if (isHighlighted) 2.5f else 1.5f))
+                                        drawCircle(color = chartPointStroke, radius = radius + 1.5f, center = Offset(px, py), style = Stroke(width = if (isHighlighted) 2.5f else 1.5f))
                                     }
                                 }
                             }
@@ -1231,8 +1286,8 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                                         lineTo(px - dSize, py)
                                         close()
                                     }
-                                    drawPath(diamondPath, AmberGold)
-                                    drawPath(diamondPath, Slate950, style = Stroke(width = 1.5f))
+                                    drawPath(diamondPath, chartSecondary)
+                                    drawPath(diamondPath, chartDiamondStroke, style = Stroke(width = 1.5f))
                                 }
                             }
                         }
@@ -1247,30 +1302,30 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                     ) {
                         if (showProceqCurve) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(modifier = Modifier.size(12.dp, 3.dp).background(BrandSkyLight))
+                                Box(modifier = Modifier.size(12.dp, 3.dp).background(MaterialTheme.colorScheme.primary))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("NTC 3692", style = MaterialTheme.typography.labelSmall, color = Slate300, fontSize = 10.sp)
+                                Text("NTC 3692", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                             }
                         }
                         if (showNsr10Curve) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(modifier = Modifier.size(12.dp, 3.dp).background(AmberGold))
+                                Box(modifier = Modifier.size(12.dp, 3.dp).background(MaterialTheme.colorScheme.secondary))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("NSR-10 Col.", style = MaterialTheme.typography.labelSmall, color = Slate300, fontSize = 10.sp)
+                                Text("NSR-10 Col.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                             }
                         }
                         if (activeSelectedTest != null && showElementCurve) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(modifier = Modifier.size(12.dp, 3.dp).background(EmeraldSuccess))
+                                Box(modifier = Modifier.size(12.dp, 3.dp).background(MaterialTheme.colorScheme.tertiary))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Curva Elemento", style = MaterialTheme.typography.labelSmall, color = EmeraldSuccess, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text("Curva Elemento", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                         if (showCorePoints && customCorePoints.isNotEmpty()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(modifier = Modifier.size(8.dp).background(AmberGold, RoundedCornerShape(2.dp)))
+                                Box(modifier = Modifier.size(8.dp).background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(2.dp)))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Núcleos Diamantados", style = MaterialTheme.typography.labelSmall, color = AmberGold, fontSize = 10.sp)
+                                Text("Núcleos Diamantados", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary, fontSize = 12.sp)
                             }
                         }
                     }
@@ -1283,8 +1338,8 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
             item {
                 Card(
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Slate850),
-                    border = BorderStroke(1.dp, EmeraldSuccess.copy(alpha = 0.6f)),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
@@ -1294,17 +1349,18 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Surface(shape = RoundedCornerShape(6.dp), color = EmeraldSuccess.copy(alpha = 0.2f)) {
-                                    Text(test.elementTag, fontWeight = FontWeight.Black, color = EmeraldSuccess, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
+                                Surface(shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f)) {
+                                    Text(test.elementTag, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
                                 }
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(test.elementType.label, fontWeight = FontWeight.Bold, color = Color.White)
+                                Text(test.elementType.label, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                             }
                             Text("${test.status.label} (${test.complianceRatio}%)", fontWeight = FontWeight.Black, color = when(test.status) {
-                                TestStatus.CUMPLE -> EmeraldSuccess
-                                TestStatus.DUDOSO -> AmberGold
-                                TestStatus.NO_CUMPLE -> RoseAlert
-                                TestStatus.INVALIDO -> Color(0xFF8B5CF6)
+                                TestStatus.CUMPLE -> MaterialTheme.colorScheme.tertiary
+                                TestStatus.DUDOSO -> MaterialTheme.colorScheme.secondary
+                                TestStatus.NO_CUMPLE -> MaterialTheme.colorScheme.error
+                                TestStatus.INVALIDO -> InvalidStatusColor
+                                TestStatus.DIAGNOSTICO -> MaterialTheme.colorScheme.primary
                             })
                         }
 
@@ -1313,40 +1369,40 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                         // Metrological parameters table
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column {
-                                Text("Curva / Modelo:", style = MaterialTheme.typography.labelSmall, color = Slate400)
-                                Text(test.curveModel.label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = Slate100)
-                                Text("Ecuación: ${test.statusNotes.let { test.curveModel.formula }}", style = MaterialTheme.typography.labelSmall, color = AmberGold, fontFamily = FontFamily.Monospace, fontSize = 10.sp)
+                                Text("Curva / Modelo:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(test.curveModel.label, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                Text("Ecuación: ${test.statusNotes.let { test.curveModel.formula }}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
                             }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text("f'c Estimado (± U):", style = MaterialTheme.typography.labelSmall, color = Slate400)
-                                Text("${test.estimatedFcMpa} ± ${test.uncertaintyMpa} MPa", fontWeight = FontWeight.Black, color = BrandSkyLight, fontSize = 15.sp)
-                                Text("${test.estimatedFcPsi} PSI (Diseño: ${test.fcDesignMpa} MPa)", style = MaterialTheme.typography.labelSmall, color = Slate300)
+                                Text("f'c Estimado (± U):", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${test.estimatedFcMpa} ± ${test.uncertaintyMpa} MPa", fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary, fontSize = 15.sp)
+                                Text("${test.estimatedFcPsi} PSI (Diseño: ${test.fcDesignMpa} MPa)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
 
                         Spacer(modifier = Modifier.height(8.dp))
-                        HorizontalDivider(color = Slate700)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Rebote: R_crudo=${test.meanRaw} (ΔR=${test.correctionAngle}) → R_corr=${test.meanCorrected}", style = MaterialTheme.typography.labelSmall, color = Slate300)
-                            Text("CV: ${test.cov}% | s: ${test.stdDev}", style = MaterialTheme.typography.labelSmall, color = Slate300)
+                            Text("Rebote: R_crudo=${test.meanRaw} (ΔR=${test.correctionAngle}) → R_corr=${test.meanCorrected}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("CV: ${test.cov}% | s: ${test.stdDev}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
 
                         if (test.carbonationDepthMm > 0.0 || test.ultrasonicPulseVelocity > 0.0) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 if (test.carbonationDepthMm > 0.0) {
-                                    Text("Carbonatación: ${test.carbonationDepthMm} mm", style = MaterialTheme.typography.labelSmall, color = Slate400)
+                                    Text("Carbonatación: ${test.carbonationDepthMm} mm", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 if (test.ultrasonicPulseVelocity > 0.0) {
-                                    Text("UPV SonReb: ${test.ultrasonicPulseVelocity} km/s", style = MaterialTheme.typography.labelSmall, color = BrandSkyLight)
+                                    Text("UPV SonReb: ${test.ultrasonicPulseVelocity} km/s", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                 }
                             }
                         }
 
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text(test.statusNotes, style = MaterialTheme.typography.bodySmall, color = Slate300, fontSize = 11.sp)
+                        Text(test.statusNotes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                     }
                 }
             }
@@ -1357,7 +1413,7 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
             item {
                 Card(
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Slate900),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
@@ -1367,11 +1423,11 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Engineering, contentDescription = null, tint = AmberGold, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Default.Engineering, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Datos de Calibración In-Situ (Núcleos NTC 3658)", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 14.sp)
+                                Text(stringResource(R.string.cores_title), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, modifier = Modifier.weight(1f, fill = false).semantics { heading() })
                             }
-                            Text("${customCorePoints.size} puntos", style = MaterialTheme.typography.labelSmall, color = Slate400)
+                            Text(stringResource(R.string.cores_count, customCorePoints.size), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
 
                         Spacer(modifier = Modifier.height(8.dp))
@@ -1381,20 +1437,19 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 4.dp)
-                                    .background(Slate850, RoundedCornerShape(8.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(8.dp))
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column {
-                                    Text(cp.source, fontWeight = FontWeight.Bold, color = Slate200, fontSize = 12.sp)
-                                    Text("Rebote Schmidt R = ${cp.rebound} → f'c Núcleo = ${cp.fcMpa} MPa (${SclerometryNorms.mpaToPsi(cp.fcMpa)} PSI)", style = MaterialTheme.typography.labelSmall, color = AmberGold)
+                                    Text(cp.source, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
+                                    Text("Rebote Schmidt R = ${cp.rebound} → f'c Núcleo = ${cp.fcMpa} MPa (${SclerometryNorms.mpaToPsi(cp.fcMpa)} PSI)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                                 }
                                 IconButton(
-                                    onClick = { customCorePoints.remove(cp) },
-                                    modifier = Modifier.size(24.dp)
+                                    onClick = { customCorePoints.remove(cp) }
                                 ) {
-                                    Icon(Icons.Default.DeleteOutline, contentDescription = "Eliminar", tint = RoseAlert, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.DeleteOutline, contentDescription = stringResource(R.string.cd_delete_core, cp.source), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
                                 }
                             }
                         }
@@ -1406,12 +1461,12 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
         // 6. Comparative Model Table
         item {
             Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Slate900),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    Text("Comparativa Normativa de Modelos (NTC 3692 / NSR-10 / ASTM)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(stringResource(R.string.models_compare_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
                     Spacer(modifier = Modifier.height(8.dp))
 
                     val referencePoints = listOf(20, 25, 30, 35, 40, 45, 50)
@@ -1424,12 +1479,12 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Rebote R=$r", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = Slate200)
-                            Text("NTC: $fcNtc MPa", style = MaterialTheme.typography.bodySmall, color = BrandSkyLight)
-                            Text("NSR-10: $fcCol MPa", style = MaterialTheme.typography.bodySmall, color = AmberGold)
-                            Text("ASTM: $fcAstm MPa", style = MaterialTheme.typography.bodySmall, color = Color(0xFFC084FC))
+                            Text("Rebote R=$r", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text("NTC: $fcNtc MPa", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            Text("Ajuste A: $fcCol MPa", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                            Text("Ajuste B: $fcAstm MPa", style = MaterialTheme.typography.bodySmall, color = Color(0xFFC084FC))
                         }
-                        HorizontalDivider(color = Slate800)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
                     }
                 }
             }
@@ -1446,17 +1501,17 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
             onDismissRequest = { showAddPointDialog = false },
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.AddCircle, contentDescription = null, tint = EmeraldSuccess)
+                    Icon(Icons.Default.AddCircle, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Agregar Dato de Calibración / Núcleo", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.add_core_title), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "Ingresa los resultados del ensayo de compresión en núcleo diamantado o correlación local:",
+                        stringResource(R.string.add_core_body),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Slate300
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     OutlinedTextField(
                         value = newRebound,
@@ -1498,17 +1553,17 @@ fun CurveViewerTab(tests: List<SclerometryTest>, project: Project) {
                         )
                         showAddPointDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldSuccess)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary, contentColor = MaterialTheme.colorScheme.onTertiary)
                 ) {
-                    Text("Agregar al Gráfico", color = Slate950, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.add_core_confirm), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showAddPointDialog = false }) {
-                    Text("Cancelar", color = Slate400)
+                    Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
-            containerColor = Slate900
+            containerColor = MaterialTheme.colorScheme.surface
         )
     }
 }
@@ -1525,12 +1580,12 @@ fun AnalyticsTab(tests: List<SclerometryTest>) {
         // Status Distribution Card
         item {
             Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Slate900),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Distribución de Conformidad Estructural", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(stringResource(R.string.stats_distribution_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
                     Spacer(modifier = Modifier.height(12.dp))
 
                     val complies = tests.count { it.status == TestStatus.CUMPLE }
@@ -1540,10 +1595,10 @@ fun AnalyticsTab(tests: List<SclerometryTest>) {
                     val total = tests.size.coerceAtLeast(1)
 
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        StatusProgressBar(label = "Conforme (≥ 95% f'c diseño)", count = complies, total = total, color = EmeraldSuccess)
-                        StatusProgressBar(label = "Zona Dudosa (80% - 95% f'c) NSR-10", count = doubtful, total = total, color = AmberGold)
-                        StatusProgressBar(label = "No Conforme (< 80% f'c)", count = fail, total = total, color = RoseAlert)
-                        StatusProgressBar(label = "Inválido (Dispersión > 6)", count = invalid, total = total, color = Color(0xFF8B5CF6))
+                        StatusProgressBar(label = "Conforme (≥ 95% f'c diseño)", count = complies, total = total, color = MaterialTheme.colorScheme.tertiary)
+                        StatusProgressBar(label = "Zona Dudosa (80% - 95% f'c) NSR-10", count = doubtful, total = total, color = MaterialTheme.colorScheme.secondary)
+                        StatusProgressBar(label = "No Conforme (< 80% f'c)", count = fail, total = total, color = MaterialTheme.colorScheme.error)
+                        StatusProgressBar(label = "Inválido (Dispersión > 6)", count = invalid, total = total, color = InvalidStatusColor)
                     }
                 }
             }
@@ -1552,12 +1607,12 @@ fun AnalyticsTab(tests: List<SclerometryTest>) {
         // Typology Summary Breakdown
         item {
             Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Slate900),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Resumen de Resistencia por Tipología", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(stringResource(R.string.stats_typology_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
                     Spacer(modifier = Modifier.height(10.dp))
 
                     ElementType.entries.forEach { type ->
@@ -1570,7 +1625,7 @@ fun AnalyticsTab(tests: List<SclerometryTest>) {
 
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
-                                color = Slate850,
+                                color = MaterialTheme.colorScheme.surfaceContainer,
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                             ) {
                                 Row(
@@ -1579,12 +1634,12 @@ fun AnalyticsTab(tests: List<SclerometryTest>) {
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column {
-                                        Text(type.label, fontWeight = FontWeight.Bold, color = Color.White)
-                                        Text("${typeTests.size} ensayos | Rebote prom: $avgR", style = MaterialTheme.typography.labelSmall, color = Slate400)
+                                        Text(type.label, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                        Text("${typeTests.size} ensayos | Rebote prom: $avgR", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Column(horizontalAlignment = Alignment.End) {
-                                        Text("$avgFc MPa", fontWeight = FontWeight.Black, color = BrandSkyLight)
-                                        Text("$typeRate% conforme", style = MaterialTheme.typography.labelSmall, color = if (typeRate >= 90) EmeraldSuccess else AmberGold)
+                                        Text("$avgFc MPa", fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                                        Text("$typeRate% conforme", style = MaterialTheme.typography.labelSmall, color = if (typeRate >= 90) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary)
                                     }
                                 }
                             }
@@ -1601,14 +1656,14 @@ fun StatusProgressBar(label: String, count: Int, total: Int, color: Color) {
     val pct = (count.toFloat() / total.toFloat()).coerceIn(0f, 1f)
     Column {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, style = MaterialTheme.typography.bodySmall, color = Slate300)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("$count (${(pct * 100).roundToInt()}%)", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = color)
         }
         Spacer(modifier = Modifier.height(4.dp))
         LinearProgressIndicator(
             progress = { pct },
             color = color,
-            trackColor = Slate800,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
         )
     }
@@ -1618,7 +1673,7 @@ fun StatusProgressBar(label: String, count: Int, total: Int, color: Color) {
 // TAB 3: PHOTO GALLERY
 // ----------------------------------------------------
 @Composable
-fun PhotoGalleryTab(tests: List<SclerometryTest>) {
+fun PhotoGalleryTab(tests: List<SclerometryTest>, project: Project) {
     val allPhotosWithTest = remember(tests) {
         val list = mutableListOf<Pair<TestPhoto, SclerometryTest>>()
         tests.forEach { test ->
@@ -1628,28 +1683,30 @@ fun PhotoGalleryTab(tests: List<SclerometryTest>) {
         }
         list
     }
+    val hasGeneralPhoto = project.photoUrl != null
 
     var selectedPhotoPair by remember { mutableStateOf<Pair<TestPhoto, SclerometryTest>?>(null) }
+    var showGeneralPhoto by remember { mutableStateOf(false) }
 
-    if (allPhotosWithTest.isEmpty()) {
+    if (allPhotosWithTest.isEmpty() && !hasGeneralPhoto) {
         Box(
             modifier = Modifier.fillMaxSize().padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
             Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Slate900),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(Icons.Default.PhotoCamera, contentDescription = null, tint = Slate500, modifier = Modifier.size(48.dp))
+                    Icon(Icons.Default.PhotoCamera, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text("No hay fotos registradas en este proyecto", style = MaterialTheme.typography.titleMedium, color = Slate200)
+                    Text(stringResource(R.string.photos_empty_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("Al registrar o editar un ensayo puedes adjuntar fotos de la superficie y del elemento.", style = MaterialTheme.typography.bodySmall, color = Slate400, textAlign = TextAlign.Center)
+                    Text(stringResource(R.string.photos_empty_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -1660,35 +1717,72 @@ fun PhotoGalleryTab(tests: List<SclerometryTest>) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            if (hasGeneralPhoto) {
+                item {
+                    val viewGeneralPhotoLabel = stringResource(R.string.cd_view_photo, project.name)
+                    Card(
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClickLabel = viewGeneralPhotoLabel, role = Role.Button) { showGeneralPhoto = true }
+                    ) {
+                        Column {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(120.dp)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.Photo, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(36.dp))
+                                Surface(
+                                    shape = RoundedCornerShape(4.dp),
+                                    color = PHOTO_OVERLAY_BG,
+                                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp)
+                                ) {
+                                    Text(stringResource(R.string.photos_general_label), style = MaterialTheme.typography.labelSmall, color = PHOTO_OVERLAY_FG, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                                }
+                            }
+                            Column(modifier = Modifier.padding(8.dp)) {
+                                Text(project.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(project.location, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
+            }
             items(allPhotosWithTest) { (photo, test) ->
+                val viewPhotoLabel = stringResource(R.string.cd_view_photo, test.elementTag)
                 Card(
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = Slate900),
-                    border = BorderStroke(1.dp, Slate800),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { selectedPhotoPair = photo to test }
+                        .clickable(onClickLabel = viewPhotoLabel, role = Role.Button) { selectedPhotoPair = photo to test }
                 ) {
                     Column {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(120.dp)
-                                .background(Slate800),
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.Photo, contentDescription = null, tint = Slate500, modifier = Modifier.size(36.dp))
+                            Icon(Icons.Default.Photo, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(36.dp))
                             Surface(
                                 shape = RoundedCornerShape(4.dp),
-                                color = Slate950.copy(alpha = 0.8f),
+                                color = PHOTO_OVERLAY_BG,
                                 modifier = Modifier.align(Alignment.TopStart).padding(6.dp)
                             ) {
-                                Text(test.elementTag, style = MaterialTheme.typography.labelSmall, color = Color.White, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                                Text(test.elementTag, style = MaterialTheme.typography.labelSmall, color = PHOTO_OVERLAY_FG, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                             }
                         }
                         Column(modifier = Modifier.padding(8.dp)) {
-                            Text(test.elementType.label, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = Slate100)
-                            Text("${test.estimatedFcMpa} MPa (${test.status.label})", style = MaterialTheme.typography.labelSmall, color = BrandSkyLight)
+                            Text(test.elementType.label, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                            Text("${test.estimatedFcMpa} MPa (${test.status.label})", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -1701,7 +1795,7 @@ fun PhotoGalleryTab(tests: List<SclerometryTest>) {
         AlertDialog(
             onDismissRequest = { selectedPhotoPair = null },
             title = {
-                Text("Elemento ${test.elementTag} (${test.elementType.label})", fontWeight = FontWeight.Bold, color = Slate100)
+                Text("Elemento ${test.elementTag} (${test.elementType.label})", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1709,22 +1803,59 @@ fun PhotoGalleryTab(tests: List<SclerometryTest>) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(200.dp)
-                            .background(Slate800, RoundedCornerShape(8.dp)),
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(8.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.Image, contentDescription = null, tint = Slate400, modifier = Modifier.size(48.dp))
+                        Icon(Icons.Default.Image, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
                     }
-                    Text("Ubicación: ${test.levelAxis}", style = MaterialTheme.typography.bodySmall, color = Slate300)
-                    Text("Rebote Corregido: ${test.meanCorrected} | f'c Estimado: ${test.estimatedFcMpa} MPa (${test.estimatedFcPsi} PSI)", style = MaterialTheme.typography.bodySmall, color = BrandSkyLight)
-                    Text("Estado: ${test.status.label} (${test.complianceRatio}%)", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = if (test.status == TestStatus.CUMPLE) EmeraldSuccess else AmberGold)
+                    Text("Ubicación: ${test.levelAxis}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Rebote Corregido: ${test.meanCorrected} | f'c Estimado: ${test.estimatedFcMpa} MPa (${test.estimatedFcPsi} PSI)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    Text("Estado: ${test.status.label} (${test.complianceRatio}%)", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = if (test.status == TestStatus.CUMPLE) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary)
                 }
             },
             confirmButton = {
                 Button(onClick = { selectedPhotoPair = null }) {
-                    Text("Cerrar")
+                    Text(stringResource(R.string.action_close))
                 }
             },
-            containerColor = Slate900
+            containerColor = MaterialTheme.colorScheme.surface
+        )
+    }
+
+    // General Project Photo Dialog
+    if (showGeneralPhoto) {
+        AlertDialog(
+            onDismissRequest = { showGeneralPhoto = false },
+            title = {
+                Text(project.name, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(8.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Image, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
+                    }
+                    Text("Ubicación: ${project.location}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (project.gpsLat != null && project.gpsLng != null) {
+                        Text("GPS: ${project.gpsLat}, ${project.gpsLng}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = { showGeneralPhoto = false }) {
+                    Text(stringResource(R.string.action_close))
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surface
         )
     }
 }
+
+// Etiqueta sobre miniatura de foto: contraste fijo (no depende del tema) porque va encima de una imagen.
+private val PHOTO_OVERLAY_BG = Color.Black.copy(alpha = 0.7f)
+private val PHOTO_OVERLAY_FG = Color.White

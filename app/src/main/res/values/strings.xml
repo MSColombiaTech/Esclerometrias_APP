@@ -1,3 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Esclerometría Pro Colombia</string>
+
+    <!-- Acciones comunes -->
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_done">Listo</string>
+    <string name="action_understood">Entendido</string>
+
+    <!-- Barra superior -->
+    <string name="brand_name">Esclerometría</string>
+    <string name="brand_suffix">PRO</string>
+    <string name="brand_norms">🇨🇴 NTC 3692 / NSR-10</string>
+    <string name="topbar_projects">Proyectos</string>
+    <string name="topbar_view_all_projects">Ver todos los proyectos</string>
+    <string name="topbar_new_project">+ Nuevo proyecto</string>
+    <string name="topbar_new_test_short">Ensayo</string>
+
+    <!-- Descripciones de contenido (TalkBack) -->
+    <string name="cd_go_to_projects">Ir a la lista de proyectos</string>
+    <string name="cd_back_to_projects">Volver a proyectos</string>
+    <string name="cd_quick_calculator">Calculadora rápida</string>
+    <string name="cd_normative_guide">Guía normativa</string>
+    <string name="cd_technical_report">Generar informe técnico</string>
+    <string name="cd_project_selector">Seleccionar proyecto. Actual: %1$s</string>
+    <string name="cd_clear_search">Limpiar búsqueda</string>
+    <string name="cd_open_project">Abrir proyecto %1$s</string>
+    <string name="cd_report_for">Informe técnico de %1$s</string>
+    <string name="cd_edit_project">Editar proyecto</string>
+    <string name="cd_edit_project_named">Editar proyecto %1$s</string>
+    <string name="cd_delete_project_named">Eliminar proyecto %1$s</string>
+    <string name="cd_edit_test">Editar ensayo %1$s</string>
+    <string name="cd_delete_test">Eliminar ensayo %1$s</string>
+    <string name="cd_delete_core">Eliminar núcleo %1$s</string>
+    <string name="cd_view_photo">Ver foto del elemento %1$s</string>
+    <string name="cd_reading_input">Lectura de rebote %1$d de %2$d</string>
+    <string name="cd_reading_input_excluded">Lectura de rebote %1$d de %2$d, descartada por dispersión</string>
+    <string name="cd_chart_curves">Gráfico de curvas de calibración: rebote corregido frente a resistencia estimada. Toque un punto para seleccionar el ensayo.</string>
+
+    <!-- Etiquetas de proyecto -->
+    <string name="label_client">Cliente: %1$s</string>
+    <string name="label_contractor">Contratista: %1$s</string>
+    <string name="label_engineer">Ingeniero: %1$s</string>
+    <string name="label_hammer">Esclerómetro: %1$s</string>
+
+    <!-- Lista de proyectos -->
+    <string name="list_new_project">Nuevo proyecto</string>
+    <string name="list_banner_badge">🇨🇴 Normativa colombiana NTC 3692 / NSR-10</string>
+    <string name="list_banner_title">Proyectos de esclerometría en concreto</string>
+    <string name="list_banner_body">Control de calidad no destructivo, calibración de curvas de rebote Schmidt, registro fotográfico y reportes de obra conforme a NTC 3692 y NSR-10.</string>
+    <string name="list_search_label">Buscar proyectos</string>
+    <string name="list_search_hint">Código, obra, cliente o municipio…</string>
+    <string name="list_registered_count">Obras registradas (%1$d)</string>
+    <string name="list_total_tests">%1$d ensayos totales</string>
+    <string name="list_empty_title">No se encontraron proyectos</string>
+    <string name="list_empty_body">Intenta con otro término o crea un nuevo proyecto de obra.</string>
+    <string name="list_delete_title">¿Eliminar proyecto?</string>
+    <string name="list_delete_body">Se eliminará el proyecto \"%1$s\" (%2$s) y todos sus ensayos registrados de forma permanente. Esta acción no se puede deshacer.</string>
+    <string name="list_delete_confirm">Eliminar obra</string>
+    <string name="list_elements_count">%1$d elementos</string>
+
+    <!-- KPIs -->
+    <string name="kpi_tests">Ensayos</string>
+    <string name="kpi_compliance">Conformidad</string>
+    <string name="kpi_avg_fc">f\'c promedio</string>
+    <string name="kpi_doubtful_fail">Dudosos / Falla</string>
+
+    <!-- Detalle de proyecto -->
+    <string name="detail_tab_tests">Ensayos (%1$d)</string>
+    <string name="detail_tab_curves">Curvas NTC 3692</string>
+    <string name="detail_tab_stats">Estadísticas NSR-10</string>
+    <string name="detail_tab_photos">Fotos (%1$d)</string>
+    <string name="detail_new_test">Nuevo ensayo</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_all_count">Todos (%1$d)</string>
+    <string name="filter_all_status">Todos los estados</string>
+    <string name="tests_empty_title">No hay ensayos en esta categoría</string>
+    <string name="tests_empty_body">Registra un nuevo ensayo con 10 lecturas de impacto.</string>
+    <string name="tests_delete_title">¿Eliminar ensayo?</string>
+    <string name="tests_delete_body">Se eliminará el ensayo del elemento \"%1$s\" (%2$s) de forma permanente. Esta acción no se puede deshacer.</string>
+    <string name="test_card_readings">Lecturas de rebote Schmidt (%1$d impactos):</string>
+    <string name="test_card_discarded">⚠️ Se descartaron %1$d lectura(s) por diferir más de 6 unidades del promedio preliminar.</string>
+    <string name="test_card_r_corrected">R corregido</string>
+    <string name="test_card_fc_vs_design">f\'c estimado vs diseño</string>
+    <string name="test_card_note">Nota: %1$s</string>
+    <string name="test_card_operator">Operador: %1$s</string>
+
+    <!-- Curvas -->
+    <string name="curves_title">Curvas por elemento analizado (NSR-10 / NTC 3692)</string>
+    <string name="curves_subtitle">Visualiza la correlación específica calibrada para cada elemento estructural.</string>
+    <string name="curves_select_element">Seleccionar elemento a analizar:</string>
+    <string name="curves_all_elements">🌐 Todos los elementos (%1$d)</string>
+    <string name="curves_options">Opciones: agregar o quitar datos</string>
+    <string name="curves_add_core">Agregar núcleo</string>
+    <string name="curves_filter_points">Filtrar puntos:</string>
+    <string name="chart_title_element">Curva de calibración: %1$s (%2$s)</string>
+    <string name="chart_title_all">Curvas de calibración y resistencia (NTC 3692 / NSR-10)</string>
+    <string name="cores_title">Datos de calibración in situ (núcleos NTC 3658)</string>
+    <string name="cores_count">%1$d puntos</string>
+    <string name="models_compare_title">Comparativa normativa de modelos (NTC 3692 / NSR-10 / ASTM)</string>
+    <string name="add_core_title">Agregar dato de calibración / núcleo</string>
+    <string name="add_core_body">Ingresa los resultados del ensayo de compresión en núcleo diamantado o correlación local:</string>
+    <string name="add_core_confirm">Agregar al gráfico</string>
+
+    <!-- Estadísticas y fotos -->
+    <string name="stats_distribution_title">Distribución de conformidad estructural</string>
+    <string name="stats_typology_title">Resumen de resistencia por tipología</string>
+    <string name="photos_empty_title">No hay fotos registradas en este proyecto</string>
+    <string name="photos_empty_body">Al registrar o editar un ensayo puedes adjuntar fotos de la superficie y del elemento.</string>
+    <string name="photos_general_label">General</string>
+
+    <!-- Formulario de ensayo -->
+    <string name="test_form_title_new">Nuevo ensayo de esclerometría</string>
+    <string name="test_form_title_edit">Editar ensayo: %1$s</string>
+    <string name="test_form_section_element">1. Identificación del elemento estructural</string>
+    <string name="test_form_element_code">Código elemento *</string>
+    <string name="test_form_element_code_hint">ej: C-101, V-202</string>
+    <string name="test_form_element_type">Tipo de elemento</string>
+    <string name="test_form_level_axis">Nivel / eje / ubicación</string>
+    <string name="test_form_level_axis_hint">ej: Nivel 2 / Eje A-1 (cara norte)</string>
+    <string name="test_form_section_concrete">2. Especificación del concreto</string>
+    <string name="test_form_fc_presets">Resistencia de diseño f\'c:</string>
+    <string name="test_form_fc_design">f\'c diseño (MPa)</string>
+    <string name="test_form_fc_diagnostic">🔍 Sin f\'c de diseño (Diagnóstico)</string>
+    <string name="test_form_fc_diagnostic_notice">ℹ️ Modo Diagnóstico Activado: Se estimará la resistencia in-situ (MPa, PSI, kg/cm²) mediante la curva de calibración del esclerómetro, sin emitir calificación de conformidad porcentual.</string>
+    <string name="test_form_age_days">Edad del concreto (días)</string>
+    <string name="test_form_section_angle">3. Ángulo de impacto Schmidt (NTC 3692)</string>
+    <string name="test_form_section_curve">4. Curva de calibración y parámetros por elemento</string>
+    <string name="test_form_curve_model">Modelo de correlación</string>
+    <string name="test_form_active_equation">Ecuación activa: %1$s</string>
+    <string name="test_form_coef_a">Coeficiente a</string>
+    <string name="test_form_coef_b">Exponente b</string>
+    <string name="test_form_fit_cores">Ajustar con núcleos</string>
+    <string name="test_form_upv">Velocidad de pulso ultrasónico UPV (km/s)</string>
+    <string name="test_form_upv_hint">ej: 4.15 km/s (NTC 4325)</string>
+    <string name="test_form_carbonation">Profundidad de carbonatación (mm)</string>
+    <string name="test_form_carbonation_hint">0 a 10 mm (fenolftaleína)</string>
+    <string name="test_form_moisture">Estado de humedad</string>
+    <string name="test_form_moisture_dry">Seco al aire (factor 1.00)</string>
+    <string name="test_form_moisture_wet">Húmedo / saturado (factor 1.15)</string>
+    <string name="test_form_section_readings">5. Lecturas de rebote (10 impactos)</string>
+    <string name="test_form_simulate">Generar simulación</string>
+    <string name="test_form_readings_hint">Escribe cada lectura (2 dígitos); el cursor avanza solo al siguiente campo.</string>
+    <string name="test_form_section_photos">6. Registro Fotográfico de Campo (%1$d)</string>
+    <string name="test_form_add_photo">Tomar / Subir Foto</string>
+    <string name="test_form_photos_empty">No has adjuntado fotos de este elemento todavía. Puedes tomar fotos de la cuadrícula de impacto o del elemento estructural.</string>
+    <string name="test_form_operator">Técnico / operador</string>
+    <string name="test_form_notes">Observaciones de campo</string>
+    <string name="test_form_notes_hint">ej: Superficie pulida con piedra de carborundo, sonido seco y metálico…</string>
+    <string name="test_form_save">Guardar ensayo</string>
+    <string name="test_form_element_tag_required_title">Falta el código del elemento</string>
+    <string name="test_form_element_tag_required_message">Por favor especifica el código o identificación del elemento (ej: C-101).</string>
+
+    <!-- Regresión por núcleos -->
+    <string name="core_fit_title">Regresión por núcleos in situ (ISO 1920-7)</string>
+    <string name="core_fit_body">Ingresa los pares [rebote : f\'c núcleo (MPa)] obtenidos de ensayos destructivos (NTC 3658 / ASTM C42), separados por punto y coma:</string>
+    <string name="core_fit_input_label">Pares rebote : f\'c</string>
+    <string name="core_fit_input_hint">ej: 30:22.5; 35:31.0; 40:39.5</string>
+    <string name="core_fit_curve">Curva ajustada: f\'c = %1$s · R^%2$s</string>
+    <string name="core_fit_r2">Coeficiente de determinación R² = %1$s</string>
+    <string name="core_fit_apply">Aplicar al elemento</string>
+
+    <!-- Tarjeta de cálculo en vivo -->
+    <string name="live_card_title">Evaluación metrológica NTC 3692 / NSR-10</string>
+    <string name="live_card_r_corrected">Rebote corregido (R_corr)</string>
+    <string name="live_card_fc_estimated">f\'c estimado (± U)</string>
+
+    <!-- Informe -->
+    <string name="export_title">Informe técnico de esclerometría</string>
+    <string name="export_subtitle">Formato oficial NTC 3692 / NSR-10</string>
+    <string name="export_copy">Copiar</string>
+    <string name="export_share">Compartir</string>
+    <string name="export_share_title">Informe esclerometría %1$s</string>
+    <string name="export_share_chooser">Compartir informe técnico</string>
+
+    <!-- Proyecto -->
+    <string name="project_form_title_new">Nuevo proyecto de obra</string>
+    <string name="project_form_title_edit">Editar proyecto: %1$s</string>
+    <string name="project_form_create">Crear proyecto</string>
+    <string name="project_form_save">Guardar cambios</string>
+    <string name="project_form_name_required_title">Falta el nombre de la obra</string>
+    <string name="project_form_name_required_message">Por favor ingresa el nombre de la obra o proyecto.</string>
+
+    <!-- Calculadora y normativa -->
+    <string name="calc_title">Calculadora rápida NTC 3692</string>
+    <string name="calc_subtitle">Estimación de f\'c inmediata en obra</string>
+    <string name="calc_angle">Ángulo de impacto:</string>
+    <string name="calc_fc_design">f\'c de diseño de referencia (MPa)</string>
+    <string name="calc_readings">10 lecturas de impacto:</string>
+    <string name="calc_random">Aleatorio</string>
+    <string name="norms_title">Normativa colombiana y estándares</string>
 </resources>

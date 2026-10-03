@@ -17,6 +17,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.example.esclerometria.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,22 +59,24 @@ fun ProjectListScreen(
     }
 
     Scaffold(
-        containerColor = Slate950,
+        containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.navigationBars,
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onNewProject,
-                containerColor = AmberGold,
-                contentColor = Slate950,
+                shape = RoundedCornerShape(50),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp, pressedElevation = 2.dp),
                 modifier = Modifier.testTag("fab_new_project")
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Nuevo Proyecto")
+                    Icon(Icons.Default.Add, contentDescription = null) // el texto del FAB ya lo describe
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Nuevo Proyecto", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.list_new_project), style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
@@ -79,88 +87,79 @@ fun ProjectListScreen(
                 .fillMaxSize()
                 .padding(horizontal = 16.dp),
             contentPadding = PaddingValues(top = 16.dp, bottom = navBottom + 88.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Header Banner
+            // Large Title estilo iOS (sin tarjeta): insignia, título grande y descripción
             item {
-                Card(
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Slate900),
-                    border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(Slate700, Slate800))),
-                    modifier = Modifier.fillMaxWidth()
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 4.dp, end = 4.dp, top = 8.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(Slate850, Slate900)
-                                )
-                            )
-                            .padding(20.dp)
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = BrandSky.copy(alpha = 0.2f),
-                            border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(BrandSkyLight, BrandSky)))
-                        ) {
-                            Text(
-                                text = "🇨🇴 Normativa Colombiana NTC 3692 / NSR-10",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = BrandSkyLight,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
                         Text(
-                            text = "Proyectos de Esclerometría en Concreto",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Black,
-                            color = Color.White
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        Text(
-                            text = "Control de calidad no destructivo, calibración de curvas de rebote Schmidt, registro fotográfico y reportes de obra conforme a NTC 3692 y NSR-10.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Slate300
+                            text = stringResource(R.string.list_banner_badge),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Text(
+                        text = stringResource(R.string.list_banner_title),
+                        style = MaterialTheme.typography.headlineLarge,
+                        modifier = Modifier.semantics { heading() },
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = stringResource(R.string.list_banner_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 
-            // Search Bar
+            // Search Bar (estilo UISearchBar: campo relleno gris, sin borde)
             item {
-                OutlinedTextField(
+                val searchLabel = stringResource(R.string.list_search_label)
+                TextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Buscar por código, obra, cliente o municipio...", color = Slate400, fontSize = 13.sp) },
+                    placeholder = { Text(stringResource(R.string.list_search_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = "Buscar", tint = Slate400)
+                        Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Clear, contentDescription = "Limpiar", tint = Slate400)
+                                Icon(Icons.Default.Cancel, contentDescription = stringResource(R.string.cd_clear_search), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = Slate900,
-                        unfocusedContainerColor = Slate900,
-                        focusedBorderColor = BrandSky,
-                        unfocusedBorderColor = Slate800,
-                        focusedTextColor = Slate100,
-                        unfocusedTextColor = Slate200
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
+                        unfocusedContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        cursorColor = MaterialTheme.colorScheme.primary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .semantics { contentDescription = searchLabel }
                         .testTag("search_projects_input")
                 )
             }
@@ -173,15 +172,15 @@ fun ProjectListScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Obras Registradas (${filteredProjects.size})",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Slate200
+                        text = stringResource(R.string.list_registered_count, filteredProjects.size),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.semantics { heading() }.padding(start = 4.dp),
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "${tests.size} ensayos totales",
+                        text = stringResource(R.string.list_total_tests, tests.size),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Slate400
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -189,8 +188,8 @@ fun ProjectListScreen(
             if (filteredProjects.isEmpty()) {
                 item {
                     Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Slate900),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)
                     ) {
                         Column(
@@ -202,20 +201,20 @@ fun ProjectListScreen(
                             Icon(
                                 imageVector = Icons.Default.SearchOff,
                                 contentDescription = null,
-                                tint = Slate500,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(48.dp)
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = "No se encontraron proyectos",
+                                text = stringResource(R.string.list_empty_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                color = Slate200
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Intenta con otro término o crea un nuevo proyecto de obra.",
+                                text = stringResource(R.string.list_empty_body),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Slate400
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -247,11 +246,12 @@ fun ProjectListScreen(
     projectToDelete?.let { prj ->
         AlertDialog(
             onDismissRequest = { projectToDelete = null },
-            title = { Text("¿Eliminar Proyecto?", fontWeight = FontWeight.Bold, color = Slate100) },
+            icon = { Icon(Icons.Default.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+            title = { Text(stringResource(R.string.list_delete_title), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Text(
-                    "Se eliminará el proyecto '${prj.name}' (${prj.code}) y todos sus ensayos registrados de forma permanente.",
-                    color = Slate300
+                    stringResource(R.string.list_delete_body, prj.name, prj.code),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
             confirmButton = {
@@ -260,17 +260,18 @@ fun ProjectListScreen(
                         onDeleteProject(prj.id)
                         projectToDelete = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = RoseAlert)
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
                 ) {
-                    Text("Eliminar Obra", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.list_delete_confirm), fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { projectToDelete = null }) {
-                    Text("Cancelar", color = Slate300)
+                    Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.primary)
                 }
             },
-            containerColor = Slate900
+            containerColor = MaterialTheme.colorScheme.surface
         )
     }
 }
@@ -285,13 +286,16 @@ fun ProjectCard(
     onDelete: () -> Unit,
     onExport: () -> Unit
 ) {
+    val openLabel = stringResource(R.string.cd_open_project, project.name)
+    // Tarjeta estilo celda agrupada iOS: esquinas grandes, sin borde, plana sobre el fondo agrupado
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Slate900),
-        border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(Slate700, Slate800))),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clip(RoundedCornerShape(22.dp))
+            .clickable(onClickLabel = openLabel, role = Role.Button, onClick = onClick)
             .testTag("project_card_${project.code}")
     ) {
         Column(
@@ -306,15 +310,14 @@ fun ProjectCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = BrandSky.copy(alpha = 0.2f),
-                    border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(BrandSky, BrandSkyLight)))
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                 ) {
                     Text(
                         text = project.code,
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = BrandSkyLight,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
@@ -322,15 +325,15 @@ fun ProjectCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.Place,
-                        contentDescription = "Ubicación",
-                        tint = RoseAlert,
+                        contentDescription = null, // decorativo: el municipio se lee a continuación
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = "${project.municipality}, ${project.department}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Slate300,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -341,9 +344,8 @@ fun ProjectCard(
             // Project Title
             Text(
                 text = project.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -353,29 +355,29 @@ fun ProjectCard(
             // Metadata Lines
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    text = "Cliente: ${project.client}",
+                    text = stringResource(R.string.label_client, project.client),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate300
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "Contratista: ${project.contractor}",
+                    text = stringResource(R.string.label_contractor, project.contractor),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate400
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "Ingeniero: ${project.engineerInCharge} ${if (project.licenseNumber.isNotBlank()) "(${project.licenseNumber})" else ""}",
+                    text = stringResource(R.string.label_engineer, project.engineerInCharge) + if (project.licenseNumber.isNotBlank()) " (${project.licenseNumber})" else "",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate400
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "Esclerómetro: ${project.defaultHammerModel}",
+                    text = stringResource(R.string.label_hammer, project.defaultHammerModel),
                     style = MaterialTheme.typography.labelSmall,
-                    color = AmberGold
+                    color = MaterialTheme.colorScheme.secondary
                 )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-            HorizontalDivider(color = Slate800)
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
             Spacer(modifier = Modifier.height(12.dp))
 
             // Stats & Action Buttons Footer
@@ -387,75 +389,65 @@ fun ProjectCard(
                 // Test Stats
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column {
-                        Text("Ensayos", style = MaterialTheme.typography.labelSmall, color = Slate400)
+                        Text(stringResource(R.string.kpi_tests), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
-                            "$testsCount elementos",
+                            stringResource(R.string.list_elements_count, testsCount),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Column {
-                        Text("Conformidad", style = MaterialTheme.typography.labelSmall, color = Slate400)
+                        Text(stringResource(R.string.kpi_compliance), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             "$complianceRate%",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
-                            color = if (complianceRate >= 90) EmeraldSuccess else if (complianceRate >= 70) AmberGold else RoseAlert
+                            color = if (complianceRate >= 90) MaterialTheme.colorScheme.tertiary else if (complianceRate >= 70) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error
                         )
                     }
                 }
 
                 // Action Icons
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IconButton(
-                        onClick = onExport,
-                        modifier = Modifier.size(34.dp)
-                    ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+                    IconButton(onClick = onExport) {
                         Icon(
                             imageVector = Icons.Default.Description,
-                            contentDescription = "Informe",
-                            tint = EmeraldSuccess,
-                            modifier = Modifier.size(18.dp)
+                            contentDescription = stringResource(R.string.cd_report_for, project.name),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
 
-                    IconButton(
-                        onClick = onEdit,
-                        modifier = Modifier.size(34.dp)
-                    ) {
+                    IconButton(onClick = onEdit) {
                         Icon(
                             imageVector = Icons.Default.Edit,
-                            contentDescription = "Editar",
-                            tint = Slate300,
-                            modifier = Modifier.size(18.dp)
+                            contentDescription = stringResource(R.string.cd_edit_project_named, project.name),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
 
-                    IconButton(
-                        onClick = onDelete,
-                        modifier = Modifier.size(34.dp)
-                    ) {
+                    IconButton(onClick = onDelete) {
                         Icon(
                             imageVector = Icons.Default.DeleteOutline,
-                            contentDescription = "Eliminar",
-                            tint = RoseAlert,
-                            modifier = Modifier.size(18.dp)
+                            contentDescription = stringResource(R.string.cd_delete_project_named, project.name),
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
 
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = BrandSky.copy(alpha = 0.15f),
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clickable(onClick = onClick),
-                        contentColor = BrandSkyLight
+                        onClick = onClick,
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        modifier = Modifier.size(44.dp),
+                        contentColor = MaterialTheme.colorScheme.primary
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Default.ChevronRight,
-                                contentDescription = "Abrir Proyecto",
+                                contentDescription = openLabel,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
