@@ -1,0 +1,29 @@
+# Dependencias y builds web
+node_modules/
+dist/
+*.log
+
+# Secretos y configuración local (nunca versionar)
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.pem
+*.p12
+serviceAccount*.json
+local.properties
+
+# Android / Gradle
+.gradle/
+.kotlin/
+build/
+app/build/
+*.apk
+*.aab
+
+# IDE / SO
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
