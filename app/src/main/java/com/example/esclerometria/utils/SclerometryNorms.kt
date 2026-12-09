@@ -439,6 +439,83 @@ object SclerometryNorms {
         )
     }
 
+    /**
+     * Genera [count] lecturas de rebote realistas cuya f'c estimada cae en [minFc, maxFc] (MPa).
+     * Mismo algoritmo que la web (generateRealisticReadingsForTargetFc): busca el rebote medio que
+     * da una f'c objetivo al azar, reparte enteros con pares de perturbaciones (+d, -d) y valida
+     * (sin descartes y CV <= 6.5 %); si no valida, usa una muestra de respaldo.
+     * Se usa para demostraciones/capacitación; no sustituye lecturas de campo.
+     */
+    fun generateRealisticReadings(
+        minFc: Double,
+        maxFc: Double,
+        angle: ImpactAngle,
+        model: CurveModel,
+        customA: Double = 0.0,
+        customB: Double = 0.0,
+        customC: Double = 0.0,
+        upvKmS: Double = 0.0,
+        count: Int = 10
+    ): List<Int> {
+        var lo = if (minFc > 0) minFc else 22.0
+        var hi = if (maxFc >= lo) maxFc else 38.0
+        if (hi - lo < 0.5) {
+            lo = max(14.0, lo - 2.5)
+            hi += 2.5
+        }
+        val rnd = java.util.Random()
+        val targetFc = lo + rnd.nextDouble() * (hi - lo)
+
+        fun spread(sumTarget: Int): MutableList<Int> {
+            val base = sumTarget / count
+            val rem = sumTarget - base * count
+            return MutableList(count) { i -> if (i < rem) base + 1 else base }
+        }
+        fun fcOf(r: List<Int>) = evaluateSclerometryTest(
+            readings = r, angle = angle, fcDesignMpa = 0.0, model = model,
+            customA = customA, customB = customB, customC = customC, upvKmS = upvKmS
+        ).estimatedFcMpa
+
+        // Rebote medio (paso 0.1) cuya f'c, calculada con el motor real, queda más cerca del objetivo
+        var bestSum = 35 * count
+        var minDiff = Double.MAX_VALUE
+        for (tenths in 180..560) {
+            val sumTarget = Math.round(tenths / 10.0 * count).toInt()
+            val diff = abs(fcOf(spread(sumTarget)) - targetFc)
+            if (diff < minDiff) {
+                minDiff = diff
+                bestSum = sumTarget
+            }
+        }
+
+        val readings = spread(bestSum)
+        val meanTarget = bestSum.toDouble() / count
+        repeat(4 + rnd.nextInt(5)) {
+            val i1 = rnd.nextInt(count)
+            var i2 = rnd.nextInt(count)
+            while (i2 == i1) i2 = rnd.nextInt(count)
+            val delta = (if (rnd.nextBoolean()) 1 else -1) * (1 + rnd.nextInt(2))
+            if (abs(readings[i1] + delta - meanTarget) <= 3.8 &&
+                abs(readings[i2] - delta - meanTarget) <= 3.8 &&
+                readings[i1] + delta in 18..58 && readings[i2] - delta in 18..58
+            ) {
+                readings[i1] += delta
+                readings[i2] -= delta
+            }
+        }
+        readings.shuffle(rnd)
+
+        val check = evaluateSclerometryTest(
+            readings = readings, angle = angle, fcDesignMpa = 0.0, model = model,
+            customA = customA, customB = customB, customC = customC, upvKmS = upvKmS
+        )
+        if (check.excludedIndices.isEmpty() && check.cov <= 6.5) return readings
+
+        val b = (Math.round(bestSum.toDouble() / count).toInt() + rnd.nextInt(7) - 3).coerceIn(22, 50)
+        val fallback = listOf(b - 1, b + 1, b, b + 2, b - 1, b, b + 1, b - 2, b + 1, b)
+        return List(count) { fallback[it % fallback.size] }
+    }
+
     // -----------------------------------------------------------------------
     // Utilidades auxiliares (no forman parte del núcleo verificado por vectores)
     // -----------------------------------------------------------------------

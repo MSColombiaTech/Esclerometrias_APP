@@ -62,6 +62,9 @@ import java.io.ByteArrayOutputStream
 // fuera de 10-99 con un esclerómetro tipo N/L estándar (NTC 3692 / ASTM C805).
 private const val MIN_REBOUND_READING = 10
 private const val MAX_REBOUND_READING = 99
+// NTC 3692: 10 impactos como mínimo; igual que la web, se puede ampliar hasta 12.
+private const val MIN_READINGS = 10
+private const val MAX_READINGS = 12
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -139,6 +142,7 @@ fun TestFormDialog(
         else cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
     }
     val focusManager = LocalFocusManager.current
+    val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
 
     // 10-12 readings state
     val initialReadings = remember {
@@ -149,8 +153,18 @@ fun TestFormDialog(
     val readings = remember { mutableStateListOf<Int>().apply { addAll(initialReadings) } }
     // Estado de edición de cada recuadro R-# (controla el vaciado del campo al enfocar; ver sección 5 abajo).
     val readingFieldValues = remember {
-        initialReadings.map { value ->
-            mutableStateOf(TextFieldValue(if (value == 0) "" else "$value"))
+        mutableStateListOf<MutableState<TextFieldValue>>().apply {
+            initialReadings.forEach { value ->
+                add(mutableStateOf(TextFieldValue(if (value == 0) "" else "$value")))
+            }
+        }
+    }
+    // Reemplaza todas las lecturas (generador de muestras / borrar) y sincroniza los recuadros.
+    fun setAllReadings(values: List<Int>) {
+        for (i in readings.indices) {
+            val v = values.getOrElse(i) { 0 }
+            readings[i] = v
+            readingFieldValues[i].value = TextFieldValue(if (v == 0) "" else "$v")
         }
     }
     // Vaciado al enfocar un recuadro R-# con valor existente: se defiere con LaunchedEffect
@@ -180,7 +194,7 @@ fun TestFormDialog(
     // de forma SÍNCRONA dentro de onValueChange (disparado por el teclado del fabricante) perdía la
     // carrera y el foco se quedaba en el campo actual (confirmado con toques reales: al completar un
     // segundo dígito el cursor no saltaba al siguiente recuadro). -2 = cerrar teclado (último campo).
-    val readingFocusRequesters = remember { List(10) { FocusRequester() } }
+    val readingFocusRequesters = remember { List(MAX_READINGS) { FocusRequester() } }
     var pendingReadingFocus by remember { mutableIntStateOf(-1) }
     LaunchedEffect(pendingReadingFocus) {
         when {
@@ -189,7 +203,12 @@ fun TestFormDialog(
                 pendingReadingFocus = -1
             }
             pendingReadingFocus == -2 -> {
-                focusManager.clearFocus()
+                // Orden importante (confirmado en Samsung/Gboard con ImeTracker): si se suelta el foco
+                // PRIMERO, Compose cierra su conexión de entrada y el hide() posterior falla en
+                // PHASE_CLIENT_VIEW_SERVED. Se oculta con el foco todavía puesto y se suelta después.
+                keyboardController?.hide()
+                kotlinx.coroutines.delay(150)
+                focusManager.clearFocus(force = true)
                 pendingReadingFocus = -1
             }
         }
@@ -359,33 +378,49 @@ fun TestFormDialog(
 
                     // 3. Impact Angle Selector — cuadrícula fija (FlowRow): las 5 opciones siempre visibles
                     SectionTitle(stringResource(R.string.test_form_section_angle), colors.primary)
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        ImpactAngle.entries.forEach { angle ->
-                            FilterChip(
-                                shape = RoundedCornerShape(50),
-                                selected = impactAngle == angle,
-                                onClick = { impactAngle = angle },
-                                label = { Text("${angle.icon} ${angle.label}", fontSize = 13.sp) },
-                                leadingIcon = if (impactAngle == angle) {
-                                    { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                                } else null,
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = colors.primary,
-                                    selectedLabelColor = colors.onPrimary,
-                                    selectedLeadingIconColor = colors.onPrimary
-                                )
-                            )
+                    // Tarjetas de 2 columnas con ícono, nombre y descripción (igual que la web):
+                    // las 5 opciones visibles sin recortes.
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ImpactAngle.entries.chunked(2).forEach { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                pair.forEach { angle ->
+                                    val selected = impactAngle == angle
+                                    Surface(
+                                        onClick = { impactAngle = angle },
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = if (selected) colors.primaryContainer else colors.surfaceContainer,
+                                        border = BorderStroke(
+                                            if (selected) 2.dp else 1.dp,
+                                            if (selected) colors.primary else colors.outlineVariant
+                                        ),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                            .semantics { contentDescription = "${angle.label}. ${angle.description}" }
+                                    ) {
+                                        Column(modifier = Modifier.padding(10.dp)) {
+                                            Text(angle.icon, fontSize = 18.sp)
+                                            Text(
+                                                angle.label,
+                                                fontWeight = FontWeight.SemiBold,
+                                                fontSize = 13.sp,
+                                                color = if (selected) colors.onPrimaryContainer else colors.onSurface
+                                            )
+                                            Text(
+                                                angle.description,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = colors.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                                if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+                            }
                         }
                     }
-                    Text(
-                        text = impactAngle.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant
-                    )
 
                     // 4. Per-Element Calibration Curve (NTC 3692 / NSR-10 / ISO 1920-7)
                     Card(
@@ -536,37 +571,152 @@ fun TestFormDialog(
                             colors.tertiary,
                             modifier = Modifier.weight(1f)
                         )
-                        TextButton(
-                            onClick = {
-                                // Random realistic readings around 36
-                                for (i in readings.indices) {
-                                    val simulated = (34..39).random()
-                                    readings[i] = simulated
-                                    readingFieldValues[i].value = TextFieldValue("$simulated")
-                                }
-                            }
-                        ) {
-                            Text(stringResource(R.string.test_form_simulate), fontSize = 13.sp, color = colors.secondary)
-                        }
+                        Text(
+                            stringResource(R.string.test_form_readings_count, readings.size),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.onSurfaceVariant
+                        )
                     }
+                    Text(
+                        stringResource(R.string.test_form_readings_grid_title, readings.size) +
+                            " · " + stringResource(R.string.test_form_readings_spacing),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant
+                    )
                     Text(
                         stringResource(R.string.test_form_readings_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant
                     )
 
+                    // Generador de muestras (igual que la web): muestra aleatoria + variantes rápidas
+                    fun generateSample(minFc: Double, maxFc: Double) {
+                        setAllReadings(
+                            SclerometryNorms.generateRealisticReadings(
+                                minFc, maxFc, impactAngle, curveModel,
+                                customA, customB, customC, upvKmS, count = readings.size
+                            )
+                        )
+                    }
+                    fun diagnosticRange(): Pair<Double, Double> =
+                        listOf(20.0 to 26.0, 24.0 to 31.0, 27.0 to 35.0, 31.0 to 39.0, 22.0 to 38.0).random()
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = colors.surfaceContainer,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Button(
+                                onClick = {
+                                    if (fcDesignMpa > 0) generateSample(fcDesignMpa * 0.92, fcDesignMpa * 1.15)
+                                    else diagnosticRange().let { generateSample(it.first, it.second) }
+                                },
+                                shape = RoundedCornerShape(50),
+                                colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+                                modifier = Modifier.fillMaxWidth().testTag("btn_gen_sample")
+                            ) {
+                                Icon(Icons.Default.Casino, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.test_form_gen_sample), fontWeight = FontWeight.SemiBold)
+                            }
+                            Text(
+                                stringResource(R.string.test_form_gen_quick),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.onSurfaceVariant
+                            )
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                AssistChip(
+                                    onClick = { generateSample(22.0, 38.0) },
+                                    label = { Text(stringResource(R.string.test_form_gen_varied), fontSize = 12.sp) },
+                                    shape = RoundedCornerShape(50)
+                                )
+                                if (fcDesignMpa > 0) {
+                                    AssistChip(
+                                        onClick = { generateSample(fcDesignMpa * 0.98, fcDesignMpa * 1.16) },
+                                        label = { Text(stringResource(R.string.test_form_gen_conform, "$fcDesignMpa"), fontSize = 12.sp) },
+                                        shape = RoundedCornerShape(50)
+                                    )
+                                    AssistChip(
+                                        onClick = { generateSample(fcDesignMpa * 0.82, fcDesignMpa * 0.93) },
+                                        label = { Text(stringResource(R.string.test_form_gen_doubtful), fontSize = 12.sp) },
+                                        shape = RoundedCornerShape(50)
+                                    )
+                                } else {
+                                    AssistChip(
+                                        onClick = { diagnosticRange().let { generateSample(it.first, it.second) } },
+                                        label = { Text(stringResource(R.string.test_form_gen_diagnostic), fontSize = 12.sp) },
+                                        shape = RoundedCornerShape(50)
+                                    )
+                                }
+                                AssistChip(
+                                    onClick = { generateSample(35.0, 46.0) },
+                                    label = { Text(stringResource(R.string.test_form_gen_high), fontSize = 12.sp) },
+                                    shape = RoundedCornerShape(50)
+                                )
+                                AssistChip(
+                                    onClick = { setAllReadings(emptyList()) },
+                                    label = { Text("↺ " + stringResource(R.string.test_form_clear_readings), fontSize = 12.sp) },
+                                    shape = RoundedCornerShape(50)
+                                )
+                            }
+                        }
+                    }
+
+                    // R-11/R-12 solo existen si el usuario los pide; la norma acepta 10 lecturas.
+                    // Se pueden quitar de nuevo (siempre la última casilla) si se agregaron por error.
+                    if (readings.size > MIN_READINGS || readings.size < MAX_READINGS) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+                        ) {
+                            if (readings.size > MIN_READINGS) {
+                                OutlinedButton(
+                                    onClick = {
+                                        readings.removeAt(readings.lastIndex)
+                                        readingFieldValues.removeAt(readingFieldValues.lastIndex)
+                                    },
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier.testTag("btn_remove_impact")
+                                ) {
+                                    Text(stringResource(R.string.test_form_remove_impact, readings.size), fontSize = 13.sp)
+                                }
+                            }
+                            if (readings.size < MAX_READINGS) {
+                                FilledTonalButton(
+                                    onClick = {
+                                        readings.add(0)
+                                        readingFieldValues.add(mutableStateOf(TextFieldValue("")))
+                                    },
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier.testTag("btn_add_impact")
+                                ) {
+                                    Text(stringResource(R.string.test_form_add_impact, readings.size + 1), fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+
                     // 10 reading boxes in 2 rows of 5 — teclado numérico, auto-avance al completar 2 dígitos,
                     // selección automática del contenido al enfocar (para sobrescribir sin borrar primero),
                     // y rango válido de rebote esclerométrico real: 10-99.
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        for (row in 0..1) {
+                        for (row in 0 until (readings.size + 4) / 5) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 for (col in 0..4) {
                                     val index = row * 5 + col
-                                    if (index < readings.size) {
+                                    if (index >= readings.size) {
+                                        // Relleno para que la última fila no estire sus recuadros
+                                        Spacer(modifier = Modifier.weight(1f))
+                                    } else {
                                         val isExcluded = evaluation.excludedIndices.contains(index)
                                         val isLast = index == readings.size - 1
                                         val readingDescription = if (isExcluded) {
@@ -637,7 +787,10 @@ fun TestFormDialog(
                                                             // compartido (pendingClearIndex) — nunca de forma
                                                             // síncrona acá (ver comentario en su declaración).
                                                             pendingClearIndex = index
-                                                        } else {
+                                                        } else if (index < readings.size) {
+                                                            // (index < readings.size: al "Quitar impacto" la casilla
+                                                            // desaparece y Compose le quita el foco DESPUÉS de acortar
+                                                            // la lista; leer readings[index] aquí era un crash.)
                                                             // Restaurar/ajustar al perder el foco SÍ es seguro
                                                             // hacerlo de forma síncrona: el campo que pierde el
                                                             // foco no está peleando por una sesión de teclado
@@ -666,6 +819,44 @@ fun TestFormDialog(
                             }
                         }
                     }
+
+                    // Aviso de lecturas descartadas (NTC 3692 / ASTM C805)
+                    if (evaluation.excludedIndices.isNotEmpty()) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = colors.error.copy(alpha = 0.12f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Text(
+                                    stringResource(R.string.test_form_discard_title),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp,
+                                    color = colors.error
+                                )
+                                Text(
+                                    stringResource(
+                                        R.string.test_form_discard_body,
+                                        evaluation.excludedIndices.size,
+                                        evaluation.excludedIndices.joinToString(", ") { "#${it + 1}: ${readings[it]}" }
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurface
+                                )
+                                if (evaluation.excludedIndices.size > 2) {
+                                    Text(
+                                        stringResource(R.string.test_form_discard_void),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = colors.error
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Resultados en tiempo real: 4 indicadores junto a las lecturas (como en la web)
+                    RealTimeResultsPanel(evaluation = evaluation, fcDesignMpa = fcDesignMpa)
 
                     // 6. Registro Fotográfico de Campo (una o varias fotos por ensayo)
                     Row(
@@ -946,6 +1137,132 @@ private fun SectionTitle(text: String, color: androidx.compose.ui.graphics.Color
         fontSize = 14.sp,
         modifier = modifier.semantics { heading() }
     )
+}
+
+@Composable
+private fun KpiCard(
+    title: String,
+    value: String,
+    valueColor: Color,
+    caption: String,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = colors.surfaceContainerHigh,
+        modifier = modifier
+    ) {
+        Column(modifier = Modifier.padding(10.dp)) {
+            Text(title, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            Text(
+                value,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp,
+                color = valueColor
+            )
+            Text(caption, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+    }
+}
+
+/** Panel "Resultados en tiempo real (NTC 3692)": mismos 4 indicadores que la web. */
+@Composable
+private fun RealTimeResultsPanel(evaluation: EvaluationResult, fcDesignMpa: Double) {
+    val colors = MaterialTheme.colorScheme
+    val statusColor = when (evaluation.status) {
+        TestStatus.CUMPLE -> colors.tertiary
+        TestStatus.DUDOSO -> colors.secondary
+        TestStatus.NO_CUMPLE -> colors.error
+        TestStatus.INVALIDO -> InvalidStatusColor
+        TestStatus.DIAGNOSTICO -> colors.primary
+    }
+    val deltaR = if (evaluation.correctionAngle >= 0) "+${evaluation.correctionAngle}" else "${evaluation.correctionAngle}"
+    val hasDesign = fcDesignMpa > 0
+    val ratioColor = when {
+        evaluation.complianceRatio >= SclerometryNorms.COMPLIANCE_PASS_PCT -> colors.tertiary
+        evaluation.complianceRatio >= SclerometryNorms.COMPLIANCE_DOUBTFUL_PCT -> colors.secondary
+        else -> colors.error
+    }
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = colors.surface,
+        border = BorderStroke(1.dp, statusColor.copy(alpha = 0.5f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(R.string.test_form_results_title).uppercase(),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    color = colors.primary,
+                    modifier = Modifier.weight(1f).semantics { heading() }
+                )
+                Surface(shape = RoundedCornerShape(50), color = statusColor.copy(alpha = 0.18f)) {
+                    Text(
+                        evaluation.status.label,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        color = statusColor,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
+                KpiCard(
+                    stringResource(R.string.test_form_kpi_mean),
+                    "${evaluation.meanRaw}",
+                    colors.onSurface,
+                    stringResource(R.string.test_form_kpi_delta_r, deltaR),
+                    Modifier.weight(1f).fillMaxHeight()
+                )
+                KpiCard(
+                    stringResource(R.string.test_form_kpi_r_corr),
+                    "${evaluation.meanCorrected}",
+                    colors.secondary,
+                    stringResource(R.string.test_form_kpi_cv, "${evaluation.cov}", "${evaluation.stdDev}"),
+                    Modifier.weight(1f).fillMaxHeight()
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
+                KpiCard(
+                    stringResource(R.string.test_form_kpi_fc_psi),
+                    "%,d PSI".format(evaluation.estimatedFcPsi),
+                    colors.primary,
+                    stringResource(R.string.test_form_kpi_fc_units, "${evaluation.estimatedFcMpa}", "${evaluation.estimatedFcKgcm2}"),
+                    Modifier.weight(1f).fillMaxHeight()
+                )
+                if (hasDesign) {
+                    KpiCard(
+                        stringResource(R.string.test_form_kpi_ratio),
+                        "${evaluation.complianceRatio}%",
+                        ratioColor,
+                        stringResource(R.string.test_form_kpi_design, "$fcDesignMpa"),
+                        Modifier.weight(1f).fillMaxHeight()
+                    )
+                } else {
+                    KpiCard(
+                        stringResource(R.string.test_form_kpi_mode),
+                        stringResource(R.string.test_form_kpi_insitu),
+                        colors.primary,
+                        stringResource(R.string.test_form_kpi_no_design),
+                        Modifier.weight(1f).fillMaxHeight()
+                    )
+                }
+            }
+            Text(
+                evaluation.statusNotes,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant
+            )
+        }
+    }
 }
 
 @Composable

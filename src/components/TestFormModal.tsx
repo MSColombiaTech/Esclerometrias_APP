@@ -568,6 +568,15 @@ export const TestFormModal: React.FC<TestFormModalProps> = ({
                   <span className="text-xs text-slate-600 dark:text-slate-400">
                     {readings.length} lecturas
                   </span>
+                  {readings.length > 10 && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveReadingSlot(readings.length - 1)}
+                      className="ios-press min-h-9 px-3 py-1 rounded-full text-[13px] bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-medium"
+                    >
+                      − Quitar impacto {readings.length}
+                    </button>
+                  )}
                   {readings.length < 12 && (
                     <button
                       type="button"
