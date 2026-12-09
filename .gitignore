@@ -27,3 +27,9 @@ app/build/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Banco de medicion de Workers (descartable)
+worker-bench/out-*/
+worker-bench/payload_*.json
+worker-bench/dev*.log
+worker-bench/.wrangler/
