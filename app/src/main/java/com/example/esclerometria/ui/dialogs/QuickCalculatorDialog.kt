@@ -3,8 +3,6 @@ package com.example.esclerometria.ui.dialogs
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -17,15 +15,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.example.esclerometria.R
+import com.example.esclerometria.ui.components.IosBottomSheet
+import com.example.esclerometria.ui.components.IosSheetFooter
+import com.example.esclerometria.ui.components.IosSheetHeader
 import com.example.esclerometria.model.ImpactAngle
 import com.example.esclerometria.ui.theme.*
 import com.example.esclerometria.utils.SclerometryNorms
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun QuickCalculatorDialog(onDismiss: () -> Unit) {
     var impactAngle by remember { mutableStateOf(ImpactAngle.HORIZONTAL) }
@@ -40,42 +50,24 @@ fun QuickCalculatorDialog(onDismiss: () -> Unit) {
         )
     }
 
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp),
-            shape = RoundedCornerShape(20.dp),
-            color = Slate900,
-            border = BorderStroke(1.dp, Slate700)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Slate850)
-                        .padding(14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Calculate, contentDescription = null, tint = AmberGold, modifier = Modifier.size(24.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Column {
-                            Text("Calculadora Rápida NTC 3692", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 15.sp)
-                            Text("Estimación f'c inmediata en obra", style = MaterialTheme.typography.labelSmall, color = Slate400)
-                        }
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = Slate400)
-                    }
-                }
+    val focusManager = LocalFocusManager.current
 
+    IosBottomSheet(onDismissRequest = onDismiss) { close ->
+                IosSheetHeader(
+                    title = stringResource(R.string.calc_title),
+                    subtitle = stringResource(R.string.calc_subtitle),
+                    icon = Icons.Default.Calculate,
+                    iconTint = MaterialTheme.colorScheme.secondary,
+                    onClose = close,
+                    closeContentDescription = stringResource(R.string.action_close)
+                )
+
+              Column(
+                  modifier = Modifier
+                      .weight(1f, fill = false)
+                      .verticalScroll(rememberScrollState())
+                      .imePadding()
+              ) {
                 // Body
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -85,16 +77,20 @@ fun QuickCalculatorDialog(onDismiss: () -> Unit) {
                     LiveCalculationCard(evaluation = evaluation, fcDesignMpa = fcDesignMpa)
 
                     // Angle Selector
-                    Text("Ángulo de Impacto:", style = MaterialTheme.typography.labelSmall, color = Slate400)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(ImpactAngle.entries) { angle ->
+                    Text(stringResource(R.string.calc_angle), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        ImpactAngle.entries.forEach { angle ->
                             FilterChip(
                                 selected = impactAngle == angle,
                                 onClick = { impactAngle = angle },
-                                label = { Text("${angle.icon} ${angle.label}", fontSize = 11.sp) },
+                                label = { Text("${angle.icon} ${angle.label}", fontSize = 13.sp) },
+                                shape = RoundedCornerShape(50),
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = AmberGold,
-                                    selectedLabelColor = Slate950
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             )
                         }
@@ -104,8 +100,8 @@ fun QuickCalculatorDialog(onDismiss: () -> Unit) {
                     OutlinedTextField(
                         value = "$fcDesignMpa",
                         onValueChange = { fcDesignMpa = it.toDoubleOrNull() ?: fcDesignMpa },
-                        label = { Text("f'c de Diseño Referencia (MPa)") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        label = { Text(stringResource(R.string.calc_fc_design)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -116,13 +112,13 @@ fun QuickCalculatorDialog(onDismiss: () -> Unit) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("10 Lecturas de Impacto:", style = MaterialTheme.typography.labelSmall, color = Slate300)
+                        Text(stringResource(R.string.calc_readings), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         TextButton(
                             onClick = {
                                 for (i in readings.indices) readings[i] = (33..40).random()
                             }
                         ) {
-                            Text("Aleatorio", fontSize = 11.sp, color = AmberGold)
+                            Text(stringResource(R.string.calc_random), fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
                         }
                     }
 
@@ -136,18 +132,36 @@ fun QuickCalculatorDialog(onDismiss: () -> Unit) {
                                     val index = row * 5 + col
                                     if (index < readings.size) {
                                         val isExcluded = evaluation.excludedIndices.contains(index)
+                                        val isLast = index == readings.size - 1
+                                        val readingDescription = if (isExcluded) {
+                                            stringResource(R.string.cd_reading_input_excluded, index + 1, readings.size)
+                                        } else {
+                                            stringResource(R.string.cd_reading_input, index + 1, readings.size)
+                                        }
                                         OutlinedTextField(
                                             value = if (readings[index] == 0) "" else "${readings[index]}",
-                                            onValueChange = { readings[index] = it.toIntOrNull() ?: 0 },
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                            onValueChange = { newVal ->
+                                                val digits = newVal.filter { it.isDigit() }.take(2)
+                                                readings[index] = digits.toIntOrNull() ?: 0
+                                                if (digits.length == 2) {
+                                                    if (isLast) focusManager.clearFocus()
+                                                    else focusManager.moveFocus(FocusDirection.Next)
+                                                }
+                                            },
+                                            keyboardOptions = KeyboardOptions(
+                                                keyboardType = KeyboardType.Number,
+                                                imeAction = if (isLast) ImeAction.Done else ImeAction.Next
+                                            ),
                                             singleLine = true,
                                             colors = OutlinedTextFieldDefaults.colors(
-                                                focusedBorderColor = if (isExcluded) RoseAlert else BrandSky,
-                                                unfocusedBorderColor = if (isExcluded) RoseAlert else Slate700,
-                                                focusedTextColor = if (isExcluded) RoseAlert else Slate100,
-                                                unfocusedTextColor = if (isExcluded) RoseAlert else Slate100
+                                                focusedBorderColor = if (isExcluded) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                                                unfocusedBorderColor = if (isExcluded) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant,
+                                                focusedTextColor = if (isExcluded) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                                                unfocusedTextColor = if (isExcluded) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                                             ),
-                                            modifier = Modifier.weight(1f)
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .semantics { contentDescription = readingDescription }
                                         )
                                     }
                                 }
@@ -156,23 +170,19 @@ fun QuickCalculatorDialog(onDismiss: () -> Unit) {
                     }
                 }
 
+              }
+
                 // Footer
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Slate850)
-                        .padding(12.dp),
-                    contentAlignment = Alignment.CenterEnd
-                ) {
+                IosSheetFooter {
                     Button(
-                        onClick = onDismiss,
-                        colors = ButtonDefaults.buttonColors(containerColor = AmberGold),
+                        onClick = close,
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
                         modifier = Modifier.testTag("btn_close_calc")
                     ) {
-                        Text("Listo", color = Slate950, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.action_done), fontWeight = FontWeight.SemiBold)
                     }
                 }
-            }
-        }
     }
 }

@@ -2,28 +2,218 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Lenguaje visual estilo iOS (Human Interface Guidelines)
+ * ------------------------------------------------------
+ * - brand-*  = tinte "systemBlue" (iOS). 600 oscurecido a #0071E3 para cumplir 4.5:1 con texto blanco.
+ * - slate-*  = escala de grises neutros del sistema iOS (systemGray / systemGroupedBackground),
+ *              sustituye el gris azulado de Tailwind en toda la app sin tocar los componentes.
+ * - Tipografía: SF Pro en dispositivos Apple (-apple-system), Inter como respaldo.
+ */
 @theme {
-  --color-brand-50: #f0f9ff;
-  --color-brand-100: #e0f2fe;
-  --color-brand-200: #bae6fd;
-  --color-brand-300: #7dd3fc;
-  --color-brand-400: #38bdf8;
-  --color-brand-500: #0ea5e9;
-  --color-brand-600: #0284c7;
-  --color-brand-700: #0369a1;
-  --color-brand-800: #075985;
-  --color-brand-900: #0c4a6e;
-  --color-brand-950: #082f49;
-}
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #d9ebff;
+  --color-brand-200: #b3d7ff;
+  --color-brand-300: #7dbcff;
+  --color-brand-400: #409cff;
+  --color-brand-500: #0a84ff;
+  --color-brand-600: #0071e3;
+  --color-brand-700: #0058b0;
+  --color-brand-800: #004284;
+  --color-brand-900: #002e5c;
+  --color-brand-950: #001b38;
 
-@layer base {
-  :root {
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+  /* Grises del sistema iOS (claro -> oscuro) */
+  --color-slate-50: #f9f9fb;
+  --color-slate-100: #f2f2f7;   /* systemGroupedBackground (claro) */
+  --color-slate-200: #e5e5ea;   /* systemGray5 */
+  --color-slate-300: #d1d1d6;   /* systemGray4 */
+  --color-slate-400: #aeaeb2;   /* systemGray2 (sólo texto sobre fondos oscuros) */
+  --color-slate-500: #8e8e93;   /* systemGray */
+  --color-slate-600: #5c5c61;   /* secondaryLabel opaco, >= 6:1 sobre blanco */
+  --color-slate-700: #3a3a3c;   /* systemGray4 (oscuro) */
+  --color-slate-800: #2c2c2e;   /* tertiarySystemBackground (oscuro) */
+  --color-slate-900: #1c1c1e;   /* secondarySystemGroupedBackground (oscuro) */
+  --color-slate-950: #000000;   /* systemBackground (oscuro) */
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-sheet-up: sheet-up 420ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-pop-in: pop-in 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-fade-in: fade-in 220ms ease-out both;
+  --animate-menu-in: menu-in 200ms cubic-bezier(0.32, 0.72, 0, 1) both;
+
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(1.06); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes menu-in {
+    from { opacity: 0; transform: scale(0.92) translateY(-6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
   }
 }
 
-/* Custom scrollbars for dark and light modes */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* El fondo del body sigue al tema activo (clase .dark/.light en <html>, aplicada
+     antes del primer render por el script inline de index.html). */
+  body {
+    background-color: var(--color-slate-100);
+    color: #000;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.01em;
+  }
+
+  .dark body {
+    background-color: var(--color-slate-950);
+    color: #fff;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-brand-500) 35%, transparent);
+  }
+
+  /* Indicador de foco visible y consistente para navegación por teclado */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  button, [role="button"], [role="tab"], [role="menuitem"], select, summary, label[for] {
+    cursor: pointer;
+  }
+  button:disabled { cursor: not-allowed; }
+
+  input[type="checkbox"], input[type="radio"], input[type="range"] {
+    accent-color: var(--color-brand-600);
+  }
+  .dark input[type="checkbox"], .dark input[type="radio"], .dark input[type="range"] {
+    accent-color: var(--color-brand-500);
+  }
+}
+
+@layer components {
+  /* Barra translúcida tipo UINavigationBar / UITabBar */
+  .ios-glass {
+    background-color: rgb(249 249 251 / 0.78);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .dark .ios-glass {
+    background-color: rgb(22 22 24 / 0.78);
+  }
+
+  /* Separador "hairline" de 0.5px típico de iOS */
+  .ios-hairline-b { box-shadow: inset 0 -0.5px 0 rgb(60 60 67 / 0.29); }
+  .ios-hairline-t { box-shadow: inset 0 0.5px 0 rgb(60 60 67 / 0.29); }
+  .dark .ios-hairline-b { box-shadow: inset 0 -0.5px 0 rgb(84 84 88 / 0.65); }
+  .dark .ios-hairline-t { box-shadow: inset 0 0.5px 0 rgb(84 84 88 / 0.65); }
+
+  /* Lista agrupada "inset grouped": separadores sutiles con sangría entre filas */
+  .ios-list > * + * { position: relative; }
+  .ios-list > * + *::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 1rem;
+    right: 0;
+    height: 0.5px;
+    background: rgb(60 60 67 / 0.29);
+    pointer-events: none;
+  }
+  .dark .ios-list > * + *::before { background: rgb(84 84 88 / 0.65); }
+
+  /* Respuesta táctil iOS: atenuar al pulsar */
+  .ios-press {
+    transition: opacity 150ms ease, transform 150ms cubic-bezier(0.32, 0.72, 0, 1), background-color 150ms ease;
+  }
+  .ios-press:active { opacity: 0.55; }
+
+  /* Etiqueta de sección de lista agrupada (texto pequeño en mayúsculas sobre el grupo) */
+  .ios-section-label {
+    font-size: 0.8125rem;
+    line-height: 1.1rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--color-slate-600);
+    padding-inline: 1rem;
+  }
+  .dark .ios-section-label { color: var(--color-slate-400); }
+
+  /* Control segmentado (UISegmentedControl) */
+  .ios-segmented {
+    display: inline-flex;
+    align-items: stretch;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 0.75rem;
+    background-color: rgb(118 118 128 / 0.12);
+  }
+  .dark .ios-segmented { background-color: rgb(118 118 128 / 0.24); }
+  .ios-segment {
+    min-height: 2.25rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #000;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    transition: background-color 200ms ease, box-shadow 200ms ease, color 200ms ease;
+  }
+  .dark .ios-segment { color: #fff; }
+  .ios-segment[aria-selected="true"], .ios-segment[aria-pressed="true"], .ios-segment[aria-checked="true"] {
+    background-color: #fff;
+    font-weight: 600;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04);
+  }
+  .dark .ios-segment[aria-selected="true"], .dark .ios-segment[aria-pressed="true"], .dark .ios-segment[aria-checked="true"] {
+    background-color: #636366;
+  }
+}
+
+/* <select> estilo iOS: sin aspecto nativo, con el chevron doble "arriba/abajo" de los menús pop-up.
+   Fuera de @layer a propósito para que el padding derecho prevalezca sobre px-* de Tailwind. */
+select:not([multiple]) {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 0.95rem;
+  padding-right: 2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Barras de desplazamiento discretas (estilo overlay) */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -34,22 +224,21 @@
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #48484a;
   border-radius: 9999px;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #636366;
 }
 
 .light ::-webkit-scrollbar-thumb,
 :root:not(.dark) ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #c7c7cc;
   border-radius: 9999px;
 }
 
 .light ::-webkit-scrollbar-thumb:hover,
 :root:not(.dark) ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #aeaeb2;
 }
-

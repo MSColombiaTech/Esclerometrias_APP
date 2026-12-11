@@ -1,5 +1,5 @@
 import { Project, SclerometryTest } from '../types';
-import { evaluateSclerometryTest, psiToMpa, mpaToPsi } from './sclerometryNorms';
+import { evaluateSclerometryTest, mpaToPsi, psiToMpa } from './sclerometryNorms';
 
 const STORAGE_PROJECTS_KEY = 'esclerometria_pro_projects_v2';
 const STORAGE_TESTS_KEY = 'esclerometria_pro_tests_v2';
@@ -104,8 +104,9 @@ export function getStoredTests(): SclerometryTest[] {
     
     // Auto-recalculate each test with the high-precision calibrated engine to guarantee consistency
     const recalibrated = parsed.map(t => {
-      const carbonationFactor = t.carbonationDepthMm && t.carbonationDepthMm > 5 ? 0.94 : 1.0;
-      
+      // El factor de carbonatación lo resuelve el motor canónico a partir de la profundidad (spec §3)
+      const carbonationDepthMm = typeof t.carbonationDepthMm === 'number' && !isNaN(t.carbonationDepthMm) ? t.carbonationDepthMm : 0;
+
       let effectiveFcDesignMpa = typeof t.fcDesignMpa === 'number' && !isNaN(t.fcDesignMpa) ? t.fcDesignMpa : 0;
       let effectiveFcDesignPsi = typeof t.fcDesignPsi === 'number' && !isNaN(t.fcDesignPsi) ? t.fcDesignPsi : 0;
 
@@ -120,8 +121,9 @@ export function getStoredTests(): SclerometryTest[] {
         t.impactAngle || 0,
         effectiveFcDesignMpa,
         t.curveModel || 'PROCEQ_N_STANDARD',
-        carbonationFactor,
-        t.customCurveParams
+        1.0,
+        t.customCurveParams,
+        { carbonationDepthMm }
       );
 
       return {
@@ -226,7 +228,13 @@ export function setActiveProjectId(id: string): void {
 }
 
 // Generador de datos iniciales representativos de ingeniería en Colombia
+// Los datos de ejemplo llevan `isDemo`: la sincronizacion nunca los sube ni deja que le ganen a un
+// borrado. La marca se pierde sola al editarlos, porque los formularios construyen un registro nuevo.
 function getInitialProjects(): Project[] {
+  return buildInitialProjects().map((p) => ({ ...p, isDemo: true }));
+}
+
+function buildInitialProjects(): Project[] {
   const now = Date.now();
   return [
     {
@@ -271,6 +279,10 @@ function getInitialProjects(): Project[] {
 }
 
 function getInitialTests(): SclerometryTest[] {
+  return buildInitialTests().map((t) => ({ ...t, isDemo: true }));
+}
+
+function buildInitialTests(): SclerometryTest[] {
   const now = Date.now();
 
   // Helper to build evaluation

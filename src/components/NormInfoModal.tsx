@@ -1,5 +1,6 @@
 import React from 'react';
-import { X, BookOpen, CheckCircle2, AlertTriangle, HelpCircle, Compass, ShieldAlert } from 'lucide-react';
+import { Modal } from './ui/Modal';
+import { BookOpen, CheckCircle2, AlertTriangle, HelpCircle, Compass, ShieldAlert } from 'lucide-react';
 
 interface NormInfoModalProps {
   isOpen: boolean;
@@ -10,39 +11,22 @@ export const NormInfoModal: React.FC<NormInfoModalProps> = ({ isOpen, onClose })
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 dark:bg-slate-950/85 backdrop-blur-md overflow-y-auto animate-in fade-in">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-3xl text-slate-800 dark:text-slate-100 shadow-2xl overflow-hidden my-auto max-h-[95vh] flex flex-col transition-colors">
-        
-        {/* Header */}
-        <div className="bg-gradient-to-r from-sky-50 via-white to-white dark:from-sky-950/60 dark:via-slate-900 dark:to-slate-900 px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/30">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                Guía Técnica & Normativa Colombiana
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                NSR-10 (Título C.5) • NTC 3692 • ASTM C805 • ISO 1920-7
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Guía Técnica & Normativa Colombiana"
+      subtitle="NSR-10 (Título C.5) • NTC 3692 • ASTM C805 • ISO 1920-7"
+      icon={<BookOpen className="h-5 w-5" />}
+      accent="sky"
+      size="lg"
+    >
         {/* Content */}
-        <div className="p-5 overflow-y-auto space-y-5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed grow">
+        <div className="p-5 overflow-y-auto space-y-5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed grow">
           
           {/* Section 1 */}
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
-            <h3 className="text-sm font-bold text-sky-600 dark:text-sky-400 flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 className="text-sm font-semibold text-sky-700 dark:text-sky-400 flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-sky-700 dark:text-sky-400" />
               1. Alcance y Procedimiento de Ensayo (NTC 3692 / ASTM C805)
             </h3>
             <p>
@@ -56,15 +40,15 @@ export const NormInfoModal: React.FC<NormInfoModalProps> = ({ isOpen, onClose })
           </div>
 
           {/* Section 2 */}
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
-            <h3 className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 className="text-sm font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
               2. Regla de Descarte Estadístico Obligatorio (NTC 3692)
             </h3>
             <p>
               La norma colombiana NTC 3692 y la norma ASTM C805 establecen un riguroso criterio de descarte para evitar sesgos por impactos sobre agregados gruesos o porosidades:
             </p>
-            <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-500/30 rounded-lg text-amber-800 dark:text-amber-200">
+            <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-500/30 rounded-xl text-amber-800 dark:text-amber-200">
               <strong>Criterio de Exclusión:</strong> Se calcula el promedio aritmético preliminar. Se descartan todas las lecturas individuales cuya diferencia respecto al promedio sea <strong>superior a 6 unidades</strong>.
               <p className="mt-1 font-semibold">
                 ⚠️ Si se descartan más de 2 lecturas de una serie de 10, la totalidad del ensayo se declara <strong>INVÁLIDO (ANULADO)</strong> y debe repetirse en una zona adyacente.
@@ -73,37 +57,37 @@ export const NormInfoModal: React.FC<NormInfoModalProps> = ({ isOpen, onClose })
           </div>
 
           {/* Section 3 */}
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
-            <h3 className="text-sm font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-              <Compass className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
+              <Compass className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
               3. Corrección por Dirección del Impacto (ΔR)
             </h3>
             <p>
               La gravedad modifica la aceleración de la masa percutora del martillo esclerométrico:
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
               <div className="p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800">
-                <p className="font-bold text-slate-900 dark:text-white">0° Horizontal (Columnas/Muros)</p>
-                <p className="text-slate-500 dark:text-slate-400">ΔR = 0 (Sin corrección)</p>
+                <p className="font-semibold text-slate-900 dark:text-white">0° Horizontal (Columnas/Muros)</p>
+                <p className="text-slate-600 dark:text-slate-400">ΔR = 0 (Sin corrección)</p>
               </div>
               <div className="p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800">
-                <p className="font-bold text-slate-900 dark:text-white">+90° Hacia Arriba ⬆️ (Fondos Vigas/Losas)</p>
-                <p className="text-slate-500 dark:text-slate-400">ΔR = +4.3 - 0.043·R (Se suma al rebote)</p>
+                <p className="font-semibold text-slate-900 dark:text-white">+90° Hacia Arriba ⬆️ (Fondos Vigas/Losas)</p>
+                <p className="text-slate-600 dark:text-slate-400">ΔR entre -5.4 y -2.3 según R (Se resta al rebote)</p>
               </div>
               <div className="p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800">
-                <p className="font-bold text-slate-900 dark:text-white">-90° Hacia Abajo ⬇️ (Losas/Pisos)</p>
-                <p className="text-slate-500 dark:text-slate-400">ΔR = -7.1 + 0.08·R (Se resta al rebote)</p>
+                <p className="font-semibold text-slate-900 dark:text-white">-90° Hacia Abajo ⬇️ (Losas/Pisos)</p>
+                <p className="text-slate-600 dark:text-slate-400">ΔR entre +3.4 y +1.7 según R (Se suma al rebote)</p>
               </div>
               <div className="p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800">
-                <p className="font-bold text-slate-900 dark:text-white">±45° Inclinado (Arriba ↗️ / Abajo ↘️)</p>
-                <p className="text-slate-500 dark:text-slate-400">Escalado trigonométrico con sin(45°)</p>
+                <p className="font-semibold text-slate-900 dark:text-white">±45° Inclinado (Arriba ↗️ / Abajo ↘️)</p>
+                <p className="text-slate-600 dark:text-slate-400">Arriba resta (-3.5 a -1.6); abajo suma (+2.5 a +1.3)</p>
               </div>
             </div>
           </div>
 
           {/* Section 4 */}
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
-            <h3 className="text-sm font-bold text-rose-600 dark:text-rose-400 flex items-center gap-2">
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 className="text-sm font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-2">
               <ShieldAlert className="h-4 w-4 text-rose-600 dark:text-rose-400" />
               4. Criterios de Conformidad NSR-10 (Título C.5.6.5)
             </h3>
@@ -126,16 +110,15 @@ export const NormInfoModal: React.FC<NormInfoModalProps> = ({ isOpen, onClose })
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0">
+        <div className="ios-glass ios-hairline-t px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-sm transition"
+            type="button"
+            className="ios-press w-full sm:w-auto min-h-11 px-6 py-2 rounded-full bg-brand-600 hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 text-white font-semibold text-[15px] shadow-sm transition"
           >
             Entendido
           </button>
         </div>
-
-      </div>
-    </div>
+    </Modal>
   );
 };

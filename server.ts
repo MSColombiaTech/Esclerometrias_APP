@@ -1,22 +1,52 @@
 import express from "express";
 import path from "path";
-import { createServer as createViteServer } from "vite";
-import { requireAuth, optionalAuth, AuthRequest } from "./src/middleware/auth.ts";
-import { 
-  getOrCreateUser, 
-  getProjectsByUid, 
-  upsertProject, 
-  deleteProject, 
-  getTestsByUid, 
-  upsertTest, 
-  deleteTest,
+import { requireAuth, AuthRequest } from "./src/middleware/auth.ts";
+import {
+  getOrCreateUser,
+  getProjectsByUid,
+  upsertProject,
+  softDeleteProject,
+  getTestsByUid,
+  upsertTest,
+  softDeleteTest,
   getChartSettingsByUid,
-  saveChartSettings
+  saveChartSettings,
+  ParentProjectMissingError
 } from "./src/db/repository.ts";
+import {
+  PayloadError,
+  pgErrorCode,
+  parseProjectBody,
+  parseTestBody,
+  parseSince,
+  serializeProject,
+  serializeTest
+} from "./src/db/payloads.ts";
+
+// Margen que se resta al cursor de sincronizacion: si dos escrituras casi simultaneas se
+// confirman en distinto orden, el cliente las vuelve a pedir en vez de perderlas
+// (los upsert son idempotentes, repetir una lectura no hace dano).
+const SYNC_CURSOR_MARGIN_MS = 5000;
+
+// En los tipos de Express 5 un parametro de ruta puede ser string | string[].
+const paramId = (v: string | string[]): string => (Array.isArray(v) ? v[0] : v);
+
+function sendError(res: express.Response, error: any, fallback: string) {
+  if (error instanceof PayloadError) {
+    return res.status(error.status).json({ error: error.message });
+  }
+  // El ensayo apunta a un proyecto que ese usuario aun no tiene (o que es de otra cuenta).
+  if (error instanceof ParentProjectMissingError || pgErrorCode(error) === "23503") {
+    return res.status(409).json({ error: "Project not found for this user" });
+  }
+  console.error(fallback, error);
+  return res.status(500).json({ error: error?.message || fallback });
+}
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  // Cloud Run (y la mayoria de hostings) inyectan el puerto en PORT.
+  const PORT = Number(process.env.PORT) || 3000;
 
   // JSON payload parser with capacity for photos / base64
   app.use(express.json({ limit: "30mb" }));
@@ -38,24 +68,28 @@ async function startServer() {
       const user = await getOrCreateUser(uid, email);
       res.json({ user });
     } catch (error: any) {
-      console.error("Auth sync error:", error);
-      res.status(500).json({ error: error.message || "Failed to sync user profile" });
+      sendError(res, error, "Failed to sync user profile");
     }
   });
 
   // -------------------------------------------------------------
   // PROJECTS API
+  //   GET    /api/projects[?since=<ms|ISO>]  sin since: solo vivos. Con since: cambios (y borrados)
+  //                                          posteriores; `serverTime` es el cursor para la proxima vez.
+  //   POST   /api/projects                   upsert; gana la edicion con updatedAt mas reciente.
+  //   DELETE /api/projects/:id               borrado logico (tambien de sus ensayos).
   // -------------------------------------------------------------
   app.get("/api/projects", requireAuth, async (req: AuthRequest, res) => {
     try {
       const uid = req.user?.uid;
       if (!uid) return res.status(401).json({ error: "Unauthorized" });
 
-      const projects = await getProjectsByUid(uid);
-      res.json({ projects });
+      const since = parseSince(req.query.since);
+      const serverTime = new Date(Date.now() - SYNC_CURSOR_MARGIN_MS);
+      const rows = await getProjectsByUid(uid, { since });
+      res.json({ projects: rows.map(serializeProject), serverTime: serverTime.toISOString() });
     } catch (error: any) {
-      console.error("Fetch projects error:", error);
-      res.status(500).json({ error: error.message || "Failed to fetch projects" });
+      sendError(res, error, "Failed to fetch projects");
     }
   });
 
@@ -64,68 +98,43 @@ async function startServer() {
       const uid = req.user?.uid;
       if (!uid) return res.status(401).json({ error: "Unauthorized" });
 
-      const projectData = req.body;
-      if (!projectData.id || !projectData.name) {
-        return res.status(400).json({ error: "Project ID and Name are required" });
-      }
-
       // Sync user to get relational surrogate id if available
       const dbUser = await getOrCreateUser(uid, req.user?.email || `${uid}@local.com`);
+      const data = parseProjectBody(req.body, uid, dbUser?.id);
 
-      const saved = await upsertProject({
-        id: projectData.id,
-        userId: dbUser?.id,
-        userUid: uid,
-        code: projectData.code || '',
-        name: projectData.name,
-        client: projectData.client || '',
-        location: projectData.location || '',
-        municipality: projectData.municipality || 'Bogotá D.C.',
-        department: projectData.department || 'Cundinamarca',
-        contractor: projectData.contractor || '',
-        supervision: projectData.supervision || '',
-        engineerInCharge: projectData.engineerInCharge || '',
-        licenseNumber: projectData.licenseNumber || '',
-        defaultHammerModel: projectData.defaultHammerModel || 'Schmidt Tipo N',
-        defaultHammerSerial: projectData.defaultHammerSerial || '',
-        defaultCurve: projectData.defaultCurve || 'PROCEQ_N_STANDARD',
-        notes: projectData.notes || '',
-      });
-
-      res.json({ project: saved });
+      const { project, applied } = await upsertProject(data);
+      res.json({ project: serializeProject(project), applied });
     } catch (error: any) {
-      console.error("Save project error:", error);
-      res.status(500).json({ error: error.message || "Failed to save project" });
+      sendError(res, error, "Failed to save project");
     }
   });
 
   app.delete("/api/projects/:id", requireAuth, async (req: AuthRequest, res) => {
     try {
       const uid = req.user?.uid;
-      const projectId = req.params.id;
       if (!uid) return res.status(401).json({ error: "Unauthorized" });
 
-      const deleted = await deleteProject(projectId, uid);
-      res.json({ success: true, deleted });
+      const deleted = await softDeleteProject(paramId(req.params.id), uid);
+      res.json({ success: true, deleted: deleted ? serializeProject(deleted) : undefined });
     } catch (error: any) {
-      console.error("Delete project error:", error);
-      res.status(500).json({ error: error.message || "Failed to delete project" });
+      sendError(res, error, "Failed to delete project");
     }
   });
 
   // -------------------------------------------------------------
-  // SCLEROMETRY TESTS API
+  // SCLEROMETRY TESTS API (mismo contrato que proyectos)
   // -------------------------------------------------------------
   app.get("/api/tests", requireAuth, async (req: AuthRequest, res) => {
     try {
       const uid = req.user?.uid;
       if (!uid) return res.status(401).json({ error: "Unauthorized" });
 
-      const tests = await getTestsByUid(uid);
-      res.json({ tests });
+      const since = parseSince(req.query.since);
+      const serverTime = new Date(Date.now() - SYNC_CURSOR_MARGIN_MS);
+      const rows = await getTestsByUid(uid, { since });
+      res.json({ tests: rows.map(serializeTest), serverTime: serverTime.toISOString() });
     } catch (error: any) {
-      console.error("Fetch tests error:", error);
-      res.status(500).json({ error: error.message || "Failed to fetch tests" });
+      sendError(res, error, "Failed to fetch tests");
     }
   });
 
@@ -134,64 +143,23 @@ async function startServer() {
       const uid = req.user?.uid;
       if (!uid) return res.status(401).json({ error: "Unauthorized" });
 
-      const t = req.body;
-      if (!t.id || !t.projectId || !t.elementTag) {
-        return res.status(400).json({ error: "Test ID, Project ID and Element Tag are required" });
-      }
-
-      const saved = await upsertTest({
-        id: t.id,
-        projectId: t.projectId,
-        userUid: uid,
-        elementTag: t.elementTag,
-        elementType: t.elementType || 'Otro',
-        levelAxis: t.levelAxis || '',
-        fcDesignMpa: t.fcDesignMpa ?? 21,
-        fcDesignPsi: t.fcDesignPsi ?? 3000,
-        concreteAgeDays: t.concreteAgeDays ?? 28,
-        hammerModel: t.hammerModel || 'Schmidt Tipo N',
-        hammerSerial: t.hammerSerial || '',
-        impactAngle: t.impactAngle ?? 0,
-        surfaceCondition: t.surfaceCondition || 'Pulido con piedra Carborundum',
-        carbonationDepthMm: t.carbonationDepthMm ?? 0,
-        curveModel: t.curveModel || 'PROCEQ_N_STANDARD',
-        customCurveParams: t.customCurveParams || null,
-        readings: t.readings || [],
-        excludedIndices: t.excludedIndices || [],
-        meanRaw: t.meanRaw ?? 0,
-        correctionAngle: t.correctionAngle ?? 0,
-        meanCorrected: t.meanCorrected ?? 0,
-        stdDev: t.stdDev ?? 0,
-        cov: t.cov ?? 0,
-        estimatedFcMpa: t.estimatedFcMpa ?? 0,
-        estimatedFcKgcm2: t.estimatedFcKgcm2 ?? 0,
-        estimatedFcPsi: t.estimatedFcPsi ?? 0,
-        complianceRatio: t.complianceRatio ?? 0,
-        status: t.status || 'DIAGNOSTICO',
-        statusNotes: t.statusNotes || '',
-        photos: t.photos || [],
-        notes: t.notes || '',
-        operatorName: t.operatorName || '',
-      });
-
-      res.json({ test: saved });
+      const data = parseTestBody(req.body, uid);
+      const { test, applied } = await upsertTest(data);
+      res.json({ test: serializeTest(test), applied });
     } catch (error: any) {
-      console.error("Save test error:", error);
-      res.status(500).json({ error: error.message || "Failed to save test" });
+      sendError(res, error, "Failed to save test");
     }
   });
 
   app.delete("/api/tests/:id", requireAuth, async (req: AuthRequest, res) => {
     try {
       const uid = req.user?.uid;
-      const testId = req.params.id;
       if (!uid) return res.status(401).json({ error: "Unauthorized" });
 
-      const deleted = await deleteTest(testId, uid);
-      res.json({ success: true, deleted });
+      const deleted = await softDeleteTest(paramId(req.params.id), uid);
+      res.json({ success: true, deleted: deleted ? serializeTest(deleted) : undefined });
     } catch (error: any) {
-      console.error("Delete test error:", error);
-      res.status(500).json({ error: error.message || "Failed to delete test" });
+      sendError(res, error, "Failed to delete test");
     }
   });
 
@@ -206,8 +174,7 @@ async function startServer() {
       const settings = await getChartSettingsByUid(uid);
       res.json({ settings: settings || null });
     } catch (error: any) {
-      console.error("Get chart settings error:", error);
-      res.status(500).json({ error: error.message || "Failed to fetch chart settings" });
+      sendError(res, error, "Failed to fetch chart settings");
     }
   });
 
@@ -224,15 +191,21 @@ async function startServer() {
       const saved = await saveChartSettings(uid, settings);
       res.json({ success: true, settings: saved });
     } catch (error: any) {
-      console.error("Save chart settings error:", error);
-      res.status(500).json({ error: error.message || "Failed to save chart settings" });
+      sendError(res, error, "Failed to save chart settings");
     }
+  });
+
+  // Una ruta /api desconocida debe responder 404 en JSON, no devolver el index.html de la SPA.
+  app.use("/api", (req, res) => {
+    res.status(404).json({ error: "Not found" });
   });
 
   // -------------------------------------------------------------
   // VITE DEV MIDDLEWARE / STATIC PRODUCTION SERVING
   // -------------------------------------------------------------
   if (process.env.NODE_ENV !== "production") {
+    // Import dinamico: Vite es una dependencia de desarrollo y no existe en la imagen de produccion.
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
@@ -241,7 +214,9 @@ async function startServer() {
   } else {
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath));
-    app.get("*", (req, res) => {
+    // Fallback de la SPA. OJO: en Express 5 `app.get("*")` ya no es una ruta valida (lanza al
+    // arrancar), por eso se usa un middleware sin ruta.
+    app.use((req, res) => {
       res.sendFile(path.join(distPath, "index.html"));
     });
   }

@@ -19,17 +19,18 @@ import {
   saveTestToCloud, 
   deleteTestFromCloud 
 } from './utils/cloudSync';
+import { mergeEntities, splitDemo } from './utils/syncMerge';
 import { CurveViewer } from './components/CurveViewer';
 import { TestFormModal } from './components/TestFormModal';
 import { QuickCalculatorModal } from './components/QuickCalculatorModal';
 import { ProjectFormModal } from './components/ProjectFormModal';
 import { ExportReportModal } from './components/ExportReportModal';
 import { NormInfoModal } from './components/NormInfoModal';
+import { HeaderMoreMenu } from './components/HeaderMoreMenu';
+import { useConfirm } from './components/ui/ConfirmDialog';
 import { ProjectAverageTable } from './components/ProjectAverageTable';
-import { ThemeToggle } from './components/ThemeToggle';
 import { useTheme } from './context/ThemeContext';
 import { generateSclerometryPDF } from './utils/pdfGenerator';
-import { downloadStandardWordDocument } from './utils/docGenerator';
 import { 
   Building2, 
   Layers, 
@@ -70,6 +71,7 @@ import {
 export function App() {
   const { isDark } = useTheme();
   const { user, token, signInWithGoogle, signOut, loading: authLoading } = useAuth();
+  const { confirm, notify } = useConfirm();
 
   // State
   const [projects, setProjects] = useState<Project[]>([]);
@@ -117,34 +119,42 @@ export function App() {
     const performCloudSync = async () => {
       setIsSyncing(true);
       try {
-        const cloudProjects = await fetchProjectsFromCloud(token);
-        const cloudTests = await fetchTestsFromCloud(token);
+        const remoteProjects = await fetchProjectsFromCloud(token);
+        const remoteTests = await fetchTestsFromCloud(token);
 
         if (!isSubscribed) return;
 
-        if (cloudProjects && cloudProjects.length > 0) {
-          setProjects(cloudProjects);
-          saveProjects(cloudProjects);
-          if (!activeProjectId || !cloudProjects.some(p => p.id === activeProjectId)) {
-            setActiveId(cloudProjects[0].id);
-            setActiveProjectId(cloudProjects[0].id);
-          }
-        } else {
-          // If cloud has no projects yet, seed initial projects to Cloud SQL
-          const currentLocal = getStoredProjects();
-          for (const prj of currentLocal) {
-            await saveProjectToCloud(prj, token);
-          }
-        }
+        // Si alguna lectura falla no se toca nada (antes, un fallo de red subia todo lo local).
+        if (remoteProjects && remoteTests) {
+          // Fusion por dispositivo: gana la edicion mas reciente y los borrados de otros dispositivos
+          // se aplican aqui (antes "la nube gana" reemplazaba todo y perdia lo creado sin conexion).
+          // Los datos de ejemplo sin editar (isDemo) no participan: no se suben a la cuenta ni pueden
+          // ganarle a un borrado hecho desde otro equipo (nacen con un updatedAt reciente).
+          const { realProjects, realTests } = splitDemo(getStoredProjects(), getStoredTests());
+          const projectMerge = mergeEntities(realProjects, remoteProjects);
+          const liveProjectIds = new Set(projectMerge.merged.map(p => p.id));
+          const testMerge = mergeEntities(realTests, remoteTests);
+          // Un ensayo solo vive si su proyecto sigue vivo.
+          const mergedTests = testMerge.merged.filter(t => liveProjectIds.has(t.projectId));
 
-        if (cloudTests && cloudTests.length > 0) {
-          setTests(cloudTests);
-          saveTests(cloudTests);
-        } else {
-          // Seed local tests to Cloud SQL
-          const currentLocalTests = getStoredTests();
-          for (const t of currentLocalTests) {
-            await saveTestToCloud(t, token);
+          // Nada real ni aqui ni en la nube: se dejan los datos de ejemplo tal cual, sin tocar nada.
+          if (projectMerge.merged.length === 0) return;
+
+          setProjects(projectMerge.merged);
+          saveProjects(projectMerge.merged);
+          setTests(mergedTests);
+          saveTests(mergedTests);
+
+          if (!activeProjectId || !liveProjectIds.has(activeProjectId)) {
+            const firstId = projectMerge.merged[0]?.id ?? null;
+            setActiveId(firstId);
+            if (firstId) setActiveProjectId(firstId);
+          }
+
+          // Primero proyectos y despues ensayos: el servidor exige que el proyecto exista.
+          for (const prj of projectMerge.toPush) await saveProjectToCloud(prj, token);
+          for (const t of testMerge.toPush) {
+            if (liveProjectIds.has(t.projectId)) await saveTestToCloud(t, token);
           }
         }
       } catch (err) {
@@ -258,10 +268,27 @@ export function App() {
 
   const handleDeleteProject = async (id: string) => {
     if (projects.length <= 1) {
-      alert('Debe existir al menos un proyecto en el sistema.');
+      await notify({
+        title: 'No se puede eliminar',
+        message: 'Debe existir al menos un proyecto en el sistema.',
+        tone: 'warning'
+      });
       return;
     }
-    if (confirm('¿Estás seguro de eliminar este proyecto y todos sus ensayos asociados?')) {
+    const prj = projects.find(p => p.id === id);
+    const prjTestsCount = tests.filter(t => t.projectId === id).length;
+    const accepted = await confirm({
+      title: '¿Eliminar este proyecto?',
+      message: (
+        <>
+          Se eliminará <strong>{prj ? `${prj.code} - ${prj.name}` : 'el proyecto'}</strong> junto con sus{' '}
+          <strong>{prjTestsCount}</strong> ensayo(s) asociado(s). Esta acción no se puede deshacer.
+        </>
+      ),
+      confirmLabel: 'Eliminar proyecto',
+      tone: 'danger'
+    });
+    if (accepted) {
       const updatedProjects = projects.filter(p => p.id !== id);
       const updatedTests = tests.filter(t => t.projectId !== id);
       handleSaveProjects(updatedProjects);
@@ -293,7 +320,19 @@ export function App() {
   };
 
   const handleDeleteTest = async (id: string) => {
-    if (confirm('¿Deseas eliminar este registro de ensayo?')) {
+    const t = tests.find(x => x.id === id);
+    const accepted = await confirm({
+      title: '¿Eliminar este ensayo?',
+      message: (
+        <>
+          Se eliminará el registro del elemento <strong>{t?.elementTag || 'seleccionado'}</strong>
+          {t?.levelAxis ? ` (${t.levelAxis})` : ''}. Esta acción no se puede deshacer.
+        </>
+      ),
+      confirmLabel: 'Eliminar ensayo',
+      tone: 'danger'
+    });
+    if (accepted) {
       const updated = tests.filter(t => t.id !== id);
       handleSaveTests(updated);
 
@@ -307,6 +346,7 @@ export function App() {
     const now = Date.now();
     const newTest: SclerometryTest = {
       ...testToDup,
+      isDemo: false, // una copia es un dato del usuario, aunque el original sea de ejemplo
       id: `test-${now}`,
       elementTag: `${testToDup.elementTag}-Copia`,
       createdAt: now,
@@ -336,9 +376,18 @@ export function App() {
         setProjects(getStoredProjects());
         setTests(getStoredTests());
         setActiveId(getActiveProjectId());
-        alert('Copia de respaldo importada con éxito.');
+        notify({
+          title: 'Copia restaurada',
+          message: 'La copia de seguridad se importó con éxito.',
+          tone: 'success'
+        });
       } else {
-        alert('El archivo no tiene un formato de respaldo válido.');
+        notify({
+          title: 'Archivo no válido',
+          message: 'El archivo seleccionado no tiene un formato de copia de seguridad válido.',
+          tone: 'danger',
+          confirmLabel: 'Entendido'
+        });
       }
     };
     reader.readAsText(file);
@@ -346,192 +395,132 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200 selection:bg-brand-500 selection:text-white">
-      
-      {/* Top Main Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors duration-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            
-            {/* Brand Logo & Title */}
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-brand-600 to-sky-600 dark:from-brand-500 dark:to-sky-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/20 font-black text-xl tracking-tighter shrink-0 border border-brand-400/40">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-black dark:text-white flex flex-col font-sans transition-colors duration-200">
+
+      {/* Barra de navegación translúcida (UINavigationBar) */}
+      <header className="sticky top-0 z-40 ios-glass ios-hairline-b pt-[env(safe-area-inset-top)] transition-colors duration-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+
+            {/* Marca */}
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="h-8 w-8 rounded-[9px] bg-gradient-to-b from-brand-400 to-brand-600 flex items-center justify-center text-white shadow-sm font-bold text-base tracking-tight shrink-0" aria-hidden="true">
                 R
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-1.5">
-                    Esclerometría Pro <span className="text-sky-600 dark:text-sky-400">Colombia</span>
-                  </h1>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800 border border-brand-300 dark:bg-brand-500/20 dark:text-brand-300 dark:border-brand-500/40">
-                    NSR-10 / NTC 3692
-                  </span>
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+              <div className="min-w-0">
+                <h1 className="text-[17px] font-semibold text-black dark:text-white tracking-[-0.02em] leading-tight truncate">
+                  Esclerometría Pro <span className="text-brand-600 dark:text-brand-400">Colombia</span>
+                </h1>
+                <p className="hidden md:block text-xs text-slate-600 dark:text-slate-400 leading-tight truncate">
                   Control no destructivo, calibración de curvas y dictamen normativo en concreto
                 </p>
               </div>
             </div>
 
-            {/* Actions & Utilities */}
-            <div className="flex flex-wrap items-center gap-2">
-              
-              {/* Theme Toggle Button */}
-              <ThemeToggle />
-
-              {/* Quick Field Calculator Button */}
-              <button
-                onClick={() => setIsQuickCalcOpen(true)}
-                className="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30 text-xs font-bold flex items-center gap-1.5 transition shadow-sm"
-                title="Calculadora Rápida de Campo NTC 3692"
-              >
-                <Calculator className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                <span>Calc Rápida</span>
-              </button>
-
-              {/* Norm Guide Modal Button */}
-              <button
-                onClick={() => setIsNormInfoOpen(true)}
-                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition"
-                title="Guía de Normas NTC 3692 / NSR-10"
-              >
-                <BookOpen className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-                <span>Normativa</span>
-              </button>
-
-              {/* Official Technical Report PDF & DOC Buttons */}
+            {/* Acciones principales (2) + menú "Más opciones" */}
+            <div className="flex items-center gap-2 shrink-0">
               {activeProject && (
                 <>
-                  {/* Technical Report PDF */}
                   <button
-                    onClick={() => {
-                      if (activeProject) {
-                        generateSclerometryPDF(activeProject, activeProjectTests);
-                      }
-                    }}
-                    className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer"
-                    title="Descargar Informe Técnico Oficial en PDF (NTC 3692 / NSR-10)"
-                  >
-                    <FileDown className="h-4 w-4 text-emerald-400" />
-                    <span>Descargar PDF</span>
-                  </button>
-
-                  {/* Technical Report DOC (Word) */}
-                  <button
-                    onClick={() => {
-                      if (activeProject) {
-                        downloadStandardWordDocument(activeProject, activeProjectTests);
-                      }
-                    }}
-                    className="px-3.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 dark:bg-slate-600 dark:hover:bg-slate-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm cursor-pointer"
-                    title="Descargar Informe Técnico en formato Microsoft Word Editable (.doc)"
-                  >
-                    <FileCode className="h-4 w-4 text-sky-300" />
-                    <span>Descargar Word (.DOC)</span>
-                  </button>
-
-                  <button
+                    type="button"
                     onClick={() => setIsExportReportOpen(true)}
-                    className="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 text-xs font-bold flex items-center gap-1.5 transition shadow-sm"
-                    title="Centro de Informes: Vista previa, Informe Técnico, Excel CSV y Copia rápida"
+                    className="ios-press h-10 px-3 sm:px-4 rounded-full bg-brand-500/10 hover:bg-brand-500/20 dark:bg-brand-500/20 dark:hover:bg-brand-500/30 text-brand-600 dark:text-brand-400 text-[15px] font-medium inline-flex items-center gap-1.5 transition"
+                    title="Informes: PDF oficial, Word editable, Excel (CSV), texto e impresión"
+                    aria-label="Informes"
                   >
-                    <FileText className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                    <span>Centro de Informes</span>
+                    <FileText className="h-[18px] w-[18px]" aria-hidden="true" />
+                    <span className="hidden sm:inline">Informes</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingTest(null);
+                      setIsTestModalOpen(true);
+                    }}
+                    className="ios-press h-10 px-3 sm:px-4 rounded-full bg-brand-600 hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 text-white text-[15px] font-semibold inline-flex items-center gap-1.5 shadow-sm transition"
+                    aria-label="Nuevo Ensayo"
+                  >
+                    <Plus className="h-[18px] w-[18px]" strokeWidth={2.5} aria-hidden="true" />
+                    <span className="hidden sm:inline">Nuevo Ensayo</span>
                   </button>
                 </>
               )}
 
-              {/* Backup Menu */}
-              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-xl border border-slate-300 dark:border-slate-700">
-                <button
-                  onClick={exportBackupJSON}
-                  className="p-1.5 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition"
-                  title="Exportar copia de respaldo JSON"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                </button>
-                <label className="p-1.5 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer" title="Restaurar copia de respaldo JSON">
-                  <Upload className="h-3.5 w-3.5" />
-                  <input type="file" accept=".json" onChange={handleImportFile} className="hidden" />
-                </label>
-              </div>
-
-              {/* Cloud SQL Google Auth Button / Account Badge */}
-              {user ? (
-                <div className="flex items-center gap-2 bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-2.5 py-1">
-                  <div className="flex items-center gap-1.5">
-                    {user.photoURL ? (
-                      <img src={user.photoURL} alt={user.displayName || 'Usuario'} className="h-5 w-5 rounded-full border border-emerald-400" />
-                    ) : (
-                      <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                    )}
-                    <div className="text-left hidden sm:block">
-                      <p className="text-[11px] font-bold text-emerald-900 dark:text-emerald-200 leading-tight truncate max-w-[120px]">
-                        {user.displayName || user.email?.split('@')[0]}
-                      </p>
-                      <p className="text-[9px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                        <Cloud className="h-2.5 w-2.5" />
-                        {isSyncing ? 'Sincronizando...' : 'Cloud SQL'}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => signOut()}
-                    className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition text-xs"
-                    title="Cerrar sesión de Cloud SQL"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  onClick={() => signInWithGoogle()}
-                  className="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm"
-                  title="Conectar con Google para sincronización persistente en Google Cloud SQL"
-                >
-                  <Cloud className="h-3.5 w-3.5" />
-                  <span>Conectar Cloud SQL</span>
-                </button>
-              )}
-
+              <HeaderMoreMenu
+                onOpenCalculator={() => setIsQuickCalcOpen(true)}
+                onOpenNorms={() => setIsNormInfoOpen(true)}
+                onExportBackup={exportBackupJSON}
+                onImportBackup={handleImportFile}
+                user={user}
+                isSyncing={isSyncing}
+                onSignIn={() => signInWithGoogle()}
+                onSignOut={() => signOut()}
+              />
             </div>
-          </div>
         </div>
       </header>
 
-      {/* Project Selector & Summary Banner */}
-      <section className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800/80 py-4 transition-colors duration-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            
-            {/* Active Project Switcher & Metadata */}
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-2">
-                  <Building2 className="h-5 w-5 text-sky-600 dark:text-sky-400 shrink-0" />
-                  <select
-                    value={activeProjectId || ''}
-                    onChange={(e) => handleSelectProject(e.target.value)}
-                    className="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-brand-500 shadow-sm"
-                  >
-                    {projects.map(p => (
-                      <option key={p.id} value={p.id}>
-                        {p.code} - {p.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+      {/* Título grande (Large Title) + selector de proyecto en lista agrupada */}
+      <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 pt-6 sm:pt-8 transition-colors duration-200">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
 
-                {/* Project Actions */}
+          {/* Proyecto activo */}
+          <div className="min-w-0 flex-1 space-y-3">
+            <div>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Proyecto activo
+                <span className="ml-1 px-2 py-0.5 rounded-full text-[11px] font-semibold normal-case tracking-normal bg-brand-500/10 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300">
+                  NSR-10 / NTC 3692
+                </span>
+              </p>
+              <h2 className="mt-1 text-[28px] sm:text-[34px] leading-[1.1] font-bold tracking-[-0.025em] text-black dark:text-white break-words">
+                {activeProject ? activeProject.name : 'Sin proyecto'}
+              </h2>
+            </div>
+
+            {/* Grupo inset: selector + acciones */}
+            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-[0_1px_2px_rgb(0_0_0/0.04)] overflow-hidden ios-list">
+              <div className="flex items-center gap-3 px-4 min-h-12">
+                <label htmlFor="active-project-select" className="text-[15px] text-black dark:text-white shrink-0">Proyecto</label>
+                <select
+                  id="active-project-select"
+                  value={activeProjectId || ''}
+                  onChange={(e) => handleSelectProject(e.target.value)}
+                  className="min-w-0 flex-1 bg-transparent border-0 h-12 pl-2 text-[15px] text-right text-slate-600 dark:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-lg truncate"
+                >
+                  {projects.map(p => (
+                    <option key={p.id} value={p.id}>
+                      {p.code} - {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Metadatos del proyecto */}
+              {activeProject && (
+                <div className="px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-slate-600 dark:text-slate-400">
+                  <span className="flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                    {activeProject.location}, {activeProject.municipality} ({activeProject.department})
+                  </span>
+                  <span>Cliente: <strong className="font-semibold text-black dark:text-white">{activeProject.client}</strong></span>
+                  <span>Ing. Responsable: <strong className="font-semibold text-black dark:text-white">{activeProject.engineerInCharge}</strong></span>
+                </div>
+              )}
+
+              {/* Acciones del proyecto */}
+              <div className="px-2 py-1.5 flex flex-wrap items-center gap-1">
                 <button
                   onClick={() => {
                     setEditingProject(activeProject);
                     setIsProjectModalOpen(true);
                   }}
-                  className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition text-xs flex items-center gap-1 font-medium"
+                  type="button"
+                  className="ios-press h-10 px-3 rounded-full text-brand-600 dark:text-brand-400 hover:bg-brand-500/10 transition text-[15px] flex items-center gap-1.5"
                   title="Editar datos del proyecto"
                 >
-                  <Edit3 className="h-3.5 w-3.5" />
+                  <Edit3 className="h-4 w-4" aria-hidden="true" />
                   <span>Editar</span>
                 </button>
 
@@ -540,149 +529,130 @@ export function App() {
                     setEditingProject(null);
                     setIsProjectModalOpen(true);
                   }}
-                  className="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-600/20 dark:hover:bg-sky-600/30 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40 transition text-xs font-bold flex items-center gap-1"
+                  type="button"
+                  className="ios-press h-10 px-3 rounded-full text-brand-600 dark:text-brand-400 hover:bg-brand-500/10 transition text-[15px] font-medium flex items-center gap-1.5"
                   title="Crear un nuevo proyecto"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-4 w-4" aria-hidden="true" />
                   <span>Nuevo Proyecto</span>
                 </button>
 
                 {projects.length > 1 && (
                   <button
                     onClick={() => activeProjectId && handleDeleteProject(activeProjectId)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition text-xs"
+                    type="button"
+                    className="ios-press ml-auto h-10 w-10 inline-flex items-center justify-center rounded-full text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition"
                     title="Eliminar proyecto actual"
+                    aria-label={`Eliminar proyecto ${activeProject?.name || ''}`.trim()}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-[18px] w-[18px]" aria-hidden="true" />
                   </button>
                 )}
               </div>
-
-              {/* Project Meta tags */}
-              {activeProject && (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
-                  <span className="flex items-center gap-1">
-                    <MapPin className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
-                    {activeProject.location}, {activeProject.municipality} ({activeProject.department})
-                  </span>
-                  <span>•</span>
-                  <span>Cliente: <strong className="text-slate-800 dark:text-slate-300">{activeProject.client}</strong></span>
-                  <span>•</span>
-                  <span>Ing. Responsable: <strong className="text-slate-800 dark:text-slate-300">{activeProject.engineerInCharge}</strong></span>
-                </div>
-              )}
             </div>
-
-            {/* Quick KPI Stats Bar */}
-            <div className="grid grid-cols-4 gap-2 text-center bg-slate-50 dark:bg-slate-950 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm shrink-0 min-w-[320px] sm:min-w-[400px]">
-              <div className="px-2 py-1">
-                <p className="text-[10px] text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider whitespace-nowrap">Total Ensayos</p>
-                <p className="text-lg font-black font-mono text-slate-900 dark:text-white">{stats.total}</p>
-              </div>
-
-              <div className="px-2 py-1 border-l border-slate-200 dark:border-slate-800">
-                <p className="text-[10px] text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider whitespace-nowrap">Conformidad</p>
-                <p className={`text-lg font-black font-mono ${
-                  stats.compliancePct >= 90 ? 'text-emerald-600 dark:text-emerald-400' :
-                  stats.compliancePct >= 75 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'
-                }`}>
-                  {stats.compliancePct}%
-                </p>
-              </div>
-
-              <div className="px-2 py-1 border-l border-slate-200 dark:border-slate-800">
-                <p className="text-[10px] text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider whitespace-nowrap">Promedio R</p>
-                <p className="text-lg font-black font-mono text-amber-600 dark:text-amber-400">{stats.avgR}</p>
-              </div>
-
-              <div className="px-2 py-1 border-l border-slate-200 dark:border-slate-800">
-                <p className="text-[10px] text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider whitespace-nowrap">f'c Promedio</p>
-                <p className="text-lg font-black font-mono text-sky-600 dark:text-sky-400">{(stats.avgFcPsi ?? 0).toLocaleString()} <span className="text-[10px] font-normal">PSI</span></p>
-                <p className="text-[9px] text-slate-500 dark:text-slate-400 font-mono">{stats.avgFc ?? 0} MPa</p>
-              </div>
-            </div>
-
           </div>
+
+          {/* Indicadores (estilo widgets iOS) */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 lg:w-[34rem] shrink-0">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl px-3.5 py-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+              <p className="text-[12px] text-slate-600 dark:text-slate-400 font-medium">Total Ensayos</p>
+              <p className="mt-0.5 text-[22px] font-bold tabular-nums tracking-tight text-black dark:text-white">{stats.total}</p>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 rounded-2xl px-3.5 py-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+              <p className="text-[12px] text-slate-600 dark:text-slate-400 font-medium">Conformidad</p>
+              <p className={`mt-0.5 text-[22px] font-bold tabular-nums tracking-tight ${
+                stats.compliancePct >= 90 ? 'text-emerald-700 dark:text-emerald-400' :
+                stats.compliancePct >= 75 ? 'text-amber-700 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'
+              }`}>
+                {stats.compliancePct}%
+              </p>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 rounded-2xl px-3.5 py-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+              <p className="text-[12px] text-slate-600 dark:text-slate-400 font-medium">Promedio R</p>
+              <p className="mt-0.5 text-[22px] font-bold tabular-nums tracking-tight text-amber-700 dark:text-amber-400">{stats.avgR}</p>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 rounded-2xl px-3.5 py-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+              <p className="text-[12px] text-slate-600 dark:text-slate-400 font-medium">f'c Promedio</p>
+              <p className="mt-0.5 text-[22px] font-bold tabular-nums tracking-tight text-brand-600 dark:text-brand-400 leading-tight">{(stats.avgFcPsi ?? 0).toLocaleString()} <span className="text-xs font-medium">PSI</span></p>
+              <p className="text-[12px] text-slate-600 dark:text-slate-400 tabular-nums">{stats.avgFc ?? 0} MPa</p>
+            </div>
+          </div>
+
         </div>
       </section>
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 grow w-full space-y-6">
-        
-        {/* Navigation Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
-          
-          <div className="flex items-center gap-2 bg-slate-200/80 dark:bg-slate-900 p-1 rounded-2xl border border-slate-300 dark:border-slate-800">
-            
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 grow w-full space-y-5">
+
+        {/* Control segmentado (UISegmentedControl) para las secciones */}
+        <div className="flex justify-center sm:justify-start">
+          <div role="tablist" aria-label="Secciones del proyecto" className="ios-segmented w-full sm:w-auto">
+
             <button
+              type="button"
+              role="tab"
+              id="tab-tests"
+              aria-selected={activeTab === 'tests'}
+              aria-controls="panel-tests"
               onClick={() => setActiveTab('tests')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition ${
-                activeTab === 'tests'
-                  ? 'bg-brand-600 text-white shadow-md shadow-brand-500/20'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-300/60 dark:hover:bg-slate-800'
-              }`}
+              className="ios-segment flex-1 sm:flex-none"
             >
-              <Layers className="h-4 w-4" />
-              <span>Ensayos de Obra ({activeProjectTests.length})</span>
+              <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">Ensayos de Obra ({activeProjectTests.length})</span>
             </button>
 
             <button
+              type="button"
+              role="tab"
+              id="tab-curves"
+              aria-selected={activeTab === 'curves'}
+              aria-controls="panel-curves"
               onClick={() => setActiveTab('curves')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition ${
-                activeTab === 'curves'
-                  ? 'bg-brand-600 text-white shadow-md shadow-brand-500/20'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-300/60 dark:hover:bg-slate-800'
-              }`}
+              className="ios-segment flex-1 sm:flex-none"
             >
-              <Activity className="h-4 w-4" />
-              <span>Curvas de Calibración & Gráfico</span>
+              <Activity className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">Curvas de Calibración & Gráfico</span>
             </button>
 
           </div>
-
-          {/* Primary Action Button */}
-          {activeProject && (
-            <button
-              onClick={() => {
-                setEditingTest(null);
-                setIsTestModalOpen(true);
-              }}
-              className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-lg shadow-brand-500/25 transition active:scale-95"
-            >
-              <Plus className="h-4 w-4" />
-              <span>+ Registrar Ensayo (NTC 3692)</span>
-            </button>
-          )}
-
         </div>
 
         {/* TAB 1: ENSAYOS DE OBRA */}
         {activeTab === 'tests' && (
-          <div className="space-y-4">
-            
-            {/* Filter & Search Bar */}
-            <div className="bg-white dark:bg-slate-900/80 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
-              
+          <div className="space-y-4 animate-fade-in" role="tabpanel" id="panel-tests" aria-labelledby="tab-tests">
+
+            {/* Búsqueda (UISearchBar) + filtros en cápsulas */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+
               {/* Search */}
               <div className="relative flex-1">
-                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-slate-500 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 <input
-                  type="text"
+                  type="search"
+                  aria-label="Buscar ensayos"
                   placeholder="Buscar por elemento (C-101), eje, nivel, tipo o técnico..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700/80 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-brand-500 shadow-sm"
+                  className="w-full bg-slate-500/[0.12] dark:bg-slate-500/[0.24] border-0 rounded-[10px] pl-9 pr-3 h-10 text-[16px] sm:text-[15px] text-black dark:text-white placeholder-slate-600 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/60 transition"
                 />
               </div>
 
               {/* Filters */}
-              <div className="flex flex-wrap items-center gap-2">
-                
+              <div className="flex items-center gap-2 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 pb-0.5">
+
                 {/* Element Type Filter */}
                 <select
+                  aria-label="Filtrar por tipo de elemento"
                   value={filterElementType}
                   onChange={(e) => setFilterElementType(e.target.value)}
-                  className="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-brand-500 shadow-sm font-medium"
+                  className={`shrink-0 border-0 rounded-full pl-3.5 h-9 text-[14px] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition ${
+                    filterElementType !== 'ALL'
+                      ? 'bg-brand-600 text-white dark:bg-brand-500'
+                      : 'bg-white text-black dark:bg-slate-900 dark:text-white shadow-[0_1px_2px_rgb(0_0_0/0.06)]'
+                  }`}
                 >
                   <option value="ALL">Todos los Elementos</option>
                   <option value="Columna">Columnas</option>
@@ -697,9 +667,14 @@ export function App() {
 
                 {/* Status Filter */}
                 <select
+                  aria-label="Filtrar por estado"
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-brand-500 shadow-sm font-medium"
+                  className={`shrink-0 border-0 rounded-full pl-3.5 h-9 text-[14px] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition ${
+                    filterStatus !== 'ALL'
+                      ? 'bg-brand-600 text-white dark:bg-brand-500'
+                      : 'bg-white text-black dark:bg-slate-900 dark:text-white shadow-[0_1px_2px_rgb(0_0_0/0.06)]'
+                  }`}
                 >
                   <option value="ALL">Todos los Estados</option>
                   <option value="CUMPLE">Cumple (≥95%)</option>
@@ -711,9 +686,10 @@ export function App() {
 
                 {/* Sort Filter */}
                 <select
+                  aria-label="Ordenar ensayos"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-brand-500 shadow-sm font-medium"
+                  className="shrink-0 border-0 rounded-full pl-3.5 h-9 text-[14px] font-medium bg-white text-black dark:bg-slate-900 dark:text-white shadow-[0_1px_2px_rgb(0_0_0/0.06)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition"
                 >
                   <option value="date">Más Recientes</option>
                   <option value="element">Código Elemento</option>
@@ -727,12 +703,12 @@ export function App() {
 
             {/* Test Cards List */}
             {filteredTests.length === 0 ? (
-              <div className="text-center py-16 px-4 bg-white dark:bg-slate-900/50 rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 space-y-3 shadow-sm">
-                <div className="h-12 w-12 rounded-2xl bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-slate-500 dark:text-slate-400">
-                  <Layers className="h-6 w-6" />
+              <div className="text-center py-16 px-6 bg-white dark:bg-slate-900 rounded-[22px] space-y-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+                <div className="h-14 w-14 rounded-full bg-slate-500/10 mx-auto flex items-center justify-center text-slate-500 dark:text-slate-400">
+                  <Layers className="h-7 w-7" aria-hidden="true" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">No se encontraron ensayos registrados</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                <h3 className="text-[20px] font-semibold tracking-tight text-black dark:text-white">No se encontraron ensayos registrados</h3>
+                <p className="text-[15px] text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
                   {searchTerm || filterElementType !== 'ALL' || filterStatus !== 'ALL'
                     ? 'No hay ensayos que coincidan con los filtros aplicados. Intenta restablecer los filtros de búsqueda.'
                     : 'Comienza registrando el primer ensayo de esclerometría para esta obra.'}
@@ -743,9 +719,10 @@ export function App() {
                       setEditingTest(null);
                       setIsTestModalOpen(true);
                     }}
-                    className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-md shadow-brand-500/20"
+                    type="button"
+                    className="ios-press mt-2 min-h-11 px-5 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 text-white font-semibold text-[15px] inline-flex items-center gap-1.5 transition"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
                     <span>Registrar Primer Ensayo</span>
                   </button>
                 )}
@@ -754,118 +731,119 @@ export function App() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredTests.map((test) => {
                   return (
-                    <div 
+                    <article
                       key={test.id}
-                      className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-2xl p-4 space-y-3 shadow-md hover:shadow-lg transition flex flex-col justify-between"
+                      aria-label={`Ensayo ${test.elementTag}`}
+                      className="bg-white dark:bg-slate-900 rounded-[22px] p-4 space-y-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_4px_16px_-8px_rgb(0_0_0/0.08)] hover:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_10px_28px_-10px_rgb(0_0_0/0.18)] transition-shadow duration-200 flex flex-col justify-between"
                     >
-                      
+
                       {/* Card Header */}
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h4 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h4 className="text-[20px] font-semibold text-black dark:text-white tracking-[-0.02em] leading-tight">
                                 {test.elementTag}
                               </h4>
-                              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                              <span className="px-2 py-0.5 rounded-full text-[12px] font-medium bg-slate-500/10 dark:bg-slate-500/25 text-slate-700 dark:text-slate-300">
                                 {test.elementType}
                               </span>
                             </div>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">{test.levelAxis}</p>
+                            <p className="text-[13px] text-slate-600 dark:text-slate-400 mt-0.5">{test.levelAxis}</p>
                           </div>
 
-                          {/* Status Badge */}
-                          <div className={`px-2.5 py-1 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shrink-0 ${
-                            test.status === 'CUMPLE' ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30' :
-                            test.status === 'DUDOSO' ? 'bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30' :
-                            test.status === 'NO_CUMPLE' ? 'bg-rose-100 text-rose-900 border border-rose-300 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30' :
-                            test.status === 'DIAGNOSTICO' ? 'bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30' :
-                            'bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                          {/* Status Badge (cápsula) */}
+                          <div className={`px-2.5 py-1 rounded-full text-[12px] font-semibold flex items-center gap-1 shrink-0 ${
+                            test.status === 'CUMPLE' ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' :
+                            test.status === 'DUDOSO' ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300' :
+                            test.status === 'NO_CUMPLE' ? 'bg-rose-500/15 text-rose-800 dark:text-rose-300' :
+                            test.status === 'DIAGNOSTICO' ? 'bg-sky-500/15 text-sky-800 dark:text-sky-300' :
+                            'bg-slate-500/15 text-slate-700 dark:text-slate-300'
                           }`}>
-                            {test.status === 'CUMPLE' && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />}
-                            {test.status === 'DUDOSO' && <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />}
-                            {test.status === 'NO_CUMPLE' && <XCircle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />}
-                            {test.status === 'DIAGNOSTICO' && <Info className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />}
-                            {test.status === 'INVALIDO' && <HelpCircle className="h-3.5 w-3.5" />}
+                            {test.status === 'CUMPLE' && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                            {test.status === 'DUDOSO' && <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />}
+                            {test.status === 'NO_CUMPLE' && <XCircle className="h-3.5 w-3.5" aria-hidden="true" />}
+                            {test.status === 'DIAGNOSTICO' && <Info className="h-3.5 w-3.5" aria-hidden="true" />}
+                            {test.status === 'INVALIDO' && <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />}
                             <span>{test.status.replace('_', ' ')}</span>
                           </div>
                         </div>
 
                         {/* Impact & Angle Info */}
-                        <div className="flex items-center gap-2 mt-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-2 text-[13px] text-slate-600 dark:text-slate-400">
                           <span className="flex items-center gap-1">
-                            <Compass className="h-3 w-3 text-slate-400 dark:text-slate-500" />
-                            Ángulo: <strong className="text-slate-800 dark:text-slate-200">{test.impactAngle}°</strong>
+                            <Compass className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                            Ángulo: <strong className="font-semibold tabular-nums text-black dark:text-white">{test.impactAngle}°</strong>
                           </span>
                           {(test.fcDesignMpa > 0 || test.fcDesignPsi > 0) && (
                             <>
-                              <span>•</span>
-                              <span>Edad: <strong className="text-slate-800 dark:text-slate-200">{test.concreteAgeDays}d</strong></span>
+                              <span aria-hidden="true">·</span>
+                              <span>Edad: <strong className="font-semibold tabular-nums text-black dark:text-white">{test.concreteAgeDays}d</strong></span>
                             </>
                           )}
-                          <span>•</span>
+                          <span aria-hidden="true">·</span>
                           <span>
-                            f'c Diseño: <strong className="text-slate-800 dark:text-slate-200">{test.fcDesignPsi > 0 ? `${test.fcDesignPsi} PSI` : (test.fcDesignMpa > 0 ? `${test.fcDesignMpa} MPa` : 'Sin f\'c (Diagnóstico)')}</strong>
+                            f'c Diseño: <strong className="font-semibold tabular-nums text-black dark:text-white">{test.fcDesignPsi > 0 ? `${test.fcDesignPsi} PSI` : (test.fcDesignMpa > 0 ? `${test.fcDesignMpa} MPa` : 'Sin f\'c (Diagnóstico)')}</strong>
                           </span>
                         </div>
                       </div>
 
                       {/* Card KPI Grid */}
-                      <div className="grid grid-cols-3 gap-2 bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800/80 text-center">
-                        <div>
-                          <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">Rebote R_corr</p>
-                          <p className="text-base font-black font-mono text-slate-900 dark:text-white">{test.meanCorrected}</p>
-                          <p className="text-[9px] text-slate-500 font-mono">ΔR: {test.correctionAngle}</p>
+                      <div className="grid grid-cols-3 gap-px bg-slate-200 dark:bg-slate-800 rounded-2xl overflow-hidden text-center">
+                        <div className="bg-slate-100 dark:bg-slate-800/60 px-1.5 py-2.5">
+                          <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium uppercase tracking-wide">Rebote R_corr</p>
+                          <p className="text-[18px] font-bold tabular-nums text-black dark:text-white">{test.meanCorrected}</p>
+                          <p className="text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">ΔR: {test.correctionAngle}</p>
                         </div>
 
-                        <div>
-                          <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">f'c Estimado</p>
-                          <p className="text-base font-black font-mono text-amber-600 dark:text-amber-400">{(test.estimatedFcPsi ?? 0).toLocaleString()} <span className="text-[10px] font-normal">PSI</span></p>
-                          <p className="text-[9px] text-slate-500 dark:text-slate-400 font-mono">{test.estimatedFcMpa ?? 0} MPa • {test.estimatedFcKgcm2 ?? 0} kg/cm²</p>
+                        <div className="bg-slate-100 dark:bg-slate-800/60 px-1.5 py-2.5">
+                          <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium uppercase tracking-wide">f'c Estimado</p>
+                          <p className="text-[18px] font-bold tabular-nums text-amber-700 dark:text-amber-400">{(test.estimatedFcPsi ?? 0).toLocaleString()} <span className="text-[11px] font-medium">PSI</span></p>
+                          <p className="text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">{test.estimatedFcMpa ?? 0} MPa • {test.estimatedFcKgcm2 ?? 0} kg/cm²</p>
                         </div>
 
-                        <div>
-                          <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
+                        <div className="bg-slate-100 dark:bg-slate-800/60 px-1.5 py-2.5">
+                          <p className="text-[11px] text-slate-600 dark:text-slate-400 font-medium uppercase tracking-wide">
                             {(test.fcDesignMpa > 0 || test.fcDesignPsi > 0) ? "% Diseño" : "Modo"}
                           </p>
                           {(test.fcDesignMpa > 0 || test.fcDesignPsi > 0) ? (
-                            <p className={`text-base font-black font-mono ${
-                              test.complianceRatio >= 95 ? 'text-emerald-600 dark:text-emerald-400' :
-                              test.complianceRatio >= 80 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'
+                            <p className={`text-[18px] font-bold tabular-nums ${
+                              test.complianceRatio >= 95 ? 'text-emerald-700 dark:text-emerald-400' :
+                              test.complianceRatio >= 80 ? 'text-amber-700 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'
                             }`}>
                               {test.complianceRatio}%
                             </p>
                           ) : (
-                            <p className="text-xs font-bold text-sky-600 dark:text-sky-400 mt-1">
+                            <p className="text-[13px] font-semibold text-sky-700 dark:text-sky-400 mt-1">
                               In-Situ
                             </p>
                           )}
-                          <p className="text-[9px] text-slate-500 font-mono">CV: {test.cov}%</p>
+                          <p className="text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">CV: {test.cov}%</p>
                         </div>
                       </div>
 
                       {/* Readings & Discards preview */}
-                      <div className="space-y-1 text-xs">
-                        <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 font-medium">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[13px] text-slate-600 dark:text-slate-400">
                           <span>10 Impactos:</span>
                           {test.excludedIndices.length > 0 ? (
-                            <span className="text-rose-600 dark:text-rose-400 font-semibold font-mono">
+                            <span className="text-rose-600 dark:text-rose-400 font-semibold">
                               {test.excludedIndices.length} descarte(s) NTC
                             </span>
                           ) : (
-                            <span className="text-emerald-600 dark:text-emerald-400 font-mono font-semibold">100% válidas</span>
+                            <span className="text-emerald-700 dark:text-emerald-400 font-semibold">100% válidas</span>
                           )}
                         </div>
-                        <div className="flex flex-wrap gap-1 font-mono text-[10px]">
+                        <div className="flex flex-wrap gap-1 tabular-nums text-[12px]">
                           {test.readings.map((r, idx) => {
                             const isExcluded = test.excludedIndices.includes(idx);
                             return (
                               <span
                                 key={idx}
-                                className={`px-1.5 py-0.5 rounded font-bold ${
-                                  isExcluded 
-                                    ? 'bg-rose-100 text-rose-800 line-through border border-rose-300 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800' 
-                                    : 'bg-slate-100 text-slate-800 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-transparent'
+                                className={`min-w-7 text-center px-1.5 py-0.5 rounded-md font-semibold ${
+                                  isExcluded
+                                    ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 line-through'
+                                    : 'bg-slate-500/10 text-slate-800 dark:bg-slate-500/25 dark:text-slate-200'
                                 }`}
                               >
                                 {r}
@@ -877,28 +855,30 @@ export function App() {
 
                       {/* Photos & Notes info */}
                       {test.photos && test.photos.length > 0 && (
-                        <div className="flex items-center gap-1 text-[11px] text-sky-700 dark:text-sky-400 font-semibold">
-                          <Camera className="h-3.5 w-3.5" />
+                        <div className="flex items-center gap-1 text-[13px] text-brand-600 dark:text-brand-400 font-medium">
+                          <Camera className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{test.photos.length} fotografía(s) de campo adjunta(s)</span>
                         </div>
                       )}
 
                       {/* Card Footer Actions */}
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800/80 text-xs">
-                        <span className="text-[10px] text-slate-600 dark:text-slate-400 font-medium">
+                      <div className="ios-hairline-t flex flex-wrap items-center justify-between gap-2 pt-2.5 -mx-4 px-4">
+                        <span className="text-[12px] text-slate-600 dark:text-slate-400">
                           {new Date(test.createdAt).toLocaleDateString('es-CO')} • {test.operatorName}
                         </span>
 
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-0.5" role="group" aria-label={`Acciones del ensayo ${test.elementTag}`}>
                           <button
                             onClick={() => {
                               setSelectedCurveTestId(test.id);
                               setActiveTab('curves');
                             }}
-                            className="p-1.5 rounded-lg text-sky-600 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-500/10 transition"
+                            type="button"
+                            className="ios-press h-10 w-10 inline-flex items-center justify-center rounded-full text-brand-600 hover:bg-brand-500/10 dark:text-brand-400 transition"
                             title="Ver en Gráfico de Curvas"
+                            aria-label={`Ver ${test.elementTag} en el gráfico de curvas`}
                           >
-                            <Activity className="h-4 w-4" />
+                            <Activity className="h-5 w-5" aria-hidden="true" />
                           </button>
                           <button
                             onClick={() => {
@@ -906,39 +886,47 @@ export function App() {
                                 generateSclerometryPDF(activeProject, [test]);
                               }
                             }}
-                            className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10 transition"
+                            type="button"
+                            className="ios-press h-10 w-10 inline-flex items-center justify-center rounded-full text-brand-600 hover:bg-brand-500/10 dark:text-brand-400 transition"
                             title="Descargar Informe Técnico Oficial (PDF) de este elemento"
+                            aria-label={`Descargar informe PDF de ${test.elementTag}`}
                           >
-                            <FileDown className="h-4 w-4" />
+                            <FileDown className="h-5 w-5" aria-hidden="true" />
                           </button>
                           <button
                             onClick={() => handleDuplicateTest(test)}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition"
+                            type="button"
+                            className="ios-press h-10 w-10 inline-flex items-center justify-center rounded-full text-brand-600 hover:bg-brand-500/10 dark:text-brand-400 transition"
                             title="Duplicar ensayo"
+                            aria-label={`Duplicar ensayo ${test.elementTag}`}
                           >
-                            <Copy className="h-4 w-4" />
+                            <Copy className="h-5 w-5" aria-hidden="true" />
                           </button>
                           <button
                             onClick={() => {
                               setEditingTest(test);
                               setIsTestModalOpen(true);
                             }}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition"
+                            type="button"
+                            className="ios-press h-10 w-10 inline-flex items-center justify-center rounded-full text-brand-600 hover:bg-brand-500/10 dark:text-brand-400 transition"
                             title="Editar ensayo"
+                            aria-label={`Editar ensayo ${test.elementTag}`}
                           >
-                            <Edit3 className="h-4 w-4" />
+                            <Edit3 className="h-5 w-5" aria-hidden="true" />
                           </button>
                           <button
                             onClick={() => handleDeleteTest(test.id)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-500 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition"
+                            type="button"
+                            className="ios-press h-10 w-10 inline-flex items-center justify-center rounded-full text-rose-600 hover:bg-rose-500/10 dark:text-rose-400 transition"
                             title="Eliminar ensayo"
+                            aria-label={`Eliminar ensayo ${test.elementTag}`}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-5 w-5" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
 
-                    </div>
+                    </article>
                   );
                 })}
               </div>
@@ -969,9 +957,9 @@ export function App() {
 
         {/* TAB 2: CURVAS DE CALIBRACIÓN & GRÁFICO INTERACTIVO */}
         {activeTab === 'curves' && (
-          <div className="space-y-4">
-            <CurveViewer 
-              tests={activeProjectTests} 
+          <div className="space-y-4 animate-fade-in" role="tabpanel" id="panel-curves" aria-labelledby="tab-curves">
+            <CurveViewer
+              tests={activeProjectTests}
               selectedTestId={selectedCurveTestId}
               onSelectTest={(testId) => setSelectedCurveTestId(testId)}
             />
@@ -980,13 +968,13 @@ export function App() {
 
       </main>
 
-      {/* Footer */}
-      <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 mt-auto transition-colors duration-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400 font-medium">
+      {/* Footer (texto de pie discreto, sin barra) */}
+      <footer className="py-6 mt-auto pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[12px] text-slate-600 dark:text-slate-400 text-center">
           <p>
             Esclerometría Pro Colombia • Cumplimiento Normativo NTC 3692 / ASTM C805 / NSR-10 (Título C)
           </p>
-          <p className="font-mono text-slate-500">
+          <p className="tabular-nums">
             Versión 2.0 • Antigravity Engineering
           </p>
         </div>

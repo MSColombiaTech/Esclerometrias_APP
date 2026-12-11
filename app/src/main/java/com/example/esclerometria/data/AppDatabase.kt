@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.esclerometria.model.CurveModel
 import com.example.esclerometria.model.ElementType
@@ -17,7 +18,7 @@ import kotlinx.coroutines.launch
 
 @Database(
     entities = [ProjectEntity::class, SclerometryTestEntity::class],
-    version = 1,
+    version = 3,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -36,10 +37,40 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "esclerometria_database.db"
                 )
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .addCallback(DatabaseCallback(scope))
                     .build()
                 INSTANCE = instance
                 instance
+            }
+        }
+
+        /**
+         * El signo del ángulo de impacto fue estandarizado en todo el motor
+         * (web + Android): ahora +90 = hacia arriba, -90 = hacia abajo.
+         * Antes, en Android, el signo estaba invertido (DOWN_90 valía +90).
+         * Esta migración invierte el signo del ángulo almacenado para todos
+         * los ensayos ya guardados en el dispositivo, de forma que la
+         * corrección por ángulo se siga aplicando correctamente.
+         */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("UPDATE tests SET impactAngle = -impactAngle WHERE impactAngle != 0")
+            }
+        }
+
+        /**
+         * Agrega foto general del proyecto y punto GPS de la obra para el informe.
+         * Todas las columnas son nulas por defecto: los proyectos ya guardados
+         * quedan intactos, simplemente sin foto ni GPS hasta que se editen.
+         */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE projects ADD COLUMN photoUrl TEXT")
+                db.execSQL("ALTER TABLE projects ADD COLUMN gpsLat REAL")
+                db.execSQL("ALTER TABLE projects ADD COLUMN gpsLng REAL")
+                db.execSQL("ALTER TABLE projects ADD COLUMN gpsAccuracy REAL")
+                db.execSQL("ALTER TABLE projects ADD COLUMN gpsTimestamp INTEGER")
             }
         }
     }
@@ -155,7 +186,7 @@ suspend fun populateInitialData(projectDao: ProjectDao, testDao: TestDao) {
             statusNotes = eval.statusNotes,
             photos = emptyList(),
             notes = notes,
-            operatorName = "Tec. Jhon Fredy Piraquive",
+            operatorName = "Ing. Fredy Piraquive",
             createdAt = createdAt,
             updatedAt = createdAt
         )
@@ -180,14 +211,14 @@ suspend fun populateInitialData(projectDao: ProjectDao, testDao: TestDao) {
             "t-03", "prj-bogota-01", "V-201", ElementType.VIGA, "Nivel 2 / Eje 2 entre A y C (Fondo Viga)",
             28.0, 4000, 28, ImpactAngle.UP_90,
             listOf(33, 34, 35, 32, 34, 33, 35, 34, 33, 34),
-            "Impacto vertical hacia arriba (-90°) en fondo de viga desencofrada.",
+            "Impacto vertical hacia arriba (+90°) en fondo de viga desencofrada.",
             now - 86400000L * 2
         ),
         createTest(
             "t-04", "prj-bogota-01", "LOSA-N3", ElementType.LOSA, "Nivel 3 / Paño Central Ejes C-D",
             21.0, 3000, 28, ImpactAngle.DOWN_90,
             listOf(32, 31, 33, 30, 32, 31, 33, 32, 31, 32),
-            "Impacto vertical hacia abajo (+90°) sobre superficie superior afinada.",
+            "Impacto vertical hacia abajo (-90°) sobre superficie superior afinada.",
             now - 86400000L * 2
         ),
         createTest(

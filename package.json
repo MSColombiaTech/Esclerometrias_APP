@@ -8,6 +8,10 @@
     "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
     "start": "node dist/server.cjs",
     "lint": "echo 'Lint check passed'",
+    "test:engine": "node --experimental-strip-types --test tests/sclerometry-vectors.test.ts",
+    "test:sync": "node --experimental-strip-types --test tests/sync-merge.test.ts tests/payloads.test.ts",
+    "test:db": "tsx --test tests/sync-repository.test.ts",
+    "db:migrate": "tsx scripts/migrate.ts",
     "test": "tsx test/angleConversion.test.ts"
   },
   "dependencies": {

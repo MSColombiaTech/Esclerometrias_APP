@@ -3,8 +3,10 @@ import { Project, SclerometryTest } from '../types';
 import { CURVE_MODEL_DESCRIPTIONS } from '../utils/sclerometryNorms';
 import { generateSclerometryPDF } from '../utils/pdfGenerator';
 import { downloadStandardWordDocument } from '../utils/docGenerator';
+import { FileText, Download, Copy, Check, Printer, FileDown, FileCode } from 'lucide-react';
+import { Modal } from './ui/Modal';
+import { escapeHtml } from '../utils/escapeHtml';
 import { ProjectAverageTable, calculateProjectAverageMetrics } from './ProjectAverageTable';
-import { X, FileText, Download, Copy, Check, Printer, FileDown, FileCode } from 'lucide-react';
 
 interface ExportReportModalProps {
   isOpen: boolean;
@@ -133,6 +135,15 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
     sb += '   por cada zona en sospecha.\n';
     sb += '3. NO CONFORMIDAD: Los elementos clasificados como NO CUMPLE requieren evaluación\n';
     sb += '   estructural inmediata y revisión por parte del Ingeniero Diseñador Estructural.\n\n';
+    sb += '================================================================================\n';
+    sb += 'ADVERTENCIA / ALCANCE DEL ENSAYO\n';
+    sb += '--------------------------------------------------------------------------------\n';
+    sb += 'Este ensayo de esclerometria es un indicio estimativo de resistencia superficial\n';
+    sb += 'y NO constituye una certificacion valida de cumplimiento normativo segun NSR-10.\n';
+    sb += 'Los factores de carbonatacion/humedad/encofrado aplicados son ajustes informativos\n';
+    sb += '/ no normativos (sin formula publicada en ASTM C805 / ACI 228.1R / NSR-10). Para\n';
+    sb += 'aceptacion o rechazo formal de concreto se requieren nucleos de concreto (NTC 3658\n';
+    sb += '/ ASTM C42), segun lo indicado por la NSR-10.\n\n';
     sb += '__________________________________                __________________________________\n';
     sb += `   ${project.engineerInCharge}                       Interventoría / Supervisión Técnica\n`;
     sb += `   Ingeniero Especialista                          ${project.supervision}\n`;
@@ -147,6 +158,7 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
     tests.forEach((t, i) => {
       csv += `${i + 1},"${t.elementTag}","${t.elementType}","${t.levelAxis}",${t.fcDesignMpa},${t.fcDesignPsi},${t.concreteAgeDays},${t.impactAngle},${t.meanRaw},${t.correctionAngle},${t.meanCorrected},${t.stdDev},${t.cov},${t.estimatedFcMpa},${t.estimatedFcPsi},${t.estimatedFcKgcm2},${t.complianceRatio},"${t.status}",${t.excludedIndices.length},"${t.operatorName}"\n`;
     });
+    csv += '\n"ADVERTENCIA: Este ensayo de esclerometria es un indicio estimativo de resistencia superficial y NO constituye una certificacion valida de cumplimiento normativo segun NSR-10. Los factores de carbonatacion/humedad/encofrado son ajustes informativos / no normativos. Para aceptacion o rechazo formal de concreto se requieren nucleos de concreto (NTC 3658 / ASTM C42)."\n';
     return csv;
   };
 
@@ -192,11 +204,13 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
   const handlePrint = () => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
-    const content = getCurrentContent().replace(/\n/g, '<br/>').replace(/ /g, '&nbsp;');
+    // Escapar SIEMPRE el contenido (incluye nombres de proyecto/elementos escritos por el usuario)
+    // antes de convertirlo en HTML, para evitar inyección de código (XSS).
+    const content = escapeHtml(getCurrentContent()).replace(/\n/g, '<br/>').replace(/ /g, '&nbsp;');
     printWindow.document.write(`
       <html>
         <head>
-          <title>Informe Esclerometría - ${project.name}</title>
+          <title>Informe Esclerometría - ${escapeHtml(project.name)}</title>
           <style>
             body { font-family: monospace; font-size: 12px; padding: 20px; line-height: 1.4; color: #000; }
           </style>
@@ -211,63 +225,53 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 dark:bg-slate-950/85 backdrop-blur-md overflow-y-auto animate-in fade-in">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl w-full max-w-4xl text-slate-800 dark:text-slate-100 shadow-2xl overflow-hidden my-auto max-h-[95vh] flex flex-col transition-colors">
-        
-        {/* Header */}
-        <div className="bg-slate-50 dark:bg-slate-800/80 px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">
-              <FileText className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                Centro de Informes Técnicos
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Exportación oficial de ensayos de esclerometría en concreto endurecido (NTC 3692 / NSR-10)
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Centro de Informes Técnicos"
+      subtitle="Exportación oficial de ensayos de esclerometría en concreto endurecido (NTC 3692 / NSR-10)"
+      icon={<FileText className="h-5 w-5" />}
+      accent="emerald"
+      size="lg"
+    >
         {/* Toolbar */}
         <div className="bg-slate-50 dark:bg-slate-950 px-5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0 text-xs">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-slate-600 dark:text-slate-400 font-semibold">Vista previa:</span>
+            <span id="report-preview-label" className="text-slate-700 dark:text-slate-300 font-semibold">Vista previa:</span>
+            <div role="group" aria-labelledby="report-preview-label" className="flex items-center gap-2">
             <button
+              type="button"
               onClick={() => setReportFormat('text')}
-              className={`px-3 py-1 rounded-lg font-bold transition ${
+              aria-pressed={reportFormat === 'text'}
+              className={`min-h-9 px-3 py-1 rounded-xl font-semibold transition ${
                 reportFormat === 'text'
                   ? 'bg-brand-600 text-white shadow-sm'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700'
+                  : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-slate-700'
               }`}
             >
               Informe Técnico (TXT)
             </button>
             <button
+              type="button"
               onClick={() => setReportFormat('csv')}
-              className={`px-3 py-1 rounded-lg font-bold transition ${
+              aria-pressed={reportFormat === 'csv'}
+              className={`min-h-9 px-3 py-1 rounded-xl font-semibold transition ${
                 reportFormat === 'csv'
                   ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700'
+                  : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-slate-700'
               }`}
             >
               Tabla Excel (CSV)
             </button>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
             <button
+              type="button"
               onClick={handleExportPDF}
               disabled={isGeneratingPdf}
-              className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+              className="min-h-10 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
               title="Descargar Informe Técnico Oficial en PDF (NTC 3692)"
             >
               <FileDown className="h-4 w-4 text-emerald-400" />
@@ -275,8 +279,9 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={handleExportStandardWordDoc}
-              className="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 dark:bg-slate-600 dark:hover:bg-slate-500 text-white font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+              className="min-h-10 px-3.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 dark:bg-slate-600 dark:hover:bg-slate-500 text-white font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
               title="Descargar Informe Técnico en Formato Microsoft Word Editable (.doc)"
             >
               <FileCode className="h-4 w-4 text-sky-300" />
@@ -284,22 +289,25 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={handlePrint}
-              className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 transition shadow-sm"
+              className="min-h-10 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 transition shadow-sm"
             >
               <Printer className="h-3.5 w-3.5" />
               <span>Imprimir</span>
             </button>
             <button
+              type="button"
               onClick={handleCopy}
-              className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 transition shadow-sm"
+              className="min-h-10 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 transition shadow-sm"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? 'Copiado' : 'Copiar'}</span>
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+              <span aria-live="polite">{copied ? 'Copiado' : 'Copiar'}</span>
             </button>
             <button
+              type="button"
               onClick={handleDownload}
-              className="px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-bold flex items-center gap-1.5 shadow-md shadow-brand-600/30 transition"
+              className="min-h-10 px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold flex items-center gap-1.5 shadow-md shadow-brand-600/30 transition"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Descargar {reportFormat === 'csv' ? 'CSV' : 'TXT'}</span>
@@ -310,7 +318,7 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
         {/* Content Viewer */}
         <div className="p-4 overflow-y-auto grow bg-slate-100 dark:bg-slate-950 space-y-3">
           {/* Cuadro Promedio Visual */}
-          <div className="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wide">
                 Cuadro Promedio del Proyecto (Resistencia Global)
@@ -322,43 +330,27 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
             <ProjectAverageTable tests={tests} showCaption={false} />
           </div>
 
-          <pre className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-300 font-mono text-[11px] sm:text-xs whitespace-pre-wrap select-all leading-relaxed shadow-sm">
+          <pre aria-label="Vista previa del informe" tabIndex={0} className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-slate-800 dark:text-slate-300 font-mono text-xs sm:text-sm whitespace-pre-wrap select-all leading-relaxed shadow-sm">
             {getCurrentContent()}
           </pre>
         </div>
 
         {/* Footer */}
-        <div className="p-3 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs shrink-0 flex-wrap gap-2">
-          <span className="text-slate-500 dark:text-slate-400">
+        <div className="ios-glass ios-hairline-t px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 flex items-center justify-between text-[13px] shrink-0 flex-wrap gap-2">
+          <span className="text-slate-600 dark:text-slate-400">
             {testsCount} elementos incluidos • Resistencia promedio estimada: <b>{avgPsi.toFixed(2)} PSI</b> ({avgMpa.toFixed(1)} MPa)
           </span>
           <div className="flex items-center gap-2">
             <button
-              onClick={handleExportStandardWordDoc}
-              className="px-3.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 dark:bg-slate-600 dark:hover:bg-slate-500 text-white font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
-            >
-              <FileCode className="h-3.5 w-3.5 text-sky-300" />
-              <span>Word (.DOC)</span>
-            </button>
-            <button
-              onClick={handleExportPDF}
-              disabled={isGeneratingPdf}
-              className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
-            >
-              <FileDown className="h-3.5 w-3.5 text-emerald-400" />
-              <span>{isGeneratingPdf ? 'Generando...' : 'PDF'}</span>
-            </button>
-            <button
+              type="button"
               onClick={onClose}
-              className="px-4 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold transition"
+              className="ios-press min-h-11 px-5 py-2 rounded-full bg-slate-500/10 dark:bg-slate-500/25 hover:bg-slate-500/20 text-brand-600 dark:text-brand-400 text-[15px] font-medium transition"
             >
               Cerrar
             </button>
           </div>
         </div>
-
-      </div>
-    </div>
+    </Modal>
   );
 };
 

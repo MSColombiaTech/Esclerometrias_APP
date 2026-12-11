@@ -25,7 +25,8 @@ export type CurveModel =
   | 'PROCEQ_N_CUBE'
   | 'NSR10_COLOMBIA' 
   | 'ASTM_POLYNOMIAL'
-  | 'CUSTOM_CALIBRATED';
+  | 'CUSTOM_CALIBRATED'
+  | 'SONREB_COMBINED';
 
 export type TestStatus = 'CUMPLE' | 'DUDOSO' | 'NO_CUMPLE' | 'INVALIDO' | 'DIAGNOSTICO';
 
@@ -74,6 +75,15 @@ export interface SclerometryTest {
   operatorName: string;
   createdAt: number;
   updatedAt: number;
+  deletedAt?: number | null; // marca de borrado (solo la usa la sincronización)
+  isDemo?: boolean; // dato de ejemplo generado por la app y sin editar: nunca se sincroniza
+}
+
+export interface ProjectGpsLocation {
+  lat: number;
+  lng: number;
+  accuracy?: number; // metros
+  timestamp: number;
 }
 
 export interface Project {
@@ -92,7 +102,11 @@ export interface Project {
   defaultHammerSerial: string;
   defaultCurve: CurveModel;
   notes?: string;
+  photoUrl?: string; // Foto general del proyecto/obra (dataURL comprimido)
+  gpsLocation?: ProjectGpsLocation; // Punto GPS de la obra para el informe
   createdAt: number;
   updatedAt: number;
+  deletedAt?: number | null; // marca de borrado (solo la usa la sincronización)
+  isDemo?: boolean; // dato de ejemplo generado por la app y sin editar: nunca se sincroniza
   testsCount?: number;
 }

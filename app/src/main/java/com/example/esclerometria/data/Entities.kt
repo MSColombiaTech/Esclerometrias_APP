@@ -28,6 +28,11 @@ data class ProjectEntity(
     val defaultHammerSerial: String,
     val defaultCurve: String,
     val notes: String,
+    val photoUrl: String? = null,
+    val gpsLat: Double? = null,
+    val gpsLng: Double? = null,
+    val gpsAccuracy: Float? = null,
+    val gpsTimestamp: Long? = null,
     val createdAt: Long,
     val updatedAt: Long
 ) {
@@ -47,6 +52,11 @@ data class ProjectEntity(
         defaultHammerSerial = defaultHammerSerial,
         defaultCurve = CurveModel.fromString(defaultCurve),
         notes = notes,
+        photoUrl = photoUrl,
+        gpsLat = gpsLat,
+        gpsLng = gpsLng,
+        gpsAccuracy = gpsAccuracy,
+        gpsTimestamp = gpsTimestamp,
         createdAt = createdAt,
         updatedAt = updatedAt
     )
@@ -68,6 +78,11 @@ data class ProjectEntity(
             defaultHammerSerial = p.defaultHammerSerial,
             defaultCurve = p.defaultCurve.name,
             notes = p.notes,
+            photoUrl = p.photoUrl,
+            gpsLat = p.gpsLat,
+            gpsLng = p.gpsLng,
+            gpsAccuracy = p.gpsAccuracy,
+            gpsTimestamp = p.gpsTimestamp,
             createdAt = p.createdAt,
             updatedAt = p.updatedAt
         )
@@ -90,8 +105,8 @@ data class SclerometryTestEntity(
     val surfaceCondition: String,
     val carbonationDepthMm: Double,
     val curveModel: String,
-    val customA: Double = 0.0245,
-    val customB: Double = 2.052,
+    val customA: Double = 0.0, // 0.0 = usar coeficientes por defecto del modelo (spec §4)
+    val customB: Double = 0.0,
     val customC: Double = 0.0,
     val ultrasonicPulseVelocity: Double = 0.0,
     val moistureFactor: Double = 1.0,
