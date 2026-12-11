@@ -28,6 +28,7 @@ import { ExportReportModal } from './components/ExportReportModal';
 import { NormInfoModal } from './components/NormInfoModal';
 import { HeaderMoreMenu } from './components/HeaderMoreMenu';
 import { useConfirm } from './components/ui/ConfirmDialog';
+import { ProjectAverageTable } from './components/ProjectAverageTable';
 import { useTheme } from './context/ThemeContext';
 import { generateSclerometryPDF } from './utils/pdfGenerator';
 import { 
@@ -928,6 +929,26 @@ export function App() {
                     </article>
                   );
                 })}
+              </div>
+            )}
+
+            {/* Cuadro Promedio Resumen Global del Proyecto */}
+            {activeProjectTests.length > 0 && (
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5 transition-colors">
+                <div className="space-y-1.5 max-w-xl">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-block w-2.5 h-2.5 rounded-full bg-sky-500 ring-4 ring-sky-500/10" />
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                      Cuadro Promedio del Proyecto (Resistencia Global)
+                    </h3>
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Evaluación y balance global de resistencia según NTC 3692 y NSR-10 (Título C.5). Consolida la sumatoria acumulada (Σ) y la resistencia media estimada (psi), contrastada con el diseño estructural (% f'c espec.) para el dictamen final.
+                  </p>
+                </div>
+                <div className="shrink-0 w-full md:w-auto flex justify-end">
+                  <ProjectAverageTable tests={activeProjectTests} showCaption={false} />
+                </div>
               </div>
             )}
 
