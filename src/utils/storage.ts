@@ -1,5 +1,5 @@
 import { Project, SclerometryTest } from '../types';
-import { evaluateSclerometryTest } from './sclerometryNorms';
+import { evaluateSclerometryTest, psiToMpa, mpaToPsi } from './sclerometryNorms';
 
 const STORAGE_PROJECTS_KEY = 'esclerometria_pro_projects_v2';
 const STORAGE_TESTS_KEY = 'esclerometria_pro_tests_v2';
@@ -343,16 +343,16 @@ function getInitialTests(): SclerometryTest[] {
     ),
     createMockTest(
       't-03', 'prj-bogota-01', 'V-201', 'Viga', 'Nivel 2 / Eje 2 entre A y C (Fondo Viga)',
-      21, 3000, 28, -90,
+      21, 3000, 28, 90,
       [36, 35, 36, 36, 37, 36, 35, 36, 36, 37],
-      'Impacto vertical hacia arriba (-90°) en fondo de viga desencofrada.',
+      'Impacto vertical hacia arriba (+90°) en fondo de viga desencofrada.',
       now - 86400000 * 2
     ),
     createMockTest(
       't-04', 'prj-bogota-01', 'LOSA-N3', 'Losa', 'Nivel 3 / Paño Central Ejes C-D',
-      21, 3000, 28, 90,
+      21, 3000, 28, -90,
       [28, 29, 28, 29, 28, 29, 28, 28, 29, 29],
-      'Impacto vertical hacia abajo (+90°) sobre superficie superior afinada.',
+      'Impacto vertical hacia abajo (-90°) sobre superficie superior afinada.',
       now - 86400000 * 2
     ),
     createMockTest(
@@ -380,9 +380,9 @@ function getInitialTests(): SclerometryTest[] {
     ),
     createMockTest(
       't-08', 'prj-girardot-02', 'VIGA-POST-01', 'Viga', 'Viga Cajón 1 - Tramo Central',
-      21, 3000, 28, -90,
+      21, 3000, 28, 90,
       [36, 36, 35, 36, 37, 36, 36, 35, 36, 37],
-      'Lectura vertical hacia arriba (-90°) en dovela postensada.',
+      'Lectura vertical hacia arriba (+90°) en dovela postensada.',
       now - 86400000 * 4
     )
   ];

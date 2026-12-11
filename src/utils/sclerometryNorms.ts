@@ -6,11 +6,11 @@ import { ImpactAngle, CurveModel, TestStatus } from '../types';
  */
 export interface SchmidtMatrixRow {
   r: number;
-  minus90: number | null; // α = -90° (Vertical hacia arriba)
-  minus45: number | null; // α = -45° (Inclinado hacia arriba)
-  zero: number | null;    // α = 0° (Horizontal)
-  plus45: number | null;  // α = +45° (Inclinado hacia abajo)
-  plus90: number | null;  // α = +90° (Vertical hacia abajo)
+  minus90: number | null; // α = -90° (Vertical hacia abajo ⬇️)
+  minus45: number | null; // α = -45° (Inclinado hacia abajo ↘️)
+  zero: number | null;    // α = 0° (Horizontal ➡️)
+  plus45: number | null;  // α = +45° (Inclinado hacia arriba ↗️)
+  plus90: number | null;  // α = +90° (Vertical hacia arriba ⬆️)
 }
 
 export const SCHMIDT_N_DIRECT_MATRIX: SchmidtMatrixRow[] = [
@@ -69,11 +69,11 @@ export function getSchmidtDirectKgcm2(rawR: number, angle: ImpactAngle = 0): num
 
   const getColVal = (row: SchmidtMatrixRow): number | null => {
     switch (angle) {
-      case 90: return row.minus90;   // +90° Arriba ⬆️
-      case 45: return row.minus45;   // +45° Inclinado Arriba ↗️
-      case 0: return row.zero;       // 0° Horizontal ➡️
-      case -45: return row.plus45;   // -45° Inclinado Abajo ↘️
-      case -90: return row.plus90;   // -90° Abajo ⬇️
+      case 90: return row.plus90;    // +90° Arriba ⬆️
+      case 45: return row.plus45;    // +45° Inclinado Arriba ↗️
+      case 0: return row.zero;        // 0° Horizontal ➡️
+      case -45: return row.minus45;  // -45° Inclinado Abajo ↘️
+      case -90: return row.minus90;  // -90° Abajo ⬇️
       default: return row.zero;
     }
   };
