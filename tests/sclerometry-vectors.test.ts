@@ -43,26 +43,33 @@ test('valores analíticos de la especificación (calculados a mano)', () => {
   assert.equal(calculateFcFromRebound(36, 'ASTM_POLYNOMIAL'), 30.78);
   // §4 Curva negativa → 0
   assert.equal(calculateFcFromRebound(12, 'PROCEQ_N_STANDARD'), 0);
-  // §1 Matriz Schmidt: R=36 horizontal = 290 kgf/cm²; R=30.5 arriba = (250+260)/2 = 255
+  // §1 Matriz Schmidt: R=36 horizontal = 290 kgf/cm²; R=30.5 arriba = (145+160)/2 = 152.5
   assert.equal(getSchmidtDirectKgcm2(36, 0), 290);
-  assert.equal(getSchmidtDirectKgcm2(30.5, 90), 255);
-  // §2 ΔR: nodos exactos de la tabla y una interpolación (R=35, +90°: 3.1 + 0.5·(2.7−3.1) = 2.9)
-  assert.equal(getAngleCorrection(20, 90), 3.4);
-  assert.equal(getAngleCorrection(20, -90), -5.4);
-  assert.equal(round2(getAngleCorrection(35, 90)), 2.9);
+  assert.equal(getSchmidtDirectKgcm2(30.5, 90), 152.5);
+  // §2 ΔR: nodos exactos de la tabla y una interpolación (R=35, -90°: 3.1 + 0.5·(2.7−3.1) = 2.9)
+  assert.equal(getAngleCorrection(20, 90), -5.4);
+  assert.equal(getAngleCorrection(20, -90), 3.4);
+  assert.equal(round2(getAngleCorrection(35, -90)), 2.9);
   assert.equal(getAngleCorrection(36.7, 0), 0);
   // §3 Carbonatación por tramos
   assert.deepEqual([0, 2, 5, 10, 11].map(getCarbonationFactor), [1.0, 0.98, 0.94, 0.88, 0.82]);
 });
 
-test('signo de la corrección por ángulo: arriba suma, abajo resta', () => {
+test('signo de la corrección por ángulo: arriba resta, abajo suma', () => {
   for (const r of [15, 25, 36.7, 50, 60]) {
-    assert.ok(getAngleCorrection(r, 90) > 0, `+90 en R=${r}`);
-    assert.ok(getAngleCorrection(r, 45) > 0, `+45 en R=${r}`);
-    assert.ok(getAngleCorrection(r, -45) < 0, `-45 en R=${r}`);
-    assert.ok(getAngleCorrection(r, -90) < 0, `-90 en R=${r}`);
+    assert.ok(getAngleCorrection(r, 90) < 0, `+90 en R=${r}`);
+    assert.ok(getAngleCorrection(r, 45) < 0, `+45 en R=${r}`);
+    assert.ok(getAngleCorrection(r, -45) > 0, `-45 en R=${r}`);
+    assert.ok(getAngleCorrection(r, -90) > 0, `-90 en R=${r}`);
     assert.ok(Math.abs(getAngleCorrection(r, 90)) > Math.abs(getAngleCorrection(r, 45)), `|+90| > |+45| en R=${r}`);
     assert.ok(Math.abs(getAngleCorrection(r, -90)) > Math.abs(getAngleCorrection(r, -45)), `|-90| > |-45| en R=${r}`);
+  }
+});
+
+test('ΔR y la matriz directa del fabricante corrigen en el mismo sentido', () => {
+  for (const angle of [90, 45, -45, -90] as const) {
+    const matriz = getSchmidtDirectKgcm2(36, angle) - getSchmidtDirectKgcm2(36, 0);
+    assert.equal(Math.sign(getAngleCorrection(36, angle)), Math.sign(matriz), `α=${angle}`);
   }
 });
 

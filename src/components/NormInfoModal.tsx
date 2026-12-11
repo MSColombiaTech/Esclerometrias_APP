@@ -72,15 +72,15 @@ export const NormInfoModal: React.FC<NormInfoModalProps> = ({ isOpen, onClose })
               </div>
               <div className="p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800">
                 <p className="font-semibold text-slate-900 dark:text-white">+90° Hacia Arriba ⬆️ (Fondos Vigas/Losas)</p>
-                <p className="text-slate-600 dark:text-slate-400">ΔR = +4.3 - 0.043·R (Se suma al rebote)</p>
+                <p className="text-slate-600 dark:text-slate-400">ΔR entre -5.4 y -2.3 según R (Se resta al rebote)</p>
               </div>
               <div className="p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800">
                 <p className="font-semibold text-slate-900 dark:text-white">-90° Hacia Abajo ⬇️ (Losas/Pisos)</p>
-                <p className="text-slate-600 dark:text-slate-400">ΔR = -7.1 + 0.08·R (Se resta al rebote)</p>
+                <p className="text-slate-600 dark:text-slate-400">ΔR entre +3.4 y +1.7 según R (Se suma al rebote)</p>
               </div>
               <div className="p-2 bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-800">
                 <p className="font-semibold text-slate-900 dark:text-white">±45° Inclinado (Arriba ↗️ / Abajo ↘️)</p>
-                <p className="text-slate-600 dark:text-slate-400">Escalado trigonométrico con sin(45°)</p>
+                <p className="text-slate-600 dark:text-slate-400">Arriba resta (-3.5 a -1.6); abajo suma (+2.5 a +1.3)</p>
               </div>
             </div>
           </div>

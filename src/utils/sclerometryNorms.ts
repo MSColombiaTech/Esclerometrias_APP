@@ -16,11 +16,11 @@ import type { ImpactAngle, CurveModel, TestStatus } from '../types';
  * la especificación, luego en los vectores, y después en AMBAS plataformas.
  *
  * Convención de ángulo (única para todas las plataformas):
- *   +90° = vertical hacia ARRIBA  (fondos de losa / cielos)  → ΔR positivo
- *   +45° = inclinado hacia ARRIBA                            → ΔR positivo
+ *   +90° = vertical hacia ARRIBA  (fondos de losa / cielos)  → ΔR negativo
+ *   +45° = inclinado hacia ARRIBA                            → ΔR negativo
  *     0° = horizontal (columnas / muros)                     → ΔR = 0
- *   -45° = inclinado hacia ABAJO                             → ΔR negativo
- *   -90° = vertical hacia ABAJO (losas de piso / pavimentos) → ΔR negativo
+ *   -45° = inclinado hacia ABAJO                             → ΔR positivo
+ *   -90° = vertical hacia ABAJO (losas de piso / pavimentos) → ΔR positivo
  */
 
 export const ENGINE_SPEC_VERSION = '1.0.0';
@@ -161,10 +161,10 @@ export interface AngleCorrectionColumn {
 }
 
 export const ANGLE_CORRECTION_TABLE: Record<'90' | '45' | '-45' | '-90', AngleCorrectionColumn> = {
-  '90':  { r: [10, 20, 30, 40, 50, 60], delta: [3.2, 3.4, 3.1, 2.7, 2.2, 1.7] },
-  '45':  { r: [10, 20, 30, 40, 50, 60], delta: [2.4, 2.5, 2.3, 2.0, 1.6, 1.3] },
-  '-45': { r: [20, 30, 40, 50, 60],     delta: [-3.5, -3.1, -2.6, -2.1, -1.6] },
-  '-90': { r: [20, 30, 40, 50, 60],     delta: [-5.4, -4.7, -3.9, -3.1, -2.3] }
+  '90':  { r: [20, 30, 40, 50, 60],     delta: [-5.4, -4.7, -3.9, -3.1, -2.3] },
+  '45':  { r: [20, 30, 40, 50, 60],     delta: [-3.5, -3.1, -2.6, -2.1, -1.6] },
+  '-45': { r: [10, 20, 30, 40, 50, 60], delta: [2.4, 2.5, 2.3, 2.0, 1.6, 1.3] },
+  '-90': { r: [10, 20, 30, 40, 50, 60], delta: [3.2, 3.4, 3.1, 2.7, 2.2, 1.7] }
 };
 
 export function interpolateTable(col: AngleCorrectionColumn, r: number): number {

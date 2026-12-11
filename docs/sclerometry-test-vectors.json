@@ -2,7 +2,7 @@
   "$schema": "docs/sclerometry-engine-spec.md",
   "engineSpecVersion": "1.0.0",
   "generatedBy": "src/utils/sclerometryNorms.ts (implementación canónica web)",
-  "angleConvention": "+90 = vertical hacia arriba (ΔR > 0), 0 = horizontal, -90 = vertical hacia abajo (ΔR < 0)",
+  "angleConvention": "+90 = vertical hacia arriba (ΔR < 0), 0 = horizontal, -90 = vertical hacia abajo (ΔR > 0)",
   "tolerances": {
     "note": "Las plataformas deben coincidir exactamente en status y excludedIndices; en magnitudes redondeadas se admite |Δ| ≤ 0.011 (2 dec.) y ≤ 0.11 (1 dec.) para absorber diferencias de ULP en pow/sqrt entre V8 y JVM.",
     "twoDecimals": 0.011,
@@ -14,282 +14,282 @@
       {
         "angle": 90,
         "r": 5,
-        "deltaR": 3.2
+        "deltaR": -5.4
       },
       {
         "angle": 90,
         "r": 10,
-        "deltaR": 3.2
+        "deltaR": -5.4
       },
       {
         "angle": 90,
         "r": 15,
-        "deltaR": 3.3
+        "deltaR": -5.4
       },
       {
         "angle": 90,
         "r": 18,
-        "deltaR": 3.36
+        "deltaR": -5.4
       },
       {
         "angle": 90,
         "r": 20,
-        "deltaR": 3.4
-      },
-      {
-        "angle": 90,
-        "r": 25,
-        "deltaR": 3.25
-      },
-      {
-        "angle": 90,
-        "r": 30,
-        "deltaR": 3.1
-      },
-      {
-        "angle": 90,
-        "r": 36.7,
-        "deltaR": 2.83
-      },
-      {
-        "angle": 90,
-        "r": 40,
-        "deltaR": 2.7
-      },
-      {
-        "angle": 90,
-        "r": 45,
-        "deltaR": 2.45
-      },
-      {
-        "angle": 90,
-        "r": 50,
-        "deltaR": 2.2
-      },
-      {
-        "angle": 90,
-        "r": 55,
-        "deltaR": 1.95
-      },
-      {
-        "angle": 90,
-        "r": 60,
-        "deltaR": 1.7
-      },
-      {
-        "angle": 90,
-        "r": 65,
-        "deltaR": 1.7
-      },
-      {
-        "angle": 45,
-        "r": 5,
-        "deltaR": 2.4
-      },
-      {
-        "angle": 45,
-        "r": 10,
-        "deltaR": 2.4
-      },
-      {
-        "angle": 45,
-        "r": 15,
-        "deltaR": 2.45
-      },
-      {
-        "angle": 45,
-        "r": 18,
-        "deltaR": 2.48
-      },
-      {
-        "angle": 45,
-        "r": 20,
-        "deltaR": 2.5
-      },
-      {
-        "angle": 45,
-        "r": 25,
-        "deltaR": 2.4
-      },
-      {
-        "angle": 45,
-        "r": 30,
-        "deltaR": 2.3
-      },
-      {
-        "angle": 45,
-        "r": 36.7,
-        "deltaR": 2.1
-      },
-      {
-        "angle": 45,
-        "r": 40,
-        "deltaR": 2
-      },
-      {
-        "angle": 45,
-        "r": 45,
-        "deltaR": 1.8
-      },
-      {
-        "angle": 45,
-        "r": 50,
-        "deltaR": 1.6
-      },
-      {
-        "angle": 45,
-        "r": 55,
-        "deltaR": 1.45
-      },
-      {
-        "angle": 45,
-        "r": 60,
-        "deltaR": 1.3
-      },
-      {
-        "angle": 45,
-        "r": 65,
-        "deltaR": 1.3
-      },
-      {
-        "angle": -45,
-        "r": 5,
-        "deltaR": -3.5
-      },
-      {
-        "angle": -45,
-        "r": 10,
-        "deltaR": -3.5
-      },
-      {
-        "angle": -45,
-        "r": 15,
-        "deltaR": -3.5
-      },
-      {
-        "angle": -45,
-        "r": 18,
-        "deltaR": -3.5
-      },
-      {
-        "angle": -45,
-        "r": 20,
-        "deltaR": -3.5
-      },
-      {
-        "angle": -45,
-        "r": 25,
-        "deltaR": -3.3
-      },
-      {
-        "angle": -45,
-        "r": 30,
-        "deltaR": -3.1
-      },
-      {
-        "angle": -45,
-        "r": 36.7,
-        "deltaR": -2.76
-      },
-      {
-        "angle": -45,
-        "r": 40,
-        "deltaR": -2.6
-      },
-      {
-        "angle": -45,
-        "r": 45,
-        "deltaR": -2.35
-      },
-      {
-        "angle": -45,
-        "r": 50,
-        "deltaR": -2.1
-      },
-      {
-        "angle": -45,
-        "r": 55,
-        "deltaR": -1.85
-      },
-      {
-        "angle": -45,
-        "r": 60,
-        "deltaR": -1.6
-      },
-      {
-        "angle": -45,
-        "r": 65,
-        "deltaR": -1.6
-      },
-      {
-        "angle": -90,
-        "r": 5,
         "deltaR": -5.4
       },
       {
-        "angle": -90,
-        "r": 10,
-        "deltaR": -5.4
-      },
-      {
-        "angle": -90,
-        "r": 15,
-        "deltaR": -5.4
-      },
-      {
-        "angle": -90,
-        "r": 18,
-        "deltaR": -5.4
-      },
-      {
-        "angle": -90,
-        "r": 20,
-        "deltaR": -5.4
-      },
-      {
-        "angle": -90,
+        "angle": 90,
         "r": 25,
         "deltaR": -5.05
       },
       {
-        "angle": -90,
+        "angle": 90,
         "r": 30,
         "deltaR": -4.7
       },
       {
-        "angle": -90,
+        "angle": 90,
         "r": 36.7,
         "deltaR": -4.16
       },
       {
-        "angle": -90,
+        "angle": 90,
         "r": 40,
         "deltaR": -3.9
       },
       {
-        "angle": -90,
+        "angle": 90,
         "r": 45,
         "deltaR": -3.5
       },
       {
-        "angle": -90,
+        "angle": 90,
         "r": 50,
         "deltaR": -3.1
       },
       {
-        "angle": -90,
+        "angle": 90,
         "r": 55,
         "deltaR": -2.7
       },
       {
-        "angle": -90,
+        "angle": 90,
         "r": 60,
         "deltaR": -2.3
       },
       {
-        "angle": -90,
+        "angle": 90,
         "r": 65,
         "deltaR": -2.3
+      },
+      {
+        "angle": 45,
+        "r": 5,
+        "deltaR": -3.5
+      },
+      {
+        "angle": 45,
+        "r": 10,
+        "deltaR": -3.5
+      },
+      {
+        "angle": 45,
+        "r": 15,
+        "deltaR": -3.5
+      },
+      {
+        "angle": 45,
+        "r": 18,
+        "deltaR": -3.5
+      },
+      {
+        "angle": 45,
+        "r": 20,
+        "deltaR": -3.5
+      },
+      {
+        "angle": 45,
+        "r": 25,
+        "deltaR": -3.3
+      },
+      {
+        "angle": 45,
+        "r": 30,
+        "deltaR": -3.1
+      },
+      {
+        "angle": 45,
+        "r": 36.7,
+        "deltaR": -2.76
+      },
+      {
+        "angle": 45,
+        "r": 40,
+        "deltaR": -2.6
+      },
+      {
+        "angle": 45,
+        "r": 45,
+        "deltaR": -2.35
+      },
+      {
+        "angle": 45,
+        "r": 50,
+        "deltaR": -2.1
+      },
+      {
+        "angle": 45,
+        "r": 55,
+        "deltaR": -1.85
+      },
+      {
+        "angle": 45,
+        "r": 60,
+        "deltaR": -1.6
+      },
+      {
+        "angle": 45,
+        "r": 65,
+        "deltaR": -1.6
+      },
+      {
+        "angle": -45,
+        "r": 5,
+        "deltaR": 2.4
+      },
+      {
+        "angle": -45,
+        "r": 10,
+        "deltaR": 2.4
+      },
+      {
+        "angle": -45,
+        "r": 15,
+        "deltaR": 2.45
+      },
+      {
+        "angle": -45,
+        "r": 18,
+        "deltaR": 2.48
+      },
+      {
+        "angle": -45,
+        "r": 20,
+        "deltaR": 2.5
+      },
+      {
+        "angle": -45,
+        "r": 25,
+        "deltaR": 2.4
+      },
+      {
+        "angle": -45,
+        "r": 30,
+        "deltaR": 2.3
+      },
+      {
+        "angle": -45,
+        "r": 36.7,
+        "deltaR": 2.1
+      },
+      {
+        "angle": -45,
+        "r": 40,
+        "deltaR": 2
+      },
+      {
+        "angle": -45,
+        "r": 45,
+        "deltaR": 1.8
+      },
+      {
+        "angle": -45,
+        "r": 50,
+        "deltaR": 1.6
+      },
+      {
+        "angle": -45,
+        "r": 55,
+        "deltaR": 1.45
+      },
+      {
+        "angle": -45,
+        "r": 60,
+        "deltaR": 1.3
+      },
+      {
+        "angle": -45,
+        "r": 65,
+        "deltaR": 1.3
+      },
+      {
+        "angle": -90,
+        "r": 5,
+        "deltaR": 3.2
+      },
+      {
+        "angle": -90,
+        "r": 10,
+        "deltaR": 3.2
+      },
+      {
+        "angle": -90,
+        "r": 15,
+        "deltaR": 3.3
+      },
+      {
+        "angle": -90,
+        "r": 18,
+        "deltaR": 3.36
+      },
+      {
+        "angle": -90,
+        "r": 20,
+        "deltaR": 3.4
+      },
+      {
+        "angle": -90,
+        "r": 25,
+        "deltaR": 3.25
+      },
+      {
+        "angle": -90,
+        "r": 30,
+        "deltaR": 3.1
+      },
+      {
+        "angle": -90,
+        "r": 36.7,
+        "deltaR": 2.83
+      },
+      {
+        "angle": -90,
+        "r": 40,
+        "deltaR": 2.7
+      },
+      {
+        "angle": -90,
+        "r": 45,
+        "deltaR": 2.45
+      },
+      {
+        "angle": -90,
+        "r": 50,
+        "deltaR": 2.2
+      },
+      {
+        "angle": -90,
+        "r": 55,
+        "deltaR": 1.95
+      },
+      {
+        "angle": -90,
+        "r": 60,
+        "deltaR": 1.7
+      },
+      {
+        "angle": -90,
+        "r": 65,
+        "deltaR": 1.7
       },
       {
         "angle": 0,
@@ -753,74 +753,74 @@
       {
         "angle": 90,
         "r": 15,
-        "kgcm2": 125,
-        "fcMpa": 12.26
+        "kgcm2": 105,
+        "fcMpa": 10.3
       },
       {
         "angle": 90,
         "r": 19,
-        "kgcm2": 125,
-        "fcMpa": 12.26
+        "kgcm2": 105,
+        "fcMpa": 10.3
       },
       {
         "angle": 90,
         "r": 20,
-        "kgcm2": 125,
-        "fcMpa": 12.26
+        "kgcm2": 105,
+        "fcMpa": 10.3
       },
       {
         "angle": 90,
         "r": 22,
-        "kgcm2": 145,
-        "fcMpa": 14.22
+        "kgcm2": 105,
+        "fcMpa": 10.3
       },
       {
         "angle": 90,
         "r": 24,
-        "kgcm2": 170,
-        "fcMpa": 16.67
+        "kgcm2": 105,
+        "fcMpa": 10.3
       },
       {
         "angle": 90,
         "r": 26.5,
-        "kgcm2": 204,
-        "fcMpa": 20.01
+        "kgcm2": 105,
+        "fcMpa": 10.3
       },
       {
         "angle": 90,
         "r": 27,
-        "kgcm2": 210,
-        "fcMpa": 20.59
+        "kgcm2": 105,
+        "fcMpa": 10.3
       },
       {
         "angle": 90,
         "r": 30.25,
-        "kgcm2": 252.5,
-        "fcMpa": 24.76
+        "kgcm2": 148.75,
+        "fcMpa": 14.59
       },
       {
         "angle": 90,
         "r": 36.7,
-        "kgcm2": 347,
-        "fcMpa": 34.03
+        "kgcm2": 240.5,
+        "fcMpa": 23.58
       },
       {
         "angle": 90,
         "r": 45,
-        "kgcm2": 470,
-        "fcMpa": 46.09
+        "kgcm2": 375,
+        "fcMpa": 36.77
       },
       {
         "angle": 90,
         "r": 55,
-        "kgcm2": 600,
-        "fcMpa": 58.84
+        "kgcm2": 550,
+        "fcMpa": 53.94
       },
       {
         "angle": 90,
         "r": 60,
-        "kgcm2": 600,
-        "fcMpa": 58.84
+        "kgcm2": 550,
+        "fcMpa": 53.94
       },
       {
         "angle": 45,
@@ -831,74 +831,74 @@
       {
         "angle": 45,
         "r": 15,
-        "kgcm2": 115,
-        "fcMpa": 11.28
+        "kgcm2": 100,
+        "fcMpa": 9.81
       },
       {
         "angle": 45,
         "r": 19,
-        "kgcm2": 115,
-        "fcMpa": 11.28
+        "kgcm2": 100,
+        "fcMpa": 9.81
       },
       {
         "angle": 45,
         "r": 20,
-        "kgcm2": 115,
-        "fcMpa": 11.28
+        "kgcm2": 100,
+        "fcMpa": 9.81
       },
       {
         "angle": 45,
         "r": 22,
-        "kgcm2": 135,
-        "fcMpa": 13.24
+        "kgcm2": 100,
+        "fcMpa": 9.81
       },
       {
         "angle": 45,
         "r": 24,
-        "kgcm2": 160,
-        "fcMpa": 15.69
+        "kgcm2": 100,
+        "fcMpa": 9.81
       },
       {
         "angle": 45,
         "r": 26.5,
-        "kgcm2": 192.5,
-        "fcMpa": 18.88
+        "kgcm2": 122.5,
+        "fcMpa": 12.01
       },
       {
         "angle": 45,
         "r": 27,
-        "kgcm2": 200,
-        "fcMpa": 19.61
+        "kgcm2": 130,
+        "fcMpa": 12.75
       },
       {
         "angle": 45,
         "r": 30.25,
-        "kgcm2": 241,
-        "fcMpa": 23.63
+        "kgcm2": 172.5,
+        "fcMpa": 16.92
       },
       {
         "angle": 45,
         "r": 36.7,
-        "kgcm2": 334,
-        "fcMpa": 32.75
+        "kgcm2": 260.5,
+        "fcMpa": 25.55
       },
       {
         "angle": 45,
         "r": 45,
-        "kgcm2": 460,
-        "fcMpa": 45.11
+        "kgcm2": 395,
+        "fcMpa": 38.74
       },
       {
         "angle": 45,
         "r": 55,
-        "kgcm2": 600,
-        "fcMpa": 58.84
+        "kgcm2": 570,
+        "fcMpa": 55.9
       },
       {
         "angle": 45,
         "r": 60,
-        "kgcm2": 600,
-        "fcMpa": 58.84
+        "kgcm2": 570,
+        "fcMpa": 55.9
       },
       {
         "angle": 0,
@@ -987,74 +987,74 @@
       {
         "angle": -45,
         "r": 15,
-        "kgcm2": 100,
-        "fcMpa": 9.81
+        "kgcm2": 115,
+        "fcMpa": 11.28
       },
       {
         "angle": -45,
         "r": 19,
-        "kgcm2": 100,
-        "fcMpa": 9.81
+        "kgcm2": 115,
+        "fcMpa": 11.28
       },
       {
         "angle": -45,
         "r": 20,
-        "kgcm2": 100,
-        "fcMpa": 9.81
+        "kgcm2": 115,
+        "fcMpa": 11.28
       },
       {
         "angle": -45,
         "r": 22,
-        "kgcm2": 100,
-        "fcMpa": 9.81
+        "kgcm2": 135,
+        "fcMpa": 13.24
       },
       {
         "angle": -45,
         "r": 24,
-        "kgcm2": 100,
-        "fcMpa": 9.81
+        "kgcm2": 160,
+        "fcMpa": 15.69
       },
       {
         "angle": -45,
         "r": 26.5,
-        "kgcm2": 122.5,
-        "fcMpa": 12.01
+        "kgcm2": 192.5,
+        "fcMpa": 18.88
       },
       {
         "angle": -45,
         "r": 27,
-        "kgcm2": 130,
-        "fcMpa": 12.75
+        "kgcm2": 200,
+        "fcMpa": 19.61
       },
       {
         "angle": -45,
         "r": 30.25,
-        "kgcm2": 172.5,
-        "fcMpa": 16.92
+        "kgcm2": 241,
+        "fcMpa": 23.63
       },
       {
         "angle": -45,
         "r": 36.7,
-        "kgcm2": 260.5,
-        "fcMpa": 25.55
+        "kgcm2": 334,
+        "fcMpa": 32.75
       },
       {
         "angle": -45,
         "r": 45,
-        "kgcm2": 395,
-        "fcMpa": 38.74
+        "kgcm2": 460,
+        "fcMpa": 45.11
       },
       {
         "angle": -45,
         "r": 55,
-        "kgcm2": 570,
-        "fcMpa": 55.9
+        "kgcm2": 600,
+        "fcMpa": 58.84
       },
       {
         "angle": -45,
         "r": 60,
-        "kgcm2": 570,
-        "fcMpa": 55.9
+        "kgcm2": 600,
+        "fcMpa": 58.84
       },
       {
         "angle": -90,
@@ -1065,74 +1065,74 @@
       {
         "angle": -90,
         "r": 15,
-        "kgcm2": 105,
-        "fcMpa": 10.3
+        "kgcm2": 125,
+        "fcMpa": 12.26
       },
       {
         "angle": -90,
         "r": 19,
-        "kgcm2": 105,
-        "fcMpa": 10.3
+        "kgcm2": 125,
+        "fcMpa": 12.26
       },
       {
         "angle": -90,
         "r": 20,
-        "kgcm2": 105,
-        "fcMpa": 10.3
+        "kgcm2": 125,
+        "fcMpa": 12.26
       },
       {
         "angle": -90,
         "r": 22,
-        "kgcm2": 105,
-        "fcMpa": 10.3
+        "kgcm2": 145,
+        "fcMpa": 14.22
       },
       {
         "angle": -90,
         "r": 24,
-        "kgcm2": 105,
-        "fcMpa": 10.3
+        "kgcm2": 170,
+        "fcMpa": 16.67
       },
       {
         "angle": -90,
         "r": 26.5,
-        "kgcm2": 105,
-        "fcMpa": 10.3
+        "kgcm2": 204,
+        "fcMpa": 20.01
       },
       {
         "angle": -90,
         "r": 27,
-        "kgcm2": 105,
-        "fcMpa": 10.3
+        "kgcm2": 210,
+        "fcMpa": 20.59
       },
       {
         "angle": -90,
         "r": 30.25,
-        "kgcm2": 148.75,
-        "fcMpa": 14.59
+        "kgcm2": 252.5,
+        "fcMpa": 24.76
       },
       {
         "angle": -90,
         "r": 36.7,
-        "kgcm2": 240.5,
-        "fcMpa": 23.58
+        "kgcm2": 347,
+        "fcMpa": 34.03
       },
       {
         "angle": -90,
         "r": 45,
-        "kgcm2": 375,
-        "fcMpa": 36.77
+        "kgcm2": 470,
+        "fcMpa": 46.09
       },
       {
         "angle": -90,
         "r": 55,
-        "kgcm2": 550,
-        "fcMpa": 53.94
+        "kgcm2": 600,
+        "fcMpa": 58.84
       },
       {
         "angle": -90,
         "r": 60,
-        "kgcm2": 550,
-        "fcMpa": 53.94
+        "kgcm2": 600,
+        "fcMpa": 58.84
       }
     ]
   },
@@ -1165,18 +1165,18 @@
         "upvKmS": 0
       },
       "expected": {
-        "status": "CUMPLE",
+        "status": "DUDOSO",
         "excludedIndices": [],
         "meanRaw": 36.7,
         "correctionAngle": 0,
         "meanCorrected": 36.7,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 34.03,
-        "estimatedFcKgcm2": 347.01,
-        "estimatedFcPsi": 4936,
-        "complianceRatio": 121.5,
-        "uncertaintyMpa": 8.2
+        "estimatedFcMpa": 23.58,
+        "estimatedFcKgcm2": 240.45,
+        "estimatedFcPsi": 3420,
+        "complianceRatio": 84.2,
+        "uncertaintyMpa": 5.8
       }
     },
     {
@@ -1207,18 +1207,18 @@
         "upvKmS": 0
       },
       "expected": {
-        "status": "CUMPLE",
+        "status": "DUDOSO",
         "excludedIndices": [],
         "meanRaw": 36.7,
         "correctionAngle": 0,
         "meanCorrected": 36.7,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 32.75,
-        "estimatedFcKgcm2": 333.96,
-        "estimatedFcPsi": 4750,
-        "complianceRatio": 117,
-        "uncertaintyMpa": 7.9
+        "estimatedFcMpa": 25.55,
+        "estimatedFcKgcm2": 260.54,
+        "estimatedFcPsi": 3706,
+        "complianceRatio": 91.3,
+        "uncertaintyMpa": 6.2
       }
     },
     {
@@ -1291,18 +1291,18 @@
         "upvKmS": 0
       },
       "expected": {
-        "status": "DUDOSO",
+        "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
         "correctionAngle": 0,
         "meanCorrected": 36.7,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 25.55,
-        "estimatedFcKgcm2": 260.54,
-        "estimatedFcPsi": 3706,
-        "complianceRatio": 91.3,
-        "uncertaintyMpa": 6.2
+        "estimatedFcMpa": 32.75,
+        "estimatedFcKgcm2": 333.96,
+        "estimatedFcPsi": 4750,
+        "complianceRatio": 117,
+        "uncertaintyMpa": 7.9
       }
     },
     {
@@ -1333,18 +1333,18 @@
         "upvKmS": 0
       },
       "expected": {
-        "status": "DUDOSO",
+        "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
         "correctionAngle": 0,
         "meanCorrected": 36.7,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 23.58,
-        "estimatedFcKgcm2": 240.45,
-        "estimatedFcPsi": 3420,
-        "complianceRatio": 84.2,
-        "uncertaintyMpa": 5.8
+        "estimatedFcMpa": 34.03,
+        "estimatedFcKgcm2": 347.01,
+        "estimatedFcPsi": 4936,
+        "complianceRatio": 121.5,
+        "uncertaintyMpa": 8.2
       }
     },
     {
@@ -1375,18 +1375,18 @@
         "upvKmS": 0
       },
       "expected": {
-        "status": "CUMPLE",
+        "status": "DUDOSO",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": 2.83,
-        "meanCorrected": 39.53,
+        "correctionAngle": -4.16,
+        "meanCorrected": 32.54,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 35.41,
-        "estimatedFcKgcm2": 361.08,
-        "estimatedFcPsi": 5136,
-        "complianceRatio": 126.5,
-        "uncertaintyMpa": 8.6
+        "estimatedFcMpa": 24.92,
+        "estimatedFcKgcm2": 254.11,
+        "estimatedFcPsi": 3614,
+        "complianceRatio": 89,
+        "uncertaintyMpa": 6.1
       }
     },
     {
@@ -1420,15 +1420,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": 2.1,
-        "meanCorrected": 38.8,
+        "correctionAngle": -2.76,
+        "meanCorrected": 33.94,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 34.27,
-        "estimatedFcKgcm2": 349.46,
-        "estimatedFcPsi": 4970,
-        "complianceRatio": 122.4,
-        "uncertaintyMpa": 8.3
+        "estimatedFcMpa": 26.94,
+        "estimatedFcKgcm2": 274.71,
+        "estimatedFcPsi": 3907,
+        "complianceRatio": 96.2,
+        "uncertaintyMpa": 6.6
       }
     },
     {
@@ -1504,15 +1504,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": -2.76,
-        "meanCorrected": 33.94,
+        "correctionAngle": 2.1,
+        "meanCorrected": 38.8,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 26.94,
-        "estimatedFcKgcm2": 274.71,
-        "estimatedFcPsi": 3907,
-        "complianceRatio": 96.2,
-        "uncertaintyMpa": 6.6
+        "estimatedFcMpa": 34.27,
+        "estimatedFcKgcm2": 349.46,
+        "estimatedFcPsi": 4970,
+        "complianceRatio": 122.4,
+        "uncertaintyMpa": 8.3
       }
     },
     {
@@ -1543,18 +1543,18 @@
         "upvKmS": 0
       },
       "expected": {
-        "status": "DUDOSO",
+        "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": -4.16,
-        "meanCorrected": 32.54,
+        "correctionAngle": 2.83,
+        "meanCorrected": 39.53,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 24.92,
-        "estimatedFcKgcm2": 254.11,
-        "estimatedFcPsi": 3614,
-        "complianceRatio": 89,
-        "uncertaintyMpa": 6.1
+        "estimatedFcMpa": 35.41,
+        "estimatedFcKgcm2": 361.08,
+        "estimatedFcPsi": 5136,
+        "complianceRatio": 126.5,
+        "uncertaintyMpa": 8.6
       }
     },
     {
@@ -1588,15 +1588,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": 2.83,
-        "meanCorrected": 39.53,
+        "correctionAngle": -4.16,
+        "meanCorrected": 32.54,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 41.65,
-        "estimatedFcKgcm2": 424.71,
-        "estimatedFcPsi": 6041,
-        "complianceRatio": 148.8,
-        "uncertaintyMpa": 10.1
+        "estimatedFcMpa": 29.32,
+        "estimatedFcKgcm2": 298.98,
+        "estimatedFcPsi": 4253,
+        "complianceRatio": 104.7,
+        "uncertaintyMpa": 7.1
       }
     },
     {
@@ -1630,15 +1630,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": 2.1,
-        "meanCorrected": 38.8,
+        "correctionAngle": -2.76,
+        "meanCorrected": 33.94,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 40.31,
-        "estimatedFcKgcm2": 411.05,
-        "estimatedFcPsi": 5846,
-        "complianceRatio": 144,
-        "uncertaintyMpa": 9.7
+        "estimatedFcMpa": 31.7,
+        "estimatedFcKgcm2": 323.25,
+        "estimatedFcPsi": 4598,
+        "complianceRatio": 113.2,
+        "uncertaintyMpa": 7.7
       }
     },
     {
@@ -1714,15 +1714,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": -2.76,
-        "meanCorrected": 33.94,
+        "correctionAngle": 2.1,
+        "meanCorrected": 38.8,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 31.7,
-        "estimatedFcKgcm2": 323.25,
-        "estimatedFcPsi": 4598,
-        "complianceRatio": 113.2,
-        "uncertaintyMpa": 7.7
+        "estimatedFcMpa": 40.31,
+        "estimatedFcKgcm2": 411.05,
+        "estimatedFcPsi": 5846,
+        "complianceRatio": 144,
+        "uncertaintyMpa": 9.7
       }
     },
     {
@@ -1756,15 +1756,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": -4.16,
-        "meanCorrected": 32.54,
+        "correctionAngle": 2.83,
+        "meanCorrected": 39.53,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 29.32,
-        "estimatedFcKgcm2": 298.98,
-        "estimatedFcPsi": 4253,
-        "complianceRatio": 104.7,
-        "uncertaintyMpa": 7.1
+        "estimatedFcMpa": 41.65,
+        "estimatedFcKgcm2": 424.71,
+        "estimatedFcPsi": 6041,
+        "complianceRatio": 148.8,
+        "uncertaintyMpa": 10.1
       }
     },
     {
@@ -1795,18 +1795,18 @@
         "upvKmS": 0
       },
       "expected": {
-        "status": "CUMPLE",
+        "status": "DUDOSO",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": 2.83,
-        "meanCorrected": 39.53,
+        "correctionAngle": -4.16,
+        "meanCorrected": 32.54,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 35.34,
-        "estimatedFcKgcm2": 360.37,
-        "estimatedFcPsi": 5126,
-        "complianceRatio": 126.2,
-        "uncertaintyMpa": 8.6
+        "estimatedFcMpa": 24.85,
+        "estimatedFcKgcm2": 253.4,
+        "estimatedFcPsi": 3604,
+        "complianceRatio": 88.8,
+        "uncertaintyMpa": 6.1
       }
     },
     {
@@ -1840,15 +1840,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": 2.1,
-        "meanCorrected": 38.8,
+        "correctionAngle": -2.76,
+        "meanCorrected": 33.94,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 34.2,
-        "estimatedFcKgcm2": 348.74,
-        "estimatedFcPsi": 4960,
-        "complianceRatio": 122.1,
-        "uncertaintyMpa": 8.3
+        "estimatedFcMpa": 26.87,
+        "estimatedFcKgcm2": 274,
+        "estimatedFcPsi": 3897,
+        "complianceRatio": 96,
+        "uncertaintyMpa": 6.6
       }
     },
     {
@@ -1924,15 +1924,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": -2.76,
-        "meanCorrected": 33.94,
+        "correctionAngle": 2.1,
+        "meanCorrected": 38.8,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 26.87,
-        "estimatedFcKgcm2": 274,
-        "estimatedFcPsi": 3897,
-        "complianceRatio": 96,
-        "uncertaintyMpa": 6.6
+        "estimatedFcMpa": 34.2,
+        "estimatedFcKgcm2": 348.74,
+        "estimatedFcPsi": 4960,
+        "complianceRatio": 122.1,
+        "uncertaintyMpa": 8.3
       }
     },
     {
@@ -1963,18 +1963,18 @@
         "upvKmS": 0
       },
       "expected": {
-        "status": "DUDOSO",
+        "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": -4.16,
-        "meanCorrected": 32.54,
+        "correctionAngle": 2.83,
+        "meanCorrected": 39.53,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 24.85,
-        "estimatedFcKgcm2": 253.4,
-        "estimatedFcPsi": 3604,
-        "complianceRatio": 88.8,
-        "uncertaintyMpa": 6.1
+        "estimatedFcMpa": 35.34,
+        "estimatedFcKgcm2": 360.37,
+        "estimatedFcPsi": 5126,
+        "complianceRatio": 126.2,
+        "uncertaintyMpa": 8.6
       }
     },
     {
@@ -2005,18 +2005,18 @@
         "upvKmS": 0
       },
       "expected": {
-        "status": "CUMPLE",
+        "status": "DUDOSO",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": 2.83,
-        "meanCorrected": 39.53,
+        "correctionAngle": -4.16,
+        "meanCorrected": 32.54,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 36.25,
-        "estimatedFcKgcm2": 369.65,
-        "estimatedFcPsi": 5258,
-        "complianceRatio": 129.5,
-        "uncertaintyMpa": 8.8
+        "estimatedFcMpa": 25.7,
+        "estimatedFcKgcm2": 262.07,
+        "estimatedFcPsi": 3727,
+        "complianceRatio": 91.8,
+        "uncertaintyMpa": 6.3
       }
     },
     {
@@ -2050,15 +2050,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": 2.1,
-        "meanCorrected": 38.8,
+        "correctionAngle": -2.76,
+        "meanCorrected": 33.94,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 35.1,
-        "estimatedFcKgcm2": 357.92,
-        "estimatedFcPsi": 5091,
-        "complianceRatio": 125.4,
-        "uncertaintyMpa": 8.5
+        "estimatedFcMpa": 27.73,
+        "estimatedFcKgcm2": 282.77,
+        "estimatedFcPsi": 4022,
+        "complianceRatio": 99,
+        "uncertaintyMpa": 6.8
       }
     },
     {
@@ -2134,15 +2134,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": -2.76,
-        "meanCorrected": 33.94,
+        "correctionAngle": 2.1,
+        "meanCorrected": 38.8,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 27.73,
-        "estimatedFcKgcm2": 282.77,
-        "estimatedFcPsi": 4022,
-        "complianceRatio": 99,
-        "uncertaintyMpa": 6.8
+        "estimatedFcMpa": 35.1,
+        "estimatedFcKgcm2": 357.92,
+        "estimatedFcPsi": 5091,
+        "complianceRatio": 125.4,
+        "uncertaintyMpa": 8.5
       }
     },
     {
@@ -2173,18 +2173,18 @@
         "upvKmS": 0
       },
       "expected": {
-        "status": "DUDOSO",
+        "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": -4.16,
-        "meanCorrected": 32.54,
+        "correctionAngle": 2.83,
+        "meanCorrected": 39.53,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 25.7,
-        "estimatedFcKgcm2": 262.07,
-        "estimatedFcPsi": 3727,
-        "complianceRatio": 91.8,
-        "uncertaintyMpa": 6.3
+        "estimatedFcMpa": 36.25,
+        "estimatedFcKgcm2": 369.65,
+        "estimatedFcPsi": 5258,
+        "complianceRatio": 129.5,
+        "uncertaintyMpa": 8.8
       }
     },
     {
@@ -2218,15 +2218,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": 2.83,
-        "meanCorrected": 39.53,
+        "correctionAngle": -4.16,
+        "meanCorrected": 32.54,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 46.35,
-        "estimatedFcKgcm2": 472.64,
-        "estimatedFcPsi": 6722,
-        "complianceRatio": 165.5,
-        "uncertaintyMpa": 5.7
+        "estimatedFcMpa": 31.09,
+        "estimatedFcKgcm2": 317.03,
+        "estimatedFcPsi": 4509,
+        "complianceRatio": 111,
+        "uncertaintyMpa": 3.9
       }
     },
     {
@@ -2260,15 +2260,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": 2.1,
-        "meanCorrected": 38.8,
+        "correctionAngle": -2.76,
+        "meanCorrected": 33.94,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 44.61,
-        "estimatedFcKgcm2": 454.9,
-        "estimatedFcPsi": 6470,
-        "complianceRatio": 159.3,
-        "uncertaintyMpa": 5.5
+        "estimatedFcMpa": 33.9,
+        "estimatedFcKgcm2": 345.68,
+        "estimatedFcPsi": 4917,
+        "complianceRatio": 121.1,
+        "uncertaintyMpa": 4.2
       }
     },
     {
@@ -2344,15 +2344,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": -2.76,
-        "meanCorrected": 33.94,
+        "correctionAngle": 2.1,
+        "meanCorrected": 38.8,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 33.9,
-        "estimatedFcKgcm2": 345.68,
-        "estimatedFcPsi": 4917,
-        "complianceRatio": 121.1,
-        "uncertaintyMpa": 4.2
+        "estimatedFcMpa": 44.61,
+        "estimatedFcKgcm2": 454.9,
+        "estimatedFcPsi": 6470,
+        "complianceRatio": 159.3,
+        "uncertaintyMpa": 5.5
       }
     },
     {
@@ -2386,15 +2386,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": -4.16,
-        "meanCorrected": 32.54,
+        "correctionAngle": 2.83,
+        "meanCorrected": 39.53,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 31.09,
-        "estimatedFcKgcm2": 317.03,
-        "estimatedFcPsi": 4509,
-        "complianceRatio": 111,
-        "uncertaintyMpa": 3.9
+        "estimatedFcMpa": 46.35,
+        "estimatedFcKgcm2": 472.64,
+        "estimatedFcPsi": 6722,
+        "complianceRatio": 165.5,
+        "uncertaintyMpa": 5.7
       }
     },
     {
@@ -2428,15 +2428,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": 2.83,
-        "meanCorrected": 39.53,
+        "correctionAngle": -4.16,
+        "meanCorrected": 32.54,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 36.3,
-        "estimatedFcKgcm2": 370.16,
-        "estimatedFcPsi": 5265,
-        "complianceRatio": 129.6,
-        "uncertaintyMpa": 4.5
+        "estimatedFcMpa": 28.49,
+        "estimatedFcKgcm2": 290.52,
+        "estimatedFcPsi": 4132,
+        "complianceRatio": 101.7,
+        "uncertaintyMpa": 3.6
       }
     },
     {
@@ -2470,15 +2470,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": 2.1,
-        "meanCorrected": 38.8,
+        "correctionAngle": -2.76,
+        "meanCorrected": 33.94,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 35.47,
-        "estimatedFcKgcm2": 361.69,
-        "estimatedFcPsi": 5144,
-        "complianceRatio": 126.7,
-        "uncertaintyMpa": 4.4
+        "estimatedFcMpa": 30.02,
+        "estimatedFcKgcm2": 306.12,
+        "estimatedFcPsi": 4354,
+        "complianceRatio": 107.2,
+        "uncertaintyMpa": 3.8
       }
     },
     {
@@ -2554,15 +2554,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": -2.76,
-        "meanCorrected": 33.94,
+        "correctionAngle": 2.1,
+        "meanCorrected": 38.8,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 30.02,
-        "estimatedFcKgcm2": 306.12,
-        "estimatedFcPsi": 4354,
-        "complianceRatio": 107.2,
-        "uncertaintyMpa": 3.8
+        "estimatedFcMpa": 35.47,
+        "estimatedFcKgcm2": 361.69,
+        "estimatedFcPsi": 5144,
+        "complianceRatio": 126.7,
+        "uncertaintyMpa": 4.4
       }
     },
     {
@@ -2596,15 +2596,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 36.7,
-        "correctionAngle": -4.16,
-        "meanCorrected": 32.54,
+        "correctionAngle": 2.83,
+        "meanCorrected": 39.53,
         "stdDev": 1.16,
         "cov": 3.2,
-        "estimatedFcMpa": 28.49,
-        "estimatedFcKgcm2": 290.52,
-        "estimatedFcPsi": 4132,
-        "complianceRatio": 101.7,
-        "uncertaintyMpa": 3.6
+        "estimatedFcMpa": 36.3,
+        "estimatedFcKgcm2": 370.16,
+        "estimatedFcPsi": 5265,
+        "complianceRatio": 129.6,
+        "uncertaintyMpa": 4.5
       }
     },
     {
@@ -4286,8 +4286,8 @@
       }
     },
     {
-      "id": "schmidt-down90-below-first-row",
-      "description": "SCHMIDT -90° con media 24 (columna empieza en R=27) → 105 kgf/cm²",
+      "id": "schmidt-up90-below-first-row",
+      "description": "SCHMIDT +90° con media 24 (columna empieza en R=27) → 105 kgf/cm²",
       "input": {
         "readings": [
           24,
@@ -4301,7 +4301,7 @@
           24,
           24
         ],
-        "angle": -90,
+        "angle": 90,
         "fcDesignMpa": 0,
         "model": "SCHMIDT_N_DIRECT",
         "carbonationDepthMm": 0,
@@ -4442,15 +4442,15 @@
         "status": "NO_CUMPLE",
         "excludedIndices": [],
         "meanRaw": 18,
-        "correctionAngle": 3.36,
-        "meanCorrected": 21.36,
+        "correctionAngle": -5.4,
+        "meanCorrected": 12.6,
         "stdDev": 0.67,
         "cov": 3.7,
-        "estimatedFcMpa": 10.1,
-        "estimatedFcKgcm2": 102.99,
-        "estimatedFcPsi": 1465,
-        "complianceRatio": 48.1,
-        "uncertaintyMpa": 2.6
+        "estimatedFcMpa": 0.17,
+        "estimatedFcKgcm2": 1.73,
+        "estimatedFcPsi": 25,
+        "complianceRatio": 0.8,
+        "uncertaintyMpa": 1.1
       }
     },
     {
@@ -4484,15 +4484,15 @@
         "status": "NO_CUMPLE",
         "excludedIndices": [],
         "meanRaw": 18,
-        "correctionAngle": -5.4,
-        "meanCorrected": 12.6,
+        "correctionAngle": 3.36,
+        "meanCorrected": 21.36,
         "stdDev": 0.67,
         "cov": 3.7,
-        "estimatedFcMpa": 0.17,
-        "estimatedFcKgcm2": 1.73,
-        "estimatedFcPsi": 25,
-        "complianceRatio": 0.8,
-        "uncertaintyMpa": 1.1
+        "estimatedFcMpa": 10.1,
+        "estimatedFcKgcm2": 102.99,
+        "estimatedFcPsi": 1465,
+        "complianceRatio": 48.1,
+        "uncertaintyMpa": 2.6
       }
     },
     {
@@ -4526,15 +4526,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 58,
-        "correctionAngle": -2.46,
-        "meanCorrected": 55.54,
+        "correctionAngle": 1.8,
+        "meanCorrected": 59.8,
         "stdDev": 0.67,
         "cov": 1.2,
-        "estimatedFcMpa": 62.97,
-        "estimatedFcKgcm2": 642.12,
-        "estimatedFcPsi": 9133,
-        "complianceRatio": 149.9,
-        "uncertaintyMpa": 15.1
+        "estimatedFcMpa": 71.13,
+        "estimatedFcKgcm2": 725.32,
+        "estimatedFcPsi": 10317,
+        "complianceRatio": 169.4,
+        "uncertaintyMpa": 17.1
       }
     },
     {
@@ -4568,15 +4568,15 @@
         "status": "CUMPLE",
         "excludedIndices": [],
         "meanRaw": 45,
-        "correctionAngle": 1.8,
-        "meanCorrected": 46.8,
+        "correctionAngle": -2.35,
+        "meanCorrected": 42.65,
         "stdDev": 0.67,
         "cov": 1.5,
-        "estimatedFcMpa": 47.27,
-        "estimatedFcKgcm2": 482.02,
-        "estimatedFcPsi": 6856,
-        "complianceRatio": 135.1,
-        "uncertaintyMpa": 11.4
+        "estimatedFcMpa": 40.33,
+        "estimatedFcKgcm2": 411.25,
+        "estimatedFcPsi": 5849,
+        "complianceRatio": 115.2,
+        "uncertaintyMpa": 9.7
       }
     },
     {

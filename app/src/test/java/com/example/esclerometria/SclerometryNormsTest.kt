@@ -33,11 +33,11 @@ class SclerometryNormsTest {
         assertEquals(0.0, SclerometryNorms.calculateFcFromRebound(12.0, CurveModel.PROCEQ_N_STANDARD), 1e-9)
         // §1 Matriz Schmidt
         assertEquals(290.0, SclerometryNorms.getSchmidtDirectKgcm2(36.0, ImpactAngle.HORIZONTAL), 1e-9)
-        assertEquals(255.0, SclerometryNorms.getSchmidtDirectKgcm2(30.5, ImpactAngle.UP_90), 1e-9)
-        // §2 Nodos de la tabla ΔR e interpolación (R=35, +90°: 2.9)
-        assertEquals(3.4, SclerometryNorms.getAngleCorrection(20.0, ImpactAngle.UP_90), 1e-9)
-        assertEquals(-5.4, SclerometryNorms.getAngleCorrection(20.0, ImpactAngle.DOWN_90), 1e-9)
-        assertEquals(2.9, SclerometryNorms.round2(SclerometryNorms.getAngleCorrection(35.0, ImpactAngle.UP_90)), 1e-9)
+        assertEquals(152.5, SclerometryNorms.getSchmidtDirectKgcm2(30.5, ImpactAngle.UP_90), 1e-9)
+        // §2 Nodos de la tabla ΔR e interpolación (R=35, -90°: 2.9)
+        assertEquals(-5.4, SclerometryNorms.getAngleCorrection(20.0, ImpactAngle.UP_90), 1e-9)
+        assertEquals(3.4, SclerometryNorms.getAngleCorrection(20.0, ImpactAngle.DOWN_90), 1e-9)
+        assertEquals(2.9, SclerometryNorms.round2(SclerometryNorms.getAngleCorrection(35.0, ImpactAngle.DOWN_90)), 1e-9)
         // §3 Carbonatación por tramos
         assertEquals(1.0, SclerometryNorms.getCarbonationFactor(0.0), 1e-9)
         assertEquals(0.98, SclerometryNorms.getCarbonationFactor(2.0), 1e-9)
@@ -48,7 +48,7 @@ class SclerometryNormsTest {
 
     @Test
     fun angleConventionMatchesSpec() {
-        // +90 = arriba (ΔR > 0), -90 = abajo (ΔR < 0); el valor entero del enum sigue la misma convención
+        // +90 = arriba (ΔR < 0), -90 = abajo (ΔR > 0); el valor entero del enum sigue la misma convención
         assertEquals(90, ImpactAngle.UP_90.angle)
         assertEquals(-90, ImpactAngle.DOWN_90.angle)
         assertEquals(45, ImpactAngle.UP_45.angle)
@@ -58,10 +58,10 @@ class SclerometryNormsTest {
 
         val r = 35.0
         assertEquals(0.0, SclerometryNorms.getAngleCorrection(r, ImpactAngle.HORIZONTAL), 0.001)
-        assertTrue(SclerometryNorms.getAngleCorrection(r, ImpactAngle.UP_90) > 0)
-        assertTrue(SclerometryNorms.getAngleCorrection(r, ImpactAngle.UP_45) > 0)
-        assertTrue(SclerometryNorms.getAngleCorrection(r, ImpactAngle.DOWN_45) < 0)
-        assertTrue(SclerometryNorms.getAngleCorrection(r, ImpactAngle.DOWN_90) < 0)
+        assertTrue(SclerometryNorms.getAngleCorrection(r, ImpactAngle.UP_90) < 0)
+        assertTrue(SclerometryNorms.getAngleCorrection(r, ImpactAngle.UP_45) < 0)
+        assertTrue(SclerometryNorms.getAngleCorrection(r, ImpactAngle.DOWN_45) > 0)
+        assertTrue(SclerometryNorms.getAngleCorrection(r, ImpactAngle.DOWN_90) > 0)
     }
 
     @Test

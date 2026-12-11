@@ -21,11 +21,11 @@ enum class ElementType(val label: String) {
 
 /**
  * Convención canónica de ángulo (docs/sclerometry-engine-spec.md §2), idéntica a la web:
- *   +90 = vertical hacia ARRIBA (cielos)  → ΔR positivo
- *   +45 = inclinado hacia ARRIBA          → ΔR positivo
+ *   +90 = vertical hacia ARRIBA (cielos)  → ΔR negativo
+ *   +45 = inclinado hacia ARRIBA          → ΔR negativo
  *     0 = horizontal                      → ΔR = 0
- *   -45 = inclinado hacia ABAJO           → ΔR negativo
- *   -90 = vertical hacia ABAJO (pisos)    → ΔR negativo
+ *   -45 = inclinado hacia ABAJO           → ΔR positivo
+ *   -90 = vertical hacia ABAJO (pisos)    → ΔR positivo
  */
 enum class ImpactAngle(val angle: Int, val label: String, val description: String, val icon: String) {
     HORIZONTAL(0, "0° Horizontal", "Columnas, muros y caras laterales", "➡️"),

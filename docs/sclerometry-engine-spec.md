@@ -25,32 +25,34 @@ Etiquetas de confianza: **[Norma]** respaldado por NTC 3692 / ASTM C805 / NSR-10
 
 | Valor | Dirección | Uso típico | Signo de ΔR |
 |---|---|---|---|
-| `+90` | Vertical hacia **arriba** | fondos de losa, cielos | **positivo** (la gravedad frena el rebote) |
-| `+45` | Inclinado hacia arriba | achaflanados, ménsulas | positivo |
+| `+90` | Vertical hacia **arriba** | fondos de losa, cielos | **negativo** (la gravedad favorece el rebote: la lectura sale alta) |
+| `+45` | Inclinado hacia arriba | achaflanados, ménsulas | negativo |
 | `0` | Horizontal | columnas, muros | 0 |
-| `-45` | Inclinado hacia abajo | taludes | negativo |
-| `-90` | Vertical hacia **abajo** | losas de piso, pavimentos | **negativo** (la gravedad acelera el rebote) |
+| `-45` | Inclinado hacia abajo | taludes | positivo |
+| `-90` | Vertical hacia **abajo** | losas de piso, pavimentos | **positivo** (la gravedad frena el rebote: la lectura sale baja) |
 
 Android: `ImpactAngle.UP_90.angle == 90`, `DOWN_90.angle == -90`, `UP_45 == 45`, `DOWN_45 == -45`. El entero almacenado en Room (`impactAngle: Int`) sigue esta misma convención.
 
-Base: la física es inequívoca (arriba ⇒ menor rebote ⇒ ΔR positivo). El **signo** de la etiqueta es **[Fabricante]/[Probable]**: la tabla de corrección de Proceq y la literatura (Malhotra & Carino) etiquetan "+90° upward / −90° downward". La transcripción de la placa en el código web anterior usaba etiquetas invertidas (`minus90 = arriba`) mientras su mapeo numérico ya era +90 = arriba; Android tenía `DOWN_90 = +90`. Se unifica en +90 = arriba.
+Base: al impactar hacia arriba el rebote de la masa va hacia abajo y la gravedad lo ayuda, así que la lectura es mayor y se corrige restando. Lo confirma la propia matriz directa (§4.1): a R=30 la columna +90° da 145 kgf/cm² y la horizontal 210. Hasta la versión 1.0.0 esta especificación tenía el signo de ΔR invertido.
 
 > **Impacto de migración (Android):** registros ya guardados con `impactAngle = 90` significaban *abajo* y ahora se leerán como *arriba*. Requiere decisión humana: migración de datos (multiplicar por −1 los ±90/±45 almacenados) o aceptar la reinterpretación. No se hizo en este cambio.
 
 ## 2. Corrección por ángulo ΔR **[Fabricante]**
 
+> Las notas de verificación bibliográfica posteriores a esta tabla se escribieron con el signo invertido; los signos que valen son los de la tabla.
+
 Tabla Schmidt Tipo N (2.207 N·m) con interpolación lineal en R. Fuera del rango tabulado se usa el valor del extremo (sin extrapolar). Se aplica a `meanRaw` (promedio ya depurado), se redondea a 2 decimales y se suma: `meanCorrected = round2(max(10, meanRaw + ΔR))`.
 
 | R | +90° | +45° | −45° | −90° |
 |---|---|---|---|---|
-| 10 | +3.2 | +2.4 | — (usa R=20) | — (usa R=20) |
-| 20 | +3.4 | +2.5 | −3.5 | −5.4 |
-| 30 | +3.1 | +2.3 | −3.1 | −4.7 |
-| 40 | +2.7 | +2.0 | −2.6 | −3.9 |
-| 50 | +2.2 | +1.6 | −2.1 | −3.1 |
-| 60 | +1.7 | +1.3 | −1.6 | −2.3 |
+| 10 | — (usa R=20) | — (usa R=20) | +2.4 | +3.2 |
+| 20 | −5.4 | −3.5 | +2.5 | +3.4 |
+| 30 | −4.7 | −3.1 | +2.3 | +3.1 |
+| 40 | −3.9 | −2.6 | +2.0 | +2.7 |
+| 50 | −3.1 | −2.1 | +1.6 | +2.2 |
+| 60 | −2.3 | −1.6 | +1.3 | +1.7 |
 
-Ejemplos: ΔR(36.7, +90) = 3.1 + 0.67·(2.7−3.1) = **+2.83**; ΔR(36.7, −90) = −4.7 + 0.67·(−3.9+4.7) = **−4.16**.
+Ejemplos: ΔR(36.7, +90) = −4.7 + 0.67·(−3.9+4.7) = **−4.16**; ΔR(36.7, −90) = 3.1 + 0.67·(2.7−3.1) = **+2.83**.
 
 **Excepción:** con el modelo `SCHMIDT_N_DIRECT` ΔR = 0 porque la matriz del fabricante ya tiene una columna por ángulo (§4.1).
 
@@ -116,7 +118,7 @@ Multiplicadores libres `moistureFactor` y `formworkFactor` (defecto 1.0; valores
 
 | Modelo | Fórmula canónica | Base | Nota |
 |---|---|---|---|
-| `SCHMIDT_N_DIRECT` | Interpolación lineal en la matriz del fabricante (kgf/cm², 5 columnas por ángulo) → MPa. R acotado a [20, 55]; R < 15 ⇒ 0; si la columna no tiene valor en ese R (p. ej. −90° empieza en R = 27) se usa el primer valor disponible. Se evalúa sobre `meanRaw` (sin ΔR). | [Fabricante] | Nuevo en Android |
+| `SCHMIDT_N_DIRECT` | Interpolación lineal en la matriz del fabricante (kgf/cm², 5 columnas por ángulo) → MPa. R acotado a [20, 55]; R < 15 ⇒ 0; si la columna no tiene valor en ese R (p. ej. +90° empieza en R = 27) se usa el primer valor disponible. Se evalúa sobre `meanRaw` (sin ΔR). | [Fabricante] | Nuevo en Android |
 | `PROCEQ_N_STANDARD` | `0.8925 · (0.01078·R² + 0.904·R − 12.91)` | [Fabricante] cilindro 15×30 | Reemplaza Android `0.0245R² + 0.155R − 3.2` (≈ +14 % a R = 36). La fórmula web reproduce la matriz del fabricante a 0° (R = 36: 29.99 vs 28.44 MPa de placa) |
 | `PROCEQ_N_CUBE` | `1.05 · (0.01078·R² + 0.904·R − 12.91)` | [Fabricante] cubo 150 mm | Nuevo en Android |
 | `NSR10_COLOMBIA` | `0.0098·R² + 0.795·R − 11.40` | **[Convención]** | NSR-10 **no** publica una curva R→f'c. Se conserva la fórmula web por coherencia con la familia Proceq; Android usaba `0.0225R² + 0.180R − 3.5`. Identificador interno sin cambio; etiqueta visible renombrada a "Ajuste Empírico A" — ver §9.4 |

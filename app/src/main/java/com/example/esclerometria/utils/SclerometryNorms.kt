@@ -146,20 +146,20 @@ object SclerometryNorms {
 
     val ANGLE_CORRECTION_TABLE: Map<ImpactAngle, AngleCorrectionColumn> = mapOf(
         ImpactAngle.UP_90 to AngleCorrectionColumn(
-            doubleArrayOf(10.0, 20.0, 30.0, 40.0, 50.0, 60.0),
-            doubleArrayOf(3.2, 3.4, 3.1, 2.7, 2.2, 1.7)
+            doubleArrayOf(20.0, 30.0, 40.0, 50.0, 60.0),
+            doubleArrayOf(-5.4, -4.7, -3.9, -3.1, -2.3)
         ),
         ImpactAngle.UP_45 to AngleCorrectionColumn(
-            doubleArrayOf(10.0, 20.0, 30.0, 40.0, 50.0, 60.0),
-            doubleArrayOf(2.4, 2.5, 2.3, 2.0, 1.6, 1.3)
-        ),
-        ImpactAngle.DOWN_45 to AngleCorrectionColumn(
             doubleArrayOf(20.0, 30.0, 40.0, 50.0, 60.0),
             doubleArrayOf(-3.5, -3.1, -2.6, -2.1, -1.6)
         ),
+        ImpactAngle.DOWN_45 to AngleCorrectionColumn(
+            doubleArrayOf(10.0, 20.0, 30.0, 40.0, 50.0, 60.0),
+            doubleArrayOf(2.4, 2.5, 2.3, 2.0, 1.6, 1.3)
+        ),
         ImpactAngle.DOWN_90 to AngleCorrectionColumn(
-            doubleArrayOf(20.0, 30.0, 40.0, 50.0, 60.0),
-            doubleArrayOf(-5.4, -4.7, -3.9, -3.1, -2.3)
+            doubleArrayOf(10.0, 20.0, 30.0, 40.0, 50.0, 60.0),
+            doubleArrayOf(3.2, 3.4, 3.1, 2.7, 2.2, 1.7)
         )
     )
 
