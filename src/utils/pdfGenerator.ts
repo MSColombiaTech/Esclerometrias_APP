@@ -1,8 +1,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { Project, SclerometryTest } from '../types';
-import { CURVE_MODEL_DESCRIPTIONS } from './sclerometryNorms';
-import { calculateProjectAverageMetrics } from '../components/ProjectAverageTable';
+import { CURVE_MODEL_DESCRIPTIONS, calculateProjectAverageMetrics } from '../core/sclerometry';
 
 export function generateSclerometryPDF(project: Project, tests: SclerometryTest[]): void {
   const doc = new jsPDF({

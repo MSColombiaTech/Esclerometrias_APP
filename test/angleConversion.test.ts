@@ -2,9 +2,9 @@ import {
   getSchmidtDirectKgcm2, 
   kgcm2ToMpa, 
   mpaToPsi, 
-  evaluateSclerometryTest 
-} from '../src/utils/sclerometryNorms';
-import { calculateProjectAverageMetrics } from '../src/components/ProjectAverageTable';
+  evaluateSclerometryTest,
+  calculateProjectAverageMetrics 
+} from '../src/core/sclerometry';
 import { SclerometryTest, ImpactAngle } from '../src/types';
 
 interface TestCase {

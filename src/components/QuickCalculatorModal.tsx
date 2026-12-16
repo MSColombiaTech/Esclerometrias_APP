@@ -7,7 +7,7 @@ import {
   COLOMBIAN_CONCRETE_PRESETS,
   CURVE_MODEL_DESCRIPTIONS,
   generateRealisticReadingsForTargetFc
-} from '../utils/sclerometryNorms';
+} from '../core/sclerometry';
 import { 
   X, 
   Calculator, 
@@ -210,6 +210,7 @@ export const QuickCalculatorModal: React.FC<QuickCalculatorModalProps> = ({
             <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
               {readings.map((val, idx) => {
                 const isExcluded = evaluation.excludedIndices.includes(idx);
+                const isOutOfRange = evaluation.outOfRangeIndices?.includes(idx);
                 return (
                   <div key={idx} className="relative">
                     <input
@@ -218,16 +219,44 @@ export const QuickCalculatorModal: React.FC<QuickCalculatorModalProps> = ({
                       max={70}
                       value={val || ''}
                       onChange={(e) => handleReadingChange(idx, e.target.value)}
+                      title={
+                        isOutOfRange 
+                          ? 'Lectura fuera del rango calibrado del martillo para este ángulo' 
+                          : isExcluded 
+                          ? 'Descartado según NTC 3692 (> 6 del promedio)' 
+                          : undefined
+                      }
                       className={`w-full text-center py-2 px-1 rounded-lg font-mono text-base font-bold transition border ${
                         isExcluded
                           ? 'bg-rose-100 dark:bg-rose-950/70 border-rose-500 text-rose-700 dark:text-rose-300 line-through'
+                          : isOutOfRange
+                          ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-500 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500'
                           : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:border-amber-500'
                       }`}
                     />
+                    {!isExcluded && isOutOfRange && (
+                      <span 
+                        title="Lectura fuera de calibración de ábaco" 
+                        className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-amber-500 text-white text-[9px] flex items-center justify-center font-bold"
+                      >
+                        !
+                      </span>
+                    )}
                   </div>
                 );
               })}
             </div>
+
+            {/* Notice of Out of Range Boundary */}
+            {evaluation.isOutOfRange && (
+              <div className="mt-2.5 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/60 flex items-start gap-2 text-xs text-amber-900 dark:text-amber-200">
+                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold">Fuera del Límite Calibrado del Ábaco: </span>
+                  {evaluation.outOfRangeReason}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Results Summary Card */}
@@ -245,14 +274,17 @@ export const QuickCalculatorModal: React.FC<QuickCalculatorModalProps> = ({
                   ? 'bg-rose-500/20 text-rose-800 dark:text-rose-300 border border-rose-500/40'
                   : evaluation.status === 'DIAGNOSTICO'
                   ? 'bg-sky-500/20 text-sky-800 dark:text-sky-300 border border-sky-500/40'
-                  : 'bg-slate-200 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300'
+                  : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
               }`}>
                 {evaluation.status === 'CUMPLE' && <CheckCircle2 className="h-3.5 w-3.5" />}
                 {evaluation.status === 'DUDOSO' && <AlertTriangle className="h-3.5 w-3.5" />}
                 {evaluation.status === 'NO_CUMPLE' && <XCircle className="h-3.5 w-3.5" />}
                 {evaluation.status === 'DIAGNOSTICO' && <Info className="h-3.5 w-3.5" />}
+                {evaluation.status === 'INVALIDO' && <AlertTriangle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />}
                 <span>
-                  {evaluation.status === 'DIAGNOSTICO'
+                  {evaluation.isOutOfRange 
+                    ? 'INVÁLIDO (FUERA DE RANGO)' 
+                    : evaluation.status === 'DIAGNOSTICO'
                     ? 'DIAGNÓSTICO IN-SITU'
                     : `${evaluation.status.replace('_', ' ')} (${evaluation.complianceRatio}%)`}
                 </span>
@@ -268,13 +300,19 @@ export const QuickCalculatorModal: React.FC<QuickCalculatorModalProps> = ({
 
               <div className="bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-800">
                 <p className="text-[10px] text-slate-600 dark:text-slate-400 font-medium">f'c Estimado</p>
-                <p className="text-lg font-mono font-bold text-amber-600 dark:text-amber-400">{(evaluation.estimatedFcPsi ?? 0).toLocaleString()} PSI</p>
-                <p className="text-[9px] text-slate-600 dark:text-slate-400 font-mono">{evaluation.estimatedFcMpa ?? 0} MPa • {evaluation.estimatedFcKgcm2 ?? 0} kg/cm²</p>
+                <p className="text-lg font-mono font-bold text-amber-600 dark:text-amber-400">
+                  {evaluation.isOutOfRange ? 'No evaluable' : `${(evaluation.estimatedFcPsi ?? 0).toLocaleString()} PSI`}
+                </p>
+                <p className="text-[9px] text-slate-600 dark:text-slate-400 font-mono">
+                  {evaluation.isOutOfRange ? 'Fuera de ábaco' : `${evaluation.estimatedFcMpa ?? 0} MPa • ${evaluation.estimatedFcKgcm2 ?? 0} kg/cm²`}
+                </p>
               </div>
 
               <div className="bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-800">
                 <p className="text-[10px] text-slate-600 dark:text-slate-400 font-medium">kg/cm²</p>
-                <p className="text-lg font-mono font-bold text-sky-600 dark:text-sky-400">{evaluation.estimatedFcKgcm2}</p>
+                <p className="text-lg font-mono font-bold text-sky-600 dark:text-sky-400">
+                  {evaluation.isOutOfRange ? 'N/A' : evaluation.estimatedFcKgcm2}
+                </p>
                 <p className="text-[9px] text-slate-500 dark:text-slate-400">CV: {evaluation.cov}%</p>
               </div>
             </div>

@@ -1,96 +1,15 @@
 import React from 'react';
 import { SclerometryTest } from '../types';
+import { calculateProjectAverageMetrics, ProjectAverageMetrics } from '../core/sclerometry';
+
+// Re-export for any backward compatibility
+export type { ProjectAverageMetrics };
+export { calculateProjectAverageMetrics };
 
 interface ProjectAverageTableProps {
   tests: SclerometryTest[];
   className?: string;
   showCaption?: boolean;
-}
-
-export interface ProjectAverageMetrics {
-  validCount: number;
-  totalCount: number;
-  sumPsi: number;
-  avgPsi: number;
-  avgMpa: number;
-  sumDesignPsi: number;
-  avgDesignPsi: number;
-  ratioFcEspec: number;
-  complies: boolean;
-  complianceLabel: 'SÍ' | 'NO' | 'N/A';
-  hasDesign: boolean;
-}
-
-/**
- * Calcula las métricas globales del cuadro promedio del proyecto completo
- */
-export function calculateProjectAverageMetrics(tests: SclerometryTest[]): ProjectAverageMetrics {
-  const validTests = tests.filter(t => t.status !== 'INVALIDO' && t.meanCorrected > 0);
-  const validCount = validTests.length;
-  const totalCount = tests.length;
-
-  if (validCount === 0) {
-    return {
-      validCount: 0,
-      totalCount,
-      sumPsi: 0,
-      avgPsi: 0,
-      avgMpa: 0,
-      sumDesignPsi: 0,
-      avgDesignPsi: 0,
-      ratioFcEspec: 0,
-      complies: false,
-      complianceLabel: 'N/A',
-      hasDesign: false,
-    };
-  }
-
-  // Suma precisa de resistencias estimadas en PSI (conservando 2 decimales según cálculo analítico)
-  const sumPsiExact = validTests.reduce((acc, t) => {
-    const psiVal = t.estimatedFcMpa > 0 ? (t.estimatedFcMpa * 145.0377377) : (t.estimatedFcPsi || 0);
-    return acc + psiVal;
-  }, 0);
-
-  const sumPsi = Number(sumPsiExact.toFixed(2));
-  const avgPsi = Number((sumPsi / validCount).toFixed(2));
-  const avgMpa = Number((avgPsi * 0.00689476).toFixed(2));
-
-  // Cálculo de f'c especificado / de diseño
-  const testsWithDesign = validTests.filter(t => (t.fcDesignPsi && t.fcDesignPsi > 0) || (t.fcDesignMpa && t.fcDesignMpa > 0));
-  const hasDesign = testsWithDesign.length > 0;
-
-  let sumDesignPsi = 0;
-  let avgDesignPsi = 0;
-  let ratioFcEspec = 0;
-
-  if (hasDesign) {
-    sumDesignPsi = testsWithDesign.reduce((acc, t) => {
-      const dPsi = (t.fcDesignPsi && t.fcDesignPsi > 0) ? t.fcDesignPsi : (t.fcDesignMpa * 145.0377377);
-      return acc + dPsi;
-    }, 0);
-    avgDesignPsi = sumDesignPsi / testsWithDesign.length;
-    ratioFcEspec = avgDesignPsi > 0 ? Number((avgPsi / avgDesignPsi).toFixed(2)) : 0;
-  }
-
-  // Evaluación de conformidad global:
-  // Requiere que la relación global sea >= 1.00 y que ningún elemento individual haya fallado (NO_CUMPLE / DUDOSO / INVALIDO)
-  const hasFailures = validTests.some(t => t.status === 'NO_CUMPLE' || t.status === 'DUDOSO');
-  const complies = hasDesign && ratioFcEspec >= 1.0 && !hasFailures;
-  const complianceLabel: 'SÍ' | 'NO' | 'N/A' = !hasDesign ? 'N/A' : (complies ? 'SÍ' : 'NO');
-
-  return {
-    validCount,
-    totalCount,
-    sumPsi,
-    avgPsi,
-    avgMpa,
-    sumDesignPsi,
-    avgDesignPsi,
-    ratioFcEspec,
-    complies,
-    complianceLabel,
-    hasDesign,
-  };
 }
 
 export const ProjectAverageTable: React.FC<ProjectAverageTableProps> = ({
@@ -113,7 +32,7 @@ export const ProjectAverageTable: React.FC<ProjectAverageTableProps> = ({
         </div>
       )}
 
-      {/* Tabla integrada armoniosamente con el sistema de diseño de la aplicación */}
+      {/* Tabla integrada con el sistema de diseño de la aplicación */}
       <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
         <table className="border-collapse text-xs sm:text-sm font-sans min-w-[270px] sm:min-w-[300px]">
           <thead>

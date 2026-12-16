@@ -1,5 +1,5 @@
 import { Project, SclerometryTest } from '../types';
-import { evaluateSclerometryTest, psiToMpa, mpaToPsi } from './sclerometryNorms';
+import { evaluateSclerometryTest, psiToMpa, mpaToPsi } from '../core/sclerometry';
 
 const STORAGE_PROJECTS_KEY = 'esclerometria_pro_projects_v2';
 const STORAGE_TESTS_KEY = 'esclerometria_pro_tests_v2';

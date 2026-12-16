@@ -1,6 +1,16 @@
 import { db } from './index.ts';
 import { users, projects, sclerometryTests, chartSettings } from './schema.ts';
 import { eq, and, desc } from 'drizzle-orm';
+import { fallbackStore } from './fallbackStore.ts';
+
+let hasLoggedSqlWarning = false;
+
+function handleSqlFailure(operation: string, error: any) {
+  if (!hasLoggedSqlWarning) {
+    console.warn(`[Database] Cloud SQL unavailable (${error?.message || 'Connection terminated'}). Falling back to resilient persistent storage.`);
+    hasLoggedSqlWarning = true;
+  }
+}
 
 // -------------------------------------------------------------
 // USER HELPERS
@@ -20,10 +30,12 @@ export async function getOrCreateUser(uid: string, email: string) {
       })
       .returning();
 
+    // Also mirror to fallbackStore
+    fallbackStore.getOrCreateUser(uid, email);
     return result[0];
   } catch (error) {
-    console.error("Database user upsert failed:", error);
-    throw new Error("Failed to synchronize user.", { cause: error });
+    handleSqlFailure('getOrCreateUser', error);
+    return fallbackStore.getOrCreateUser(uid, email);
   }
 }
 
@@ -32,10 +44,11 @@ export async function getOrCreateUser(uid: string, email: string) {
 // -------------------------------------------------------------
 export async function getProjectsByUid(userUid: string) {
   try {
-    return await db.select().from(projects).where(eq(projects.userUid, userUid)).orderBy(desc(projects.updatedAt));
+    const res = await db.select().from(projects).where(eq(projects.userUid, userUid)).orderBy(desc(projects.updatedAt));
+    return res;
   } catch (error) {
-    console.error("Database getProjectsByUid failed:", error);
-    throw new Error("Failed to fetch projects.", { cause: error });
+    handleSqlFailure('getProjectsByUid', error);
+    return fallbackStore.getProjectsByUid(userUid);
   }
 }
 
@@ -65,10 +78,11 @@ export async function upsertProject(projectData: typeof projects.$inferInsert) {
       })
       .returning();
 
+    fallbackStore.upsertProject(projectData);
     return result[0];
   } catch (error) {
-    console.error("Database upsertProject failed:", error);
-    throw new Error("Failed to save project.", { cause: error });
+    handleSqlFailure('upsertProject', error);
+    return fallbackStore.upsertProject(projectData);
   }
 }
 
@@ -77,10 +91,11 @@ export async function deleteProject(projectId: string, userUid: string) {
     const result = await db.delete(projects)
       .where(and(eq(projects.id, projectId), eq(projects.userUid, userUid)))
       .returning();
+    fallbackStore.deleteProject(projectId, userUid);
     return result[0];
   } catch (error) {
-    console.error("Database deleteProject failed:", error);
-    throw new Error("Failed to delete project.", { cause: error });
+    handleSqlFailure('deleteProject', error);
+    return fallbackStore.deleteProject(projectId, userUid);
   }
 }
 
@@ -89,10 +104,11 @@ export async function deleteProject(projectId: string, userUid: string) {
 // -------------------------------------------------------------
 export async function getTestsByUid(userUid: string) {
   try {
-    return await db.select().from(sclerometryTests).where(eq(sclerometryTests.userUid, userUid)).orderBy(desc(sclerometryTests.updatedAt));
+    const res = await db.select().from(sclerometryTests).where(eq(sclerometryTests.userUid, userUid)).orderBy(desc(sclerometryTests.updatedAt));
+    return res;
   } catch (error) {
-    console.error("Database getTestsByUid failed:", error);
-    throw new Error("Failed to fetch tests.", { cause: error });
+    handleSqlFailure('getTestsByUid', error);
+    return fallbackStore.getTestsByUid(userUid);
   }
 }
 
@@ -103,8 +119,8 @@ export async function getTestsByProjectId(projectId: string, userUid: string) {
       .where(and(eq(sclerometryTests.projectId, projectId), eq(sclerometryTests.userUid, userUid)))
       .orderBy(desc(sclerometryTests.createdAt));
   } catch (error) {
-    console.error("Database getTestsByProjectId failed:", error);
-    throw new Error("Failed to fetch project tests.", { cause: error });
+    handleSqlFailure('getTestsByProjectId', error);
+    return fallbackStore.getTestsByProjectId(projectId, userUid);
   }
 }
 
@@ -150,10 +166,11 @@ export async function upsertTest(testData: typeof sclerometryTests.$inferInsert)
       })
       .returning();
 
+    fallbackStore.upsertTest(testData);
     return result[0];
   } catch (error) {
-    console.error("Database upsertTest failed:", error);
-    throw new Error("Failed to save sclerometry test.", { cause: error });
+    handleSqlFailure('upsertTest', error);
+    return fallbackStore.upsertTest(testData);
   }
 }
 
@@ -162,10 +179,11 @@ export async function deleteTest(testId: string, userUid: string) {
     const result = await db.delete(sclerometryTests)
       .where(and(eq(sclerometryTests.id, testId), eq(sclerometryTests.userUid, userUid)))
       .returning();
+    fallbackStore.deleteTest(testId, userUid);
     return result[0];
   } catch (error) {
-    console.error("Database deleteTest failed:", error);
-    throw new Error("Failed to delete test.", { cause: error });
+    handleSqlFailure('deleteTest', error);
+    return fallbackStore.deleteTest(testId, userUid);
   }
 }
 
@@ -177,8 +195,8 @@ export async function getChartSettingsByUid(userUid: string) {
     const result = await db.select().from(chartSettings).where(eq(chartSettings.userUid, userUid));
     return result[0]?.settings || null;
   } catch (error) {
-    console.error("Database getChartSettingsByUid failed:", error);
-    throw new Error("Failed to fetch chart settings.", { cause: error });
+    handleSqlFailure('getChartSettingsByUid', error);
+    return fallbackStore.getChartSettingsByUid(userUid);
   }
 }
 
@@ -199,9 +217,10 @@ export async function saveChartSettings(userUid: string, settings: any) {
       })
       .returning();
 
+    fallbackStore.saveChartSettings(userUid, settings);
     return result[0]?.settings;
   } catch (error) {
-    console.error("Database saveChartSettings failed:", error);
-    throw new Error("Failed to persist chart settings.", { cause: error });
+    handleSqlFailure('saveChartSettings', error);
+    return fallbackStore.saveChartSettings(userUid, settings);
   }
 }

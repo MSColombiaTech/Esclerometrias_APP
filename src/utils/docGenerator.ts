@@ -1,5 +1,5 @@
 import { Project, SclerometryTest } from '../types';
-import { calculateProjectAverageMetrics } from '../components/ProjectAverageTable';
+import { calculateProjectAverageMetrics } from '../core/sclerometry';
 
 export function generateStandardWordDocument(project: Project, tests: SclerometryTest[]): string {
   const totalTests = tests.length;

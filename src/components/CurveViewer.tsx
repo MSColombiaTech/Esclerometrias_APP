@@ -16,7 +16,7 @@ import {
   mpaToPsi,
   psiToMpa,
   CURVE_MODEL_DESCRIPTIONS
-} from '../utils/sclerometryNorms';
+} from '../core/sclerometry';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -249,7 +249,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
       id: 'cp-' + Date.now(),
       label: newPointLabel.trim() || `Punto R=${newPointRebound}`,
       rebound: Number(newPointRebound),
-      fcValue: unit === 'PSI' ? Math.round(valFc * 145.038) : Number(valFc.toFixed(2)),
+      fcValue: unit === 'PSI' ? mpaToPsi(valFc) : Number(valFc.toFixed(2)),
       unit: unit,
       status: newPointStatus,
       visible: true
@@ -300,12 +300,12 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 
     return {
       rebound: pt.rebound,
-      fcSchmidt: showSchmidtDirect ? (unit === 'MPa' ? fcSchmidtDirect : Math.round(fcSchmidtDirect * 145.038)) : undefined,
+      fcSchmidt: showSchmidtDirect ? (unit === 'MPa' ? fcSchmidtDirect : mpaToPsi(fcSchmidtDirect)) : undefined,
       fcProceq: showProceqStandard ? (unit === 'MPa' ? pt.fcMpa : pt.fcPsi) : undefined,
-      fcProceqCube: showProceqCube ? (unit === 'MPa' ? fcProceqCube : Math.round(fcProceqCube * 145.038)) : undefined,
-      fcNSR10: showNsr10Comparison ? (unit === 'MPa' ? fcNSR10 : Math.round(fcNSR10 * 145.038)) : undefined,
-      fcASTM: showAstmComparison ? (unit === 'MPa' ? fcASTM : Math.round(fcASTM * 145.038)) : undefined,
-      fcCustom: showCustomCurve ? (unit === 'MPa' ? Number(fcCustom.toFixed(2)) : Math.round(fcCustom * 145.038)) : undefined,
+      fcProceqCube: showProceqCube ? (unit === 'MPa' ? fcProceqCube : mpaToPsi(fcProceqCube)) : undefined,
+      fcNSR10: showNsr10Comparison ? (unit === 'MPa' ? fcNSR10 : mpaToPsi(fcNSR10)) : undefined,
+      fcASTM: showAstmComparison ? (unit === 'MPa' ? fcASTM : mpaToPsi(fcASTM)) : undefined,
+      fcCustom: showCustomCurve ? (unit === 'MPa' ? Number(fcCustom.toFixed(2)) : mpaToPsi(fcCustom)) : undefined,
     };
   });
 
@@ -335,8 +335,8 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
     .map(p => {
       // normalize unit to current view unit
       let finalFc = p.fcValue;
-      if (p.unit === 'MPa' && unit === 'PSI') finalFc = Math.round(p.fcValue * 145.038);
-      if (p.unit === 'PSI' && unit === 'MPa') finalFc = Number((p.fcValue / 145.038).toFixed(2));
+      if (p.unit === 'MPa' && unit === 'PSI') finalFc = mpaToPsi(p.fcValue);
+      if (p.unit === 'PSI' && unit === 'MPa') finalFc = psiToMpa(p.fcValue);
 
       return {
         rebound: p.rebound,
@@ -886,7 +886,7 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
                           onClick={() => {
                             if (newPointRebound) {
                               const calc = calculateFcFromRebound(Number(newPointRebound), 'PROCEQ_N_STANDARD');
-                              setNewPointFc(unit === 'PSI' ? Math.round(calc * 145.038) : calc);
+                              setNewPointFc(unit === 'PSI' ? mpaToPsi(calc) : calc);
                             }
                           }}
                           className="px-2 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] font-bold text-sky-600 dark:text-sky-400 rounded-lg border border-slate-300 dark:border-slate-700 whitespace-nowrap"
@@ -1270,11 +1270,11 @@ export const CurveViewer: React.FC<CurveViewerProps> = ({
 
             {showCustomRef && customRefMpa && (
               <ReferenceLine 
-                y={unit === 'MPa' ? Number(customRefMpa) : Math.round(Number(customRefMpa) * 145.038)} 
+                y={unit === 'MPa' ? Number(customRefMpa) : mpaToPsi(Number(customRefMpa))} 
                 stroke={isDark ? "#e879f9" : "#a21caf"} 
                 strokeDasharray="4 2" 
                 label={{ 
-                  value: `Ref: ${customRefMpa} MPa (${Math.round(Number(customRefMpa) * 145.038)} PSI)`, 
+                  value: `Ref: ${customRefMpa} MPa (${mpaToPsi(Number(customRefMpa))} PSI)`, 
                   fill: isDark ? '#e879f9' : '#86198f', 
                   fontSize: 10, 
                   fontWeight: 600,

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Project, SclerometryTest } from '../types';
-import { CURVE_MODEL_DESCRIPTIONS } from '../utils/sclerometryNorms';
+import { CURVE_MODEL_DESCRIPTIONS, calculateProjectAverageMetrics, calculateProjectKpis } from '../core/sclerometry';
 import { generateSclerometryPDF } from '../utils/pdfGenerator';
 import { downloadStandardWordDocument } from '../utils/docGenerator';
-import { ProjectAverageTable, calculateProjectAverageMetrics } from './ProjectAverageTable';
+import { ProjectAverageTable } from './ProjectAverageTable';
 import { X, FileText, Download, Copy, Check, Printer, FileDown, FileCode } from 'lucide-react';
 
 interface ExportReportModalProps {
@@ -25,18 +25,18 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
 
   if (!isOpen) return null;
 
-  const testsCount = tests.length;
-  const passedCount = tests.filter(t => t.status === 'CUMPLE').length;
-  const doubtfulCount = tests.filter(t => t.status === 'DUDOSO').length;
-  const failedCount = tests.filter(t => t.status === 'NO_CUMPLE').length;
-  const diagnosticCount = tests.filter(t => t.status === 'DIAGNOSTICO').length;
-  const invalidCount = tests.filter(t => t.status === 'INVALIDO').length;
+  const kpis = calculateProjectKpis(tests);
+  const testsCount = kpis.total;
+  const passedCount = kpis.cumple;
+  const doubtfulCount = kpis.dudoso;
+  const failedCount = kpis.noCumple;
+  const diagnosticCount = kpis.diagnostico;
+  const invalidCount = kpis.invalido;
   const testsWithDesign = tests.filter(t => t.fcDesignMpa > 0 || (t.fcDesignPsi && t.fcDesignPsi > 0));
-  const compliancePct = testsWithDesign.length > 0 ? Math.round((passedCount / testsWithDesign.length) * 100) : (diagnosticCount > 0 ? 100 : 0);
+  const compliancePct = kpis.compliancePct;
 
-  const totalPsiSum = tests.reduce((acc, t) => acc + (t.estimatedFcPsi || 0), 0);
-  const avgPsi = tests.length > 0 ? (totalPsiSum / tests.length) : 0;
-  const avgMpa = avgPsi * 0.00689476;
+  const avgPsi = kpis.avgFcPsi;
+  const avgMpa = kpis.avgFc;
 
   const handleExportStandardWordDoc = () => {
     downloadStandardWordDocument(project, tests);

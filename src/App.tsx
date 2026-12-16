@@ -26,6 +26,7 @@ import { ProjectFormModal } from './components/ProjectFormModal';
 import { ExportReportModal } from './components/ExportReportModal';
 import { NormInfoModal } from './components/NormInfoModal';
 import { ProjectAverageTable } from './components/ProjectAverageTable';
+import { calculateProjectKpis } from './core/sclerometry';
 import { ThemeToggle } from './components/ThemeToggle';
 import { useTheme } from './context/ThemeContext';
 import { generateSclerometryPDF } from './utils/pdfGenerator';
@@ -205,32 +206,9 @@ export function App() {
     });
   }, [activeProjectTests, searchTerm, filterElementType, filterStatus, sortBy]);
 
-  // Project KPI statistics
+  // Project KPI statistics calculated via domain core
   const stats = useMemo(() => {
-    const total = activeProjectTests.length;
-    if (total === 0) {
-      return { total: 0, cumple: 0, dudoso: 0, noCumple: 0, diagnostico: 0, invalido: 0, compliancePct: 0, avgR: 0, avgFc: 0, avgFcPsi: 0 };
-    }
-    const cumple = activeProjectTests.filter(t => t.status === 'CUMPLE').length;
-    const dudoso = activeProjectTests.filter(t => t.status === 'DUDOSO').length;
-    const noCumple = activeProjectTests.filter(t => t.status === 'NO_CUMPLE').length;
-    const diagnostico = activeProjectTests.filter(t => t.status === 'DIAGNOSTICO').length;
-    const invalido = activeProjectTests.filter(t => t.status === 'INVALIDO').length;
-    const testsWithDesign = activeProjectTests.filter(t => t.fcDesignMpa > 0 || (t.fcDesignPsi && t.fcDesignPsi > 0));
-    const compliancePct = testsWithDesign.length > 0 ? Math.round((cumple / testsWithDesign.length) * 100) : 100;
-
-    const validTests = activeProjectTests.filter(t => t.status !== 'INVALIDO' && t.meanCorrected > 0);
-    const avgR = validTests.length > 0 
-      ? Number((validTests.reduce((acc, t) => acc + t.meanCorrected, 0) / validTests.length).toFixed(1)) 
-      : 0;
-    const avgFc = validTests.length > 0 
-      ? Number((validTests.reduce((acc, t) => acc + t.estimatedFcMpa, 0) / validTests.length).toFixed(1)) 
-      : 0;
-    const avgFcPsi = validTests.length > 0
-      ? Math.round(validTests.reduce((acc, t) => acc + (t.estimatedFcPsi || 0), 0) / validTests.length)
-      : 0;
-
-    return { total, cumple, dudoso, noCumple, diagnostico, invalido, compliancePct, avgR, avgFc, avgFcPsi };
+    return calculateProjectKpis(activeProjectTests);
   }, [activeProjectTests]);
 
   // Handlers for Project CRUD
